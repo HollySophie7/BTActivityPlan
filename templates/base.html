@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% load static %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,14 +7,13 @@
     <title>{% block title %}Project Tracker{% endblock %}</title>
     
     <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'css/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{% static 'icons/bootstrap-icons.css' %}" rel="stylesheet">
     <!-- Custom Styles -->
-    {% load static %}
     <link href="{% static 'css/styles.css' %}" rel="stylesheet">
     <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="{% static 'scripts/chart.js' %}"></script>
 
      <!-- Favicon -->
     <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
@@ -69,18 +69,6 @@
                     <span class="nav-text">Progress Tracking</span>
                 </a>
             </div> 
-            {% comment %} <div class="nav-item">
-                <a href="#" class="nav-link" data-tooltip="Project Comments">
-                    <i class="bi bi-chat-left-text"></i>
-                    <span class="nav-text">Project Comments</span>
-                </a>
-            </div>
-            <div class="nav-item">
-                <a href="#" class="nav-link" data-tooltip="Weekly Updates">
-                    <i class="bi bi-calendar-week"></i>
-                    <span class="nav-text">Weekly Updates</span>
-                </a>
-            </div> {% endcomment %}
             
             <!-- Team Management Section -->
             <div class="nav-section-divider"></div>
@@ -147,12 +135,6 @@
                     <span class="nav-text">Audit Logs</span>
                 </a>
             </div>
-            {% comment %} <div class="nav-item">
-                <a href="#" class="nav-link" data-tooltip="Settings">
-                    <i class="bi bi-gear"></i>
-                    <span class="nav-text">Settings</span>
-                </a>
-            </div> {% endcomment %}
         </div>
     </nav>
 

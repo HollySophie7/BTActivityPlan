@@ -1,45 +1,246 @@
 {% extends 'base.html' %}
 
-{% block title %}{% if object %}Edit Project{% else %}New Project{% endif %} - Project Tracker{% endblock %}
-
+{% block title %}
 {% block breadcrumb %}
 <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
 <li class="breadcrumb-item"><a href="{% url 'project-list' %}">Projects</a></li>
-<li class="breadcrumb-item active" aria-current="page">{% if object %}Edit{% else %}New{% endif %}</li>
+<li class="breadcrumb-item active" aria-current="page">
+{% if object %}Edit Project{% else %}Create Project{% endif %} - Project Tracker
 {% endblock %}
-
-{% block page_title %}{% if object %}Edit Project{% else %}Create New Project{% endif %}{% endblock %}
+{% endblock %}
 
 {% block content %}
 <div class="row">
-    <div class="col-lg-8">
-        <div class="card dashboard-card">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">
-                    <i class="bi bi-{% if object %}pencil{% else %}plus-circle{% endif %} me-2"></i>
-                    Project Information
-                </h6>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    {% if object %}
+                        <i class="bi bi-pencil me-2"></i>Edit Project
+                    {% else %}
+                        <i class="bi bi-plus-circle me-2"></i>Create New Project
+                    {% endif %}
+                </h5>
             </div>
             <div class="card-body">
                 <form method="post">
                     {% csrf_token %}
+                    
+                    <!-- Project Information -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary mb-3">Project Information</h6>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.project_name.id_for_label }}" class="form-label">Project Name *</label>
+                            {{ form.project_name }}
+                            {% if form.project_name.errors %}
+                                <div class="text-danger small">{{ form.project_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+                            {{ form.status }}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.developer.id_for_label }}" class="form-label">Developer</label>
+                            {{ form.developer }}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.system_analyst.id_for_label }}" class="form-label">System Analyst</label>
+                            {{ form.system_analyst }}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.start_date.id_for_label }}" class="form-label">Start Date</label>
+                            {{ form.start_date }}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.end_date.id_for_label }}" class="form-label">End Date</label>
+                            {{ form.end_date }}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.priority_rate.id_for_label }}" class="form-label">Priority Rate</label>
+                            {{ form.priority_rate }}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.strategic_initiative.id_for_label }}" class="form-label">Strategic Initiative</label>
+                            {{ form.strategic_initiative }}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.beneficiary_division_section.id_for_label }}" class="form-label">Beneficiary Division</label>
+                            {{ form.beneficiary_division_section }}
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                            {{ form.description }}
+                        </div>
+                    </div>
 
-                    {{ form.as_p }}
+                    <!-- Project Phases -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="text-primary mb-0">Project Phases</h6>
+                                <button type="button" id="add-phase" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-plus"></i> Add Phase
+                                </button>
+                            </div>
+                            
+                            <div id="phase-formset">
+                                {{ phase_formset.management_form }}
+                                
+                                <div id="phase-forms">
+                                    {% for form in phase_formset %}
+                                        <div class="phase-form border rounded p-3 mb-3" style="background-color: #f8f9fa;">
+                                            {% if form.non_field_errors %}
+                                                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                                            {% endif %}
+                                            
+                                            <div class="row">
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">Phase Name</label>
+                                                    {{ form.phase_name }}
+                                                </div>
+                                                
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">Status</label>
+                                                    {{ form.phase_status }}
+                                                </div>
+                                                
+                                                <div class="col-md-4 mb-2">
+                                                    <label class="form-label">Start Date</label>
+                                                    {{ form.start_date }}
+                                                </div>
+                                                
+                                                <div class="col-md-4 mb-2">
+                                                    <label class="form-label">End Date</label>
+                                                    {{ form.end_date }}
+                                                </div>
+                                                
+                                                <div class="col-md-4 mb-2">
+                                                    <label class="form-label">Progress (%)</label>
+                                                    {{ form.progress }}
+                                                </div>
+                                                
+                                                <div class="col-12 mb-2">
+                                                    <label class="form-label">Description</label>
+                                                    {{ form.description }}
+                                                </div>
+                                                
+                                                <div class="col-12 text-end">
+                                                    {% if form.instance.pk %}
+                                                        {{ form.DELETE }}
+                                                        <label for="{{ form.DELETE.id_for_label }}" class="btn btn-sm btn-outline-danger">
+                                                            <i class="bi bi-trash"></i> Delete Phase
+                                                        </label>
+                                                    {% else %}
+                                                        <button type="button" class="btn btn-sm btn-outline-danger remove-phase">
+                                                            <i class="bi bi-trash"></i> Remove
+                                                        </button>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Hidden fields -->
+                                            {% for hidden in form.hidden_fields %}
+                                                {{ hidden }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-                    <div class="d-flex justify-content-end">
-                        <a href="{% url 'project-list' %}" class="btn btn-secondary me-2">
-                            <i class="bi bi-arrow-left me-1"></i>Cancel
-                        </a>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-check-circle me-1"></i>
-                            {% if object %}Update Project{% else %}Create Project{% endif %}
-                        </button>
+                    <!-- Form Actions -->
+                    <div class="row">
+                        <div class="col-12">
+                            <hr>
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'project-list' %}" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left me-2"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    {% if object %}Update Project{% else %}Create Project{% endif %}
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </form>
             </div>
         </div>
     </div>
-
 </div>
 
+<!-- JavaScript for dynamic phase management -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addButton = document.getElementById('add-phase');
+    const phaseForms = document.getElementById('phase-forms');
+    const totalForms = document.getElementById('id_phases-TOTAL_FORMS');
+    
+    addButton.addEventListener('click', function() {
+        const formNum = parseInt(totalForms.value);
+        const newForm = phaseForms.children[0].cloneNode(true);
+        
+        // Update form indexes
+        newForm.innerHTML = newForm.innerHTML.replace(/phases-\d+/g, `phases-${formNum}`);
+        
+        // Clear input values
+        const inputs = newForm.querySelectorAll('input, select, textarea');
+        inputs.forEach(input => {
+            if (input.type !== 'hidden') {
+                input.value = '';
+            }
+        });
+        
+        // Add remove functionality
+        const removeBtn = newForm.querySelector('.remove-phase');
+        if (removeBtn) {
+            removeBtn.addEventListener('click', function() {
+                newForm.remove();
+                updateFormNumbers();
+            });
+        }
+        
+        phaseForms.appendChild(newForm);
+        totalForms.value = formNum + 1;
+    });
+    
+    // Add remove functionality to existing forms
+    document.querySelectorAll('.remove-phase').forEach(button => {
+        button.addEventListener('click', function() {
+            button.closest('.phase-form').remove();
+            updateFormNumbers();
+        });
+    });
+    
+    function updateFormNumbers() {
+        const forms = phaseForms.querySelectorAll('.phase-form');
+        totalForms.value = forms.length;
+        
+        forms.forEach((form, index) => {
+            const inputs = form.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                const name = input.name;
+                if (name) {
+                    input.name = name.replace(/phases-\d+/, `phases-${index}`);
+                    input.id = input.id.replace(/phases-\d+/, `phases-${index}`);
+                }
+            });
+        });
+    }
+});
+</script>
 {% endblock %}

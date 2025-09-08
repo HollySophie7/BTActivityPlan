@@ -1,8 +1,9 @@
 import calendar
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.db.models import Avg, Count, Q
 from django.utils import timezone
+from django.db import transaction
 from datetime import datetime, timedelta
 from django.views import View
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView, TemplateView
@@ -205,12 +206,30 @@ class ProjectCreateView(LoginRequiredMixin, CreateView):
     model = Project
     template_name = 'projects/project_form.html'
     form_class = ProjectForm
-
     success_url = reverse_lazy('project-list')
     
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.POST:
+            context['phase_formset'] = PhaseFormSet(self.request.POST)
+        else:
+            context['phase_formset'] = PhaseFormSet()
+        return context
+
     def form_valid(self, form):
-        messages.success(self.request, 'Project created successfully!')
-        return super().form_valid(form)
+        context = self.get_context_data()
+        phase_formset = context['phase_formset']
+        
+        with transaction.atomic():
+            if form.is_valid() and phase_formset.is_valid():
+                self.object = form.save()
+                phase_formset.instance = self.object
+                phase_formset.save()
+                messages.success(self.request, 'Project created successfully!')
+                return redirect('project-list')
+            else:
+                return self.render_to_response(self.get_context_data(form=form))
+
 
 class ProjectUpdateView(LoginRequiredMixin, UpdateView):
     model = Project
@@ -218,9 +237,29 @@ class ProjectUpdateView(LoginRequiredMixin, UpdateView):
     form_class = ProjectForm
     success_url = reverse_lazy('project-list')
     
+    def get_success_url(self):
+        return reverse_lazy('project-detail', kwargs={'pk': self.object.pk})
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.POST:
+            context['phase_formset'] = PhaseFormSet(self.request.POST, instance=self.object)
+        else:
+            context['phase_formset'] = PhaseFormSet(instance=self.object)
+        return context
+
     def form_valid(self, form):
-        messages.success(self.request, 'Project updated successfully!')
-        return super().form_valid(form)
+        context = self.get_context_data()
+        phase_formset = context['phase_formset']
+        
+        with transaction.atomic():
+            if form.is_valid() and phase_formset.is_valid():
+                self.object = form.save()
+                phase_formset.save()
+                messages.success(self.request, 'Project updated successfully!')
+                return redirect('project-list')
+            else:
+                return self.render_to_response(self.get_context_data(form=form))
 
 class ProjectDeleteView(LoginRequiredMixin, DeleteView):
     model = Project
@@ -701,8 +740,7 @@ def project_export_csv(request):
         'End Date',
         'Developer',
         'System Analyst',
-        'Division/Section',
-        'Color Status'
+        'Division/Section'
     ])
     
     # Write project data
@@ -715,8 +753,7 @@ def project_export_csv(request):
             project.end_date.strftime('%Y-%m-%d') if project.end_date else '',
             str(project.developer) if project.developer else 'Unassigned',
             str(project.system_analyst) if project.system_analyst else 'Unassigned',
-            project.beneficiary_division_section.name if project.beneficiary_division_section else 'No division',
-            project.color_status or 'None'
+            project.beneficiary_division_section.name if project.beneficiary_division_section else 'No division'
         ])
     
     return response
@@ -779,7 +816,7 @@ def project_export_pdf(request):
         elements.append(Spacer(1, 15))
     
     # Prepare table data
-    data = [['Project Name', 'Status', 'Progress', 'Start Date', 'End Date', 'Developer']]
+    data = [['Project Name', 'Status', 'Progress', 'Start Date', 'End Date', 'Developer', 'Business Analyst']]
     
     for project in projects:
         data.append([
@@ -788,11 +825,12 @@ def project_export_pdf(request):
             f"{project.progress}%",
             project.start_date.strftime('%m/%d/%Y') if project.start_date else 'N/A',
             project.end_date.strftime('%m/%d/%Y') if project.end_date else 'N/A',
-            str(project.developer)[:20] if project.developer else 'Unassigned'
+            str(project.developer)[:20] if project.developer else 'Unassigned',
+            str(project.system_analyst)[:20] if project.system_analyst else 'Unassigned'
         ])
     
     # Create table
-    table = Table(data, colWidths=[2.2*inch, 1*inch, 0.8*inch, 1*inch, 1*inch, 1.2*inch])
+    table = Table(data, colWidths=[2.2*inch, 0.8*inch, 0.8*inch, 1*inch, 1*inch, 1.2*inch, 1.4*inch])
     
     # Style the table
     table.setStyle(TableStyle([
@@ -862,7 +900,6 @@ class GetObjectivesAjaxView(View):
                 'success': False,
                 'error': str(e)
             }, status=500)
-
 
 @method_decorator([login_required, csrf_exempt], name='dispatch')
 class GetInitiativesAjaxView(View):
