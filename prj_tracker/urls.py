@@ -1,5 +1,7 @@
+from django import views
 from django.urls import path
 from .views import *
+
 
 urlpatterns = [
     path('', DashboardView.as_view(), name='dashboard'),
@@ -10,6 +12,10 @@ urlpatterns = [
     path('projects/create/', ProjectCreateView.as_view(), name='project-create'),
     path('projects/<int:pk>/update/', ProjectUpdateView.as_view(), name='project-update'),
     path('projects/<int:pk>/delete/', ProjectDeleteView.as_view(), name='project-delete'),
+
+    # Projects Export URLs
+    path('projects/export/csv/', project_export_csv, name='project-export-csv'),
+    path('projects/export/pdf/', project_export_pdf, name='project-export-pdf'),
     
     # Projects Timeline URL
     path('projects/timeline/', ProjectsTimelineView.as_view(), name='projects-timeline'),

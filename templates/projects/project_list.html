@@ -27,6 +27,7 @@
                 <option value="in_progress" {% if request.GET.status == 'in progress' %}selected{% endif %}>In Progress</option>
                 <option value="outgoing" {% if request.GET.status == 'outgoing' %}selected{% endif %}>Outgoing</option>
                 <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>Completed</option>
+                <option value="on_hold" {% if request.GET.status == 'on_hold' %}selected{% endif %}>On Hold</option>
                 <option value="delayed" {% if request.GET.status == 'delayed' %}selected{% endif %}>Delayed</option>
             </select>
             <button type="submit" class="btn btn-outline-primary" style="font-size: 12px;">
@@ -48,8 +49,10 @@
                 <i class="bi bi-three-dots"></i>
             </button>
             <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-download me-2"></i>Export CSV</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-file-pdf me-2"></i>Export PDF</a></li>
+                <li><a class="dropdown-item" href="{% url 'project-export-csv' %}?{{ request.GET.urlencode }}">
+                    <i class="bi bi-download me-2"></i>Export CSV</a></li>
+                <li><a class="dropdown-item" href="{% url 'project-export-pdf' %}?{{ request.GET.urlencode }}">
+                    <i class="bi bi-file-pdf me-2"></i>Export PDF</a></li>
             </ul>
         </div>
     </div>
@@ -87,6 +90,7 @@
                         <td>
                             <span class="badge 
                                 {% if project.status == 'completed' %}bg-success
+                                {% elif project.status == 'on_hold' %}bg-secondary
                                 {% elif project.status == 'in_progress' %}bg-primary
                                 {% elif project.status == 'incoming' %}bg-info
                                 {% elif project.status == 'outgoing' %}bg-warning

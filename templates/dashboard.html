@@ -14,8 +14,9 @@
 <!-- Updated Dashboard Status Cards with Filtered Links -->
 <div class="row g-3 mb-4">
     <div class="col-lg-2 col-md-3">
-        <div class="card dashboard-card h-100 border-0">
-           <a class="text-decoration-none" href="{% url 'project-list' %}?status=incoming"> <div class="card-body px-4">
+        <div class="card dashboard-card h-100 border-0" style="background-color: #cfe2ff;">
+           <a class="text-decoration-none" href="{% url 'project-list' %}?status=incoming"> 
+               <div class="card-body px-4">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-muted small fw-bold mb-1">Incoming</div>
@@ -30,13 +31,15 @@
                         <i class="bi bi-hand-index text-primary" style="font-size: 1.25rem;"></i>
                     </div>
                 </div>
-            </div> </a>
+            </div> 
+           </a>
         </div>
     </div>
 
     <div class="col-lg-2 col-md-3">
-        <div class="card dashboard-card h-100 border-0">
-            <a class="text-decoration-none" href="{% url 'project-list' %}?status=in_progress"><div class="card-body p-4">
+        <div class="card dashboard-card h-100 border-0" style="background-color: #f8d975ff;">
+            <a class="text-decoration-none" href="{% url 'project-list' %}?status=in_progress">
+                <div class="card-body p-4">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-muted small fw-bold mb-1">In Progress</div>
@@ -47,17 +50,19 @@
                         </div>
                     </div>
                     <div class="rounded-circle d-flex align-items-center justify-content-center" 
-                        style="width: 48px; height: 48px; background-color: #e8f5e8;">
+                        style="width: 48px; height: 48px; background-color: #fef3c7;">
                         <i class="bi bi-bag text-success" style="font-size: 1.25rem;"></i>
                     </div>
                 </div>
-            </div> </a>
+            </div> 
+            </a>
         </div>
     </div>
 
     <div class="col-lg-2 col-md-3">
-        <div class="card dashboard-card h-100 border-0">
-            <a class="text-decoration-none" href="{% url 'project-list' %}?status=outgoing"><div class="card-body p-4">
+        <div class="card dashboard-card h-100 border-0" style="background-color: #fff3cd;">
+            <a class="text-decoration-none" href="{% url 'project-list' %}?status=outgoing">
+                <div class="card-body p-4">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-muted small fw-bold mb-1">Outgoing</div>
@@ -72,13 +77,15 @@
                         <i class="bi bi-calendar-event text-warning" style="font-size: 1.25rem;"></i>
                     </div>
                 </div>
-            </div> </a>
+            </div> 
+            </a>
         </div>
     </div>
 
     <div class="col-lg-2 col-md-3">
-        <div class="card dashboard-card h-100 border-0">
-           <a class="text-decoration-none" href="{% url 'project-list' %}?status=completed"> <div class="card-body p-4">
+        <div class="card dashboard-card h-100 border-0" style="background-color: #d1e7dd;">
+           <a class="text-decoration-none" href="{% url 'project-list' %}?status=completed"> 
+               <div class="card-body p-4">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-muted small fw-bold mb-1">Completed</div>
@@ -93,13 +100,38 @@
                         <i class="bi bi-check-circle text-success" style="font-size: 1.25rem;"></i>
                     </div>
                 </div>
-            </div> </a>
+            </div> 
+           </a>
+        </div>
+    </div>
+
+     <div class="col-lg-2 col-md-3">
+        <div class="card dashboard-card h-100 border-0" style="background-color: #e2e3e5;"> 
+            <a class="text-decoration-none" href="{% url 'project-list' %}?status=on_hold">
+                <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-bold mb-1">On Hold</div>
+                        <div class="h4 mb-1 fw-bold text-dark">{{ on_hold_count|default:"0" }}</div>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-arrow-up text-success me-1" style="font-size: 0.75rem;"></i>
+                            <span class="text-muted small ms-1">From this month</span>
+                        </div>
+                    </div>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                        style="width: 48px; height: 48px; background-color: #d0d0d0;">
+                        <i class="bi bi-pause-circle text-secondary" style="font-size: 1.25rem;"></i>
+                    </div>
+                </div>
+            </div> 
+            </a>
         </div>
     </div>
 
     <div class="col-lg-2 col-md-3">
-        <div class="card dashboard-card h-100 border-0">
-           <a class="text-decoration-none" href="{% url 'project-list' %}?status=delayed"> <div class="card-body p-4">
+        <div class="card dashboard-card h-100 border-0" style="background-color: #f8d7da;">
+           <a class="text-decoration-none" href="{% url 'project-list' %}?status=delayed"> 
+               <div class="card-body p-4">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-muted small fw-bold mb-1">Delayed</div>
@@ -114,7 +146,8 @@
                         <i class="bi bi-exclamation-triangle text-danger" style="font-size: 1.25rem;"></i>
                     </div>
                 </div>
-            </div> </a>
+            </div> 
+           </a>
         </div>
     </div>
 </div>
@@ -208,6 +241,7 @@
                                 {% elif project.status == 'in_progress' %}bg-primary
                                 {% elif project.status == 'incoming' %}bg-info
                                 {% elif project.status == 'outgoing' %}bg-warning
+                                {% elif project.status == 'on_hold' %}bg-secondary
                                 {% elif project.status == 'delayed' %}bg-danger
                                 {% else %}bg-secondary{% endif %}">
                                 {{ project.get_status_display }}
@@ -270,7 +304,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         {
                             label: 'Starting',
                             data: data.incoming_monthly || [],
-                            backgroundColor: '#3b82f6',
+                            backgroundColor: '#0dcaf0',
                             borderRadius: 2,
                             barPercentage: 0.7,
                             categoryPercentage: 0.8
@@ -284,24 +318,13 @@ document.addEventListener('DOMContentLoaded', function() {
                             categoryPercentage: 0.8
                         },
                         {
-                            label: 'Closing',
-                            data: data.outgoing_monthly || [],
-                            backgroundColor: '#10b981',
+                            label: 'On Hold',
+                            data: data.on_hold_monthly || [],
+                            backgroundColor: '#6c757d',
                             borderRadius: 2,
                             barPercentage: 0.7,
                             categoryPercentage: 0.8
                         },
-                        {% comment %} {
-                            label: 'Average Progress',
-                            type: 'line',
-                            data: data.average_progress_monthly || [],
-                            borderColor: '#f59e0b',
-                            backgroundColor: 'transparent',
-                            borderWidth: 2,
-                            pointBackgroundColor: '#f59e0b',
-                            pointRadius: 4,
-                            yAxisID: 'y1'
-                        } {% endcomment %}
                     ]
                 },
                 options: {

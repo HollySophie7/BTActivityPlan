@@ -1,6 +1,7 @@
 from django.forms import ModelForm
 from .models import *
 from django import forms
+from django.forms.models import inlineformset_factory
 
 class YearlyPlanForm(ModelForm):
     class Meta:
@@ -62,28 +63,50 @@ class StrategicInitiativeForm(ModelForm):
         for field_name, field in self.fields.items():
             field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-select"
 
-class ProjectForm(ModelForm):
+class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
         fields = [
-            "project_name", "developer", "system_analyst", "start_date", "end_date", "status", "priority_rate", "strategic_initiative", "beneficiary_division_section"
+            'project_name', 'developer', 'system_analyst', 'start_date', 
+            'end_date', 'status', 'priority_rate', 'strategic_initiative',
+            'beneficiary_division_section', 'description'
         ]
-
         widgets = {
+            'start_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'end_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'project_name': forms.TextInput(attrs={'class': 'form-control'}),
             'developer': forms.Select(attrs={'class': 'form-select'}),
             'system_analyst': forms.Select(attrs={'class': 'form-select'}),
             'status': forms.Select(attrs={'class': 'form-select'}),
             'priority_rate': forms.Select(attrs={'class': 'form-select'}),
             'strategic_initiative': forms.Select(attrs={'class': 'form-select'}),
             'beneficiary_division_section': forms.Select(attrs={'class': 'form-select'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+        }
+
+class PhaseForm(forms.ModelForm):
+    class Meta:
+        model = Phase
+        fields = ['phase_name', 'phase_status', 'start_date', 'end_date', 'progress', 'description']
+        widgets = {
+            'phase_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Phase name'}),
+            'phase_status': forms.Select(attrs={'class': 'form-select'}),
             'start_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'end_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'progress': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'max': '100', 'step': '0.01'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
         }
-    def __init__(self, *args, **kwargs):
-        super(ProjectForm, self).__init__(*args, **kwargs)
-        for field_name, field in self.fields.items():
-            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-control"
 
+# Create the formset for managing phases
+PhaseFormSet = inlineformset_factory(
+    Project, 
+    Phase, 
+    form=PhaseForm,
+    extra=1,  # Show 1 empty form by default
+    can_delete=True,  # Allow deleting phases
+    min_num=0,  # Minimum number of phases (0 = optional)
+    validate_min=True
+)
 
 class BeneficiaryDivisionSectionForm(ModelForm):
     class Meta:

@@ -46,7 +46,6 @@ def create_or_update_user_profile(sender, instance, created, **kwargs):
             instance.profile.save()
 
 
-
 class Division(models.Model):
     name = models.CharField(max_length=100, unique=True)
     leader = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
@@ -130,6 +129,7 @@ class Project(models.Model):
         ('in_progress', 'In Progress'), 
         ('outgoing', 'Outgoing'),
         ('completed', 'Completed'),
+        ('on_hold', 'On Hold'),
         ('delayed', 'Delayed'),  
     ]
     PRIORITY_RATE_CHOICES = [
@@ -152,9 +152,33 @@ class Project(models.Model):
     beneficiary_division_section = models.ForeignKey(BeneficiaryDivisionSection, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    
+    description = models.TextField(null=True, blank=True)
+
     def __str__(self):
         return self.project_name
+    
+class Phase(models.Model):
+    STATUS_CHOICES = [
+        ('incoming', 'Incoming'),
+        ('in_progress', 'In Progress'), 
+        ('outgoing', 'Outgoing'),
+        ('completed', 'Completed'),
+        ('on_hold', 'On Hold'),
+        ('delayed', 'Delayed'),  
+    ]
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="phases")
+    phase_name = models.CharField(max_length=200)
+    phase_status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='incoming')
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+    progress = models.DecimalField(decimal_places=2, max_digits=4, default=0.00, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    description = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"{self.project.project_name} - {self.phase_name}"    
     
 class ProjectComment(models.Model):
     status_choices = [

@@ -21,7 +21,17 @@ from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
 import json
-
+import csv
+from django.http import HttpResponse
+from django.template.loader import render_to_string
+from reportlab.lib.pagesizes import letter, A4
+from reportlab.lib import colors
+from reportlab.lib.units import inch
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from io import BytesIO
+from datetime import datetime
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'dashboard.html'
 
@@ -37,6 +47,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             'in_progress_count': 0,
             'outgoing_count': 0,
             'completed_count': 0,
+            'on_hold_count': 0,
             'delayed_count': 0,
         }
         
@@ -53,6 +64,8 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                 counts['outgoing_count'] = count
             elif status == 'completed':
                 counts['completed_count'] = count
+            elif status == 'on_hold':
+                counts['on_hold_count'] = count
             elif status == 'delayed':
                 counts['delayed_count'] = count
         
@@ -228,7 +241,7 @@ class ProjectStatisticsView(LoginRequiredMixin, View):
         months = [calendar.month_abbr[i] for i in range(1, 13)]
         incoming_monthly = []
         in_progress_monthly = []
-        outgoing_monthly = []
+        on_hold_monthly = []
         # average_progress_monthly = []
         
         for month in range(1, 13):
@@ -249,32 +262,19 @@ class ProjectStatisticsView(LoginRequiredMixin, View):
             in_progress_monthly.append(in_progress_count)
             
             # Count outgoing projects for this month
-            outgoing_count = Project.objects.filter(
-                status='outgoing',
+            on_hold_count = Project.objects.filter(
+                status='on_hold',
                 created_at__year=current_year,
                 created_at__month=month
             ).count()
-            outgoing_monthly.append(outgoing_count)
+            on_hold_monthly.append(on_hold_count)
             
-            # Average progress for this month
-            # month_projects = Project.objects.filter(
-            #     created_at__year=current_year,
-            #     created_at__month=month
-            # )
-            # if month_projects.exists():
-            #     avg_progress = month_projects.aggregate(
-            #         avg=Avg('progress')
-            #     )['avg'] or 0
-            #     average_progress_monthly.append(round(avg_progress, 1))
-            # else:
-            #     average_progress_monthly.append(0)
         
         return JsonResponse({
             'months': months,
             'incoming_monthly': incoming_monthly,
             'in_progress_monthly': in_progress_monthly,
-            'outgoing_monthly': outgoing_monthly,
-            # 'average_progress_monthly': average_progress_monthly,
+            'on_hold_monthly': on_hold_monthly,
             'total_projects': Project.objects.count(),
             'current_year': current_year,
         })    
@@ -672,78 +672,160 @@ class AuditLogListView(LoginRequiredMixin, ListView):
     ordering = ['-timestamp']
 
 
+def project_export_csv(request):
+    """Export projects to CSV format"""
+    # Get the same filtered queryset as your main view
+    projects = Project.objects.all()
+    
+    # Apply same filters as in your main view
+    search = request.GET.get('search')
+    status = request.GET.get('status')
+    
+    if search:
+        projects = projects.filter(project_name__icontains=search)
+    if status:
+        projects = projects.filter(status=status)
+    
+    # Create HTTP response with CSV content type
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = f'attachment; filename="projects_export_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv"'
+    
+    writer = csv.writer(response)
+    
+    # Write CSV header
+    writer.writerow([
+        'Project Name',
+        'Status',
+        'Progress (%)',
+        'Start Date',
+        'End Date',
+        'Developer',
+        'System Analyst',
+        'Division/Section',
+        'Color Status'
+    ])
+    
+    # Write project data
+    for project in projects:
+        writer.writerow([
+            project.project_name,
+            project.get_status_display(),
+            project.progress,
+            project.start_date.strftime('%Y-%m-%d') if project.start_date else '',
+            project.end_date.strftime('%Y-%m-%d') if project.end_date else '',
+            str(project.developer) if project.developer else 'Unassigned',
+            str(project.system_analyst) if project.system_analyst else 'Unassigned',
+            project.beneficiary_division_section.name if project.beneficiary_division_section else 'No division',
+            project.color_status or 'None'
+        ])
+    
+    return response
 
-# @login_required
-# @require_http_methods(["GET"])
-# def get_objectives_ajax(request):
-#     """
-#     AJAX endpoint to get strategic objectives by perspective
-#     """
-#     perspective_id = request.GET.get('perspective_id')
+def project_export_pdf(request):
+    """Export projects to PDF format"""
+    # Get the same filtered queryset
+    projects = Project.objects.all()
     
-#     if not perspective_id:
-#         return JsonResponse({'objectives': []})
+    # Apply same filters
+    search = request.GET.get('search')
+    status = request.GET.get('status')
     
-#     try:
-#         from .models import StrategicObjective
-        
-#         objectives = StrategicObjective.objects.filter(
-#             perspective_id=perspective_id
-#         ).select_related('perspective').values(
-#             'id', 
-#             'strategic_objective_name',
-#             'perspective_id'
-#         )
-        
-#         objectives_list = list(objectives)
-        
-#         return JsonResponse({
-#             'objectives': objectives_list,
-#             'success': True
-#         })
-        
-#     except Exception as e:
-#         return JsonResponse({
-#             'objectives': [],
-#             'success': False,
-#             'error': str(e)
-#         }, status=500)
-
-
-# @login_required
-# @require_http_methods(["GET"])
-# def get_initiatives_ajax(request):
-#     """
-#     AJAX endpoint to get strategic initiatives by objective
-#     """
-#     objective_id = request.GET.get('objective_id')
+    if search:
+        projects = projects.filter(project_name__icontains=search)
+    if status:
+        projects = projects.filter(status=status)
     
-#     if not objective_id:
-#         return JsonResponse({'initiatives': []})
+    # Create HTTP response with PDF content type
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="projects_report_{datetime.now().strftime("%Y%m%d_%H%M%S")}.pdf"'
     
-#     try:
-#         from .models import StrategicInitiative 
-#         initiatives = StrategicInitiative.objects.filter(
-#             strategic_objective_id=objective_id
-#         ).select_related('strategic_objective').values(
-#             'id', 
-#             'strategic_initiative_name',
-#             'strategic_objective_id'
-#         )
-        
-#         initiatives_list = list(initiatives)
-        
-#         return JsonResponse({
-#             'initiatives': initiatives_list,
-#             'success': True
-#         })
-        
-#     except Exception as e:
-#         return JsonResponse({
-#             'initiatives': [],
-#             'success': False,
-#             'error': str(e)
-#         }, status=500)
+    # Create PDF buffer
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=0.5*inch)
+    
+    # Container for PDF elements
+    elements = []
+    
+    # Get styles
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle(
+        'CustomTitle',
+        parent=styles['Heading1'],
+        fontSize=18,
+        spaceAfter=30,
+        alignment=TA_CENTER
+    )
+    
+    # Add title
+    title = Paragraph("Project Management Report", title_style)
+    elements.append(title)
+    
+    # Add generation date
+    date_style = ParagraphStyle('DateStyle', parent=styles['Normal'], alignment=TA_CENTER)
+    date_text = Paragraph(f"Generated on: {datetime.now().strftime('%B %d, %Y at %H:%M')}", date_style)
+    elements.append(date_text)
+    elements.append(Spacer(1, 20))
+    
+    # Add filters info if any
+    if search or status:
+        filter_info = "Applied Filters: "
+        filters = []
+        if search:
+            filters.append(f"Search: '{search}'")
+        if status:
+            filters.append(f"Status: {status}")
+        filter_text = Paragraph(filter_info + " | ".join(filters), styles['Normal'])
+        elements.append(filter_text)
+        elements.append(Spacer(1, 15))
+    
+    # Prepare table data
+    data = [['Project Name', 'Status', 'Progress', 'Start Date', 'End Date', 'Developer']]
+    
+    for project in projects:
+        data.append([
+            project.project_name[:30] + ('...' if len(project.project_name) > 30 else ''),
+            project.get_status_display(),
+            f"{project.progress}%",
+            project.start_date.strftime('%m/%d/%Y') if project.start_date else 'N/A',
+            project.end_date.strftime('%m/%d/%Y') if project.end_date else 'N/A',
+            str(project.developer)[:20] if project.developer else 'Unassigned'
+        ])
+    
+    # Create table
+    table = Table(data, colWidths=[2.2*inch, 1*inch, 0.8*inch, 1*inch, 1*inch, 1.2*inch])
+    
+    # Style the table
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 1), (-1, -1), 8),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+    ]))
+    
+    elements.append(table)
+    
+    # Add summary
+    elements.append(Spacer(1, 20))
+    summary_text = f"Total Projects: {projects.count()}"
+    summary = Paragraph(summary_text, styles['Normal'])
+    elements.append(summary)
+    
+    # Build PDF
+    doc.build(elements)
+    
+    # Get PDF data and return response
+    pdf = buffer.getvalue()
+    buffer.close()
+    response.write(pdf)
+    
+    return response
 
 
 # Alternative Class-Based Views (if you prefer CBVs)
