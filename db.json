@@ -1,0 +1,5151 @@
+[
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "admin",
+        "model": "logentry"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "auth",
+        "model": "permission"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "auth",
+        "model": "group"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "auth",
+        "model": "user"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "contenttypes",
+        "model": "contenttype"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "sessions",
+        "model": "session"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "perspective"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "project"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "strategicinitiative"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "auditlog"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "division"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "projectprogress"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "strategicobjective"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "userprofile"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "yearlyplan"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "beneficiarydivisionsection"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "projectcomment"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "weeklyprojectupdate"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "feature"
+    }
+},
+{
+    "model": "contenttypes.contenttype",
+    "fields": {
+        "app_label": "prj_tracker",
+        "model": "phase"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "145dgk245uew9a8nndajopbc5z1ue4xt",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uvMRn:v9yULGjQDM6AQAYRs444kYVDyKJocd4pRAF2PPxAxg0",
+        "expire_date": "2025-09-07T21:27:15.383Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "1lu9v16gid3kc01xpk9j81wkq9vdpqd7",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uvcM2:CMW3_Z6QEFSceLlt4u9UCie0fWGja4dpdqE3KBmtLSc",
+        "expire_date": "2025-09-08T14:26:22.967Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "2bal6h8nds2nqujpghhxvb6crfgw6in0",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uwE8Q:-ZwLSWIY2f_2Y-56hf4SmansShnjrJnda3W5pGc1zL8",
+        "expire_date": "2025-09-10T06:46:50.252Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "34s83vq8a1y8jv0ewp9zjwm7xywdqj67",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uvesr:42UyVK_lkXYeXkpAZKUCFxaJ930oFpo-ITA5xEJI1Sw",
+        "expire_date": "2025-09-08T17:08:25.122Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "42w14yu5rkgn5hvl5bjn59cwxwp7edah",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urZ1I:xmuAYEyqUVhrJ5rs283es1ZD2OGHoOU5pCnbyUF3aNM",
+        "expire_date": "2025-08-28T10:04:12.475Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "5sqjmy9ik1dyk6js2dw0jj11cu8qn4yx",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uwzLm:m5t0AgEvojj86hdM7GDDQ-Hc3-Spo-KT4_75QQB9IIw",
+        "expire_date": "2025-09-12T09:11:46.253Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "5v01sxsj06dusez5a0wb4anryo2noai7",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urCUi:m0SA6IlWabVNgeptB0USTi9Da1Nz4trhMbUIbZg30nU",
+        "expire_date": "2025-08-27T10:01:04.083Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "63bskbml6fixj2nsl2ixo9czqwmvxdjk",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uu5tH:xHDBiZs3ENwEYM3GpqMsivRufowOS4sMDNfnOcN127o",
+        "expire_date": "2025-09-04T09:34:23.862Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "7frak8vn1vx0qglgjfxgtok5oil6g833",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uthUM:o2h3IXmSrK7eOfPyVB8obu0VZ0Qof8r-D5rUFagfULk",
+        "expire_date": "2025-09-03T07:31:02.896Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "7sic21p44beypry83ajecx8d5ur6bzla",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uy9g0:FKP2vcR2msNHDe1YnSfZ5P2FrjNy1Q9pmL0qx52W7U0",
+        "expire_date": "2025-09-15T14:25:28.274Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "aftjf9muq2okx5umv8k62v3f5i9v3o6n",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urCgW:65isORFsXQhVSPRbqm6v31EzfT2tpG0vfGMuB7YJZPI",
+        "expire_date": "2025-08-27T10:13:16.604Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "av4p5p7g4fsz0h8tcqega8ciiwbn1vld",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uvUTQ:49ZlpnxNTCXXSiZvx1BEd6MRbRLVlGdm54A6VODAQjk",
+        "expire_date": "2025-09-08T06:01:28.887Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "breqbku7csoa5lbtlhdt3k0cusa2q65a",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1usMqh:nDYvxcUFsmMNFIt70-5iLjXY-TjPxdcsNObOmN47OP8",
+        "expire_date": "2025-08-30T15:16:35.497Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "d1bq9ttye1548nhtprypxte52pubacsb",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1utPK7:2dJM78ZZB508tt5s6fWqpWwNSXN5oZbisBZejRIlCa0",
+        "expire_date": "2025-09-02T12:07:15.242Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "dk9wzfvpkoyto0mrz7p9i0dmc9rnzlgb",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urCOJ:nEJnzjhwag57L70ixYoorCY0JvbV-xtpfma1_hsdtww",
+        "expire_date": "2025-08-27T09:54:27.197Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "dscqb7kfeuq1svxokb1pz8kt3gh4k46h",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1ut1SQ:nyz4y7O7X45-IOGiJTry6ZidFrHYDxlx4odGWWD4YVU",
+        "expire_date": "2025-09-01T10:38:14.045Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "ema8jvcuf1qftp4or9lwxz9g9fh1vn25",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uyA88:Rd7ZOqAyRKdb6ANO21vHBG8ZQ0iBjHltugTv4tKOy88",
+        "expire_date": "2025-09-15T14:54:32.114Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "f0ghqugq39pao8tsnignh69g4useguep",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urViE:ZhZcpDf7BsnZ3wSpyAulYfZ9aVX-bE2DZ0F0mHV7fe0",
+        "expire_date": "2025-08-28T06:32:18.530Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "fu9xnc0m3un8ytbijivou6yoho26448t",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uvV8g:29EZzG56z-FpL1-WhkbARHAK3-gnVnExCg_0Z8Pv48s",
+        "expire_date": "2025-09-08T06:44:06.525Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "g7cmlu8czqz7ma3y4rmlvot7cgaln12u",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uwJBp:zEOUNOeiHCEYpWqTbI7l9WOkrzdgBXj_6tarGv-3SlM",
+        "expire_date": "2025-09-10T12:10:41.537Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "gl9zx6g3vyotvrtrik8eliege92rn1le",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urwRV:BPpPm8_v72_Cvck4TX7NHPcV0uuypZDlcPRxPPksgvs",
+        "expire_date": "2025-08-29T11:04:49.204Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "hb6ob2qt7a4fn8kvwtoxc3o6g9jvtuq0",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urK7w:x1t6Mj4bVnsC6gPbnTY1UiSw8Y_7nUEgAmRLTIy5uAg",
+        "expire_date": "2025-08-27T18:10:04.140Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "ifmvqlcppk5zm0a3qpga89m3kv33wlf1",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uu7jq:s2SrPF6YuozzMKSFh8O-gPDdoldoJ7Rm1KJ_0xnfU0k",
+        "expire_date": "2025-09-04T11:32:46.894Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "il02x63nlmftou0bthdqjz1wiaiao61x",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urHWR:GrElBgNlvErKBbYO84e2BssvGArs-T9SKUv5RTjVv60",
+        "expire_date": "2025-08-27T15:23:11.963Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "jji9bqy4dunhn3umqtq31jz2uu4lj0he",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uyW4B:F9xDzNCYl3okGSS6UeCf1pPPpF86PzA-_XaE49SejxQ",
+        "expire_date": "2025-09-16T14:19:55.648Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "k12iwb7mrhdtynw9f8vw0939rahireyu",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uyv6l:zQfHeJHNApU0tLysSFjNz0KEY8_Kupy456NPDy8yeVE",
+        "expire_date": "2025-09-17T17:04:15.842Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "ktzvwnzj3u7hmbap8dr9lcegc1ihmeve",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uvKgH:zFGA_QT5xelgA_a1Q3ejthV_y2Au18QYR_aFLaa24p0",
+        "expire_date": "2025-09-07T19:34:05.781Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "lgqeyln7n7i8fatw7hinxnhc4l9xdkxv",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uvbDc:mzVQ3hbIHZbc_M7-SGNr_aYKUC7inQUrgLjZ1ogcjnM",
+        "expire_date": "2025-09-08T13:13:36.713Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "lx5bxidglfv4wdc6y83z802twfuxxqy0",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urzdJ:eU1eClyvJUaGX-NqvJDYdb4scDWdSDmbwGz4QIcJ0sQ",
+        "expire_date": "2025-08-29T14:29:13.469Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "mll7i4gi9ppi702k5o6i2f43ns7hcosq",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1usZNE:pVDo6JoRb7nTwUaSL7wEbWT7vSkCPQaLyJmWDSp4vqo",
+        "expire_date": "2025-08-31T04:39:00.213Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "mxwdz9vl2tsll9q41n2ervn2r29ed25p",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1utkUK:Foqz6DxDHZoOwoIIqZ8qBpNyr0ADYThsPp-Y1PK734c",
+        "expire_date": "2025-09-03T10:43:12.620Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "n14vv4r86938e9pxnlqk1eq6yyzx0xb0",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urdL4:2-unvv0T7g1tLnWe6WCJeYpHRis5w2atcUAmrr0ToBI",
+        "expire_date": "2025-08-28T14:40:54.720Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "n9456xvhvhhg93xcu2vrqm05632koc0v",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1utoZm:cVWGKZevtKGzVbZvlGiQiQYgiGFEeEiMdp_mlrqlG6I",
+        "expire_date": "2025-09-03T15:05:06.577Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "necg602v9fsvvz4qegxpwqqirt0n8jky",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1utR5H:v-9P6e7VKTsjRK_3xHU7QCu3EzrJjZZjnBE5LWP9o9I",
+        "expire_date": "2025-09-02T14:00:03.300Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "ng5sshwwvg5o5rsyjce2hp56ob96q3da",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uvWhe:wQyB5xYV0hTYEJHYv7yqb74NZ6lZnidTACAAnIfxWRw",
+        "expire_date": "2025-09-08T08:24:18.130Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "ofegzvevyf379yidrjtf3rp3bha2qg41",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uwzZP:ytEB0plQn6y2J3RiARyamjyWz2HpMI5bv_-dg6_UoOc",
+        "expire_date": "2025-09-12T09:25:51.122Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "oo1yknjaqwe552w7gt17sjd12bufrdad",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uwcdB:1Ue6H_OD6N89cZYaH4mREsfGev1Y9a_fFgUIdgvw_Wk",
+        "expire_date": "2025-09-11T08:56:13.105Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "oolvvro1j9r9egv2r4zppl6f4h0jnoyu",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1usc5f:Q9MJsOWvuaKEgtr8yVp2U1ZNLTRIT8AxP04fUff6tRo",
+        "expire_date": "2025-08-31T07:33:03.751Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "q2zs3uy8nofiizoe5x1j64q7qaofurc3",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uu3QL:uBmDo3reil1u7exI9kG4yODh7C46VJxkwt200nx8twI",
+        "expire_date": "2025-09-04T06:56:21.176Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "rk06mxhd2s26aopknzx5rxlrvw8ui0rt",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urtDu:W-nJhstGuOI7MheeW7pKsJHRIQwbFwnaOgjUYaMiF1o",
+        "expire_date": "2025-08-29T07:38:34.257Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "rmesce7ych57optu7txl5ci8uhdlkqhh",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1us0Gh:oKvP9eFNfsuy32d-94pBNluArhDgmKfZzIQYpmXFJ7c",
+        "expire_date": "2025-08-29T15:09:55.281Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "rmn4qnboohybmsw3u7outz9o3460u96p",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1ut0GZ:2pMUuALC8Ps7yLTKCwpxR8jbEWbBIXDs-b8qPeZDkpU",
+        "expire_date": "2025-09-01T09:21:55.075Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "s70p34reac08n4ejf34ap5tx3gn2fmka",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1utj5r:Q35zMNERrSFElFKoU62qn5m_N3_Q6Nxv03ZhdleVpKM",
+        "expire_date": "2025-09-03T09:13:51.262Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "sfacmf4yj80jdeim8adi0c9lk5vgci84",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1ur07I:Ap7dCqpzKSdSupA-xI-2_Ysp3UO-mRRid3bL2qfZGCY",
+        "expire_date": "2025-08-26T20:48:04.953Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "stns4lvacrsceinzh0vjzh26bkqm6khm",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urtvr:zSiN_0s75xwG7dPlI_PFOlcC_oYvY3Yr4ntG5o3Thvg",
+        "expire_date": "2025-08-29T08:23:59.570Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "thvkkumimuqjc2v6ggeak14oajluos8e",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urYLv:eqx606eEh-tsPuEKXYIWW-mOrDUh_6w3SWyuItgXxI0",
+        "expire_date": "2025-08-28T09:21:27.277Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "u0ihz5os19a68b5t973e23c2jfo39aqw",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uu9bX:91TO1nWISzNr2FkgoRJbtfT-kFBPd57HqjNYIFiRgAY",
+        "expire_date": "2025-09-04T13:32:19.088Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "ud3hjhs29q70xcmm5644i9pw0rzdct10",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uwGfn:N7OZDW_BZfqND1zYKWhC5jnNnTXtvMZ4_RuBB-qUo5g",
+        "expire_date": "2025-09-10T09:29:27.563Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "wcwk4ds3ou0z129apdq40x3hzwphdgjs",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1utJdj:vBM5F5bgPrhflMrynUy2qLlGiFoDKLStaGIUGk-Bkjg",
+        "expire_date": "2025-09-02T06:03:07.641Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "wfi4haoz80pl205x768ss0pa49990or3",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urY7O:8TC1v5o6Dkh0vryN61q9IAI3iXO-zPbOWjbVT66SVG4",
+        "expire_date": "2025-08-28T09:06:26.105Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "xa78q3vhbkpbqsdyh2ucbrcn9hiyj1x2",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1ut4kj:Dgh6y1ha6FB3PqlDlIo0JMADhld2K0Y4Mwqd66nmhb4",
+        "expire_date": "2025-09-01T14:09:21.130Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "xj9kzuyahoko1xdaxdktme69ktw4q2lf",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uqy0R:JVuGoXXt3opqJJ_oiTwoD4yPoGik5jD2pmvFt8HvzlY",
+        "expire_date": "2025-08-26T18:32:51.157Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "xkl6naad5907q8v9lczs4dxoyt8teiac",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urbEs:d2wsaFr9plLjYmBZ1t-qJI748R0Uzas2gvJZV4RPgEs",
+        "expire_date": "2025-08-28T12:26:22.075Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "y9f9cloppiwr6bl18cjmat5ybkwchat3",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uyQjF:K1hb011_RQFn1Oc2_vWCGhrorm3fWz76wp8Oai3SsiA",
+        "expire_date": "2025-09-16T08:37:57.924Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "zfjrjg2uzh3ffy0llfll15uqo0zejcui",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uyQBs:0FQzwl_boicPHr-EhWKdmQ9S_XPsWrnI0OsbwUoPcFM",
+        "expire_date": "2025-09-16T08:03:28.616Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "zptzrbijhb5xx9k8h0awxwoi5jze6rd5",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1urAel:B3Jh2cfr90E-b2gV1_kEPl1uduKcX4MIVO1kiCrdYDA",
+        "expire_date": "2025-08-27T08:03:19.350Z"
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "zqepw1noh3ppkqyata5lrul9tmllsxu5",
+    "fields": {
+        "session_data": ".eJxVjMsOwiAQRf-FtSF05NFx6b7fQAYGpGpoUtqV8d-VpAvd3nPOfQlP-1b83tLqZxYXMYjT7xYoPlLtgO9Ub4uMS93WOciuyIM2OS2cntfD_Tso1Eqvz2zABdQ2WRcVs-ZhtOwwq8x6pIhosgVGpGQC6EBfUyFYMqwVgHh_AO26N-Y:1uvY9w:-R3xdKvaaXPkFnm3EvALcCrxyK-QD5tAnT3ccgoUlo0",
+        "expire_date": "2025-09-08T09:57:36.864Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 2,
+    "fields": {
+        "name": "BT-Multi Channels",
+        "division": 1,
+        "created_at": "2025-08-27T13:23:42.624Z",
+        "updated_at": "2025-08-27T13:23:42.636Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 3,
+    "fields": {
+        "name": "Business Banking",
+        "division": 1,
+        "created_at": "2025-08-27T13:23:42.624Z",
+        "updated_at": "2025-08-27T13:23:42.636Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 4,
+    "fields": {
+        "name": "Financial Markets",
+        "division": 5,
+        "created_at": "2025-08-27T13:23:42.624Z",
+        "updated_at": "2025-08-27T13:23:42.636Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 5,
+    "fields": {
+        "name": "Credit Administration",
+        "division": 2,
+        "created_at": "2025-08-27T13:23:42.624Z",
+        "updated_at": "2025-08-27T13:23:42.636Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 6,
+    "fields": {
+        "name": "IT Service Delivery",
+        "division": 1,
+        "created_at": "2025-08-27T13:23:42.624Z",
+        "updated_at": "2025-08-27T13:23:42.636Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 7,
+    "fields": {
+        "name": "Retail & Microfinance",
+        "division": 8,
+        "created_at": "2025-08-28T13:14:02.488Z",
+        "updated_at": "2025-08-28T13:14:02.488Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 8,
+    "fields": {
+        "name": "Branches",
+        "division": 5,
+        "created_at": "2025-08-29T12:02:32.940Z",
+        "updated_at": "2025-08-29T12:02:32.940Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 9,
+    "fields": {
+        "name": "Commercial Banking",
+        "division": 7,
+        "created_at": "2025-08-29T12:23:05.550Z",
+        "updated_at": "2025-08-29T12:23:05.550Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 10,
+    "fields": {
+        "name": "Business Technology",
+        "division": 1,
+        "created_at": "2025-09-01T08:22:36.195Z",
+        "updated_at": "2025-09-01T08:22:36.195Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 11,
+    "fields": {
+        "name": "Finance",
+        "division": 5,
+        "created_at": "2025-09-03T08:29:07.458Z",
+        "updated_at": "2025-09-03T08:29:07.458Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 12,
+    "fields": {
+        "name": "BT-MIS",
+        "division": 1,
+        "created_at": "2025-09-03T08:34:47.845Z",
+        "updated_at": "2025-09-03T08:34:47.845Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 13,
+    "fields": {
+        "name": "CBO",
+        "division": 7,
+        "created_at": "2025-09-03T08:40:24.939Z",
+        "updated_at": "2025-09-03T08:40:24.939Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 14,
+    "fields": {
+        "name": "Human Resource",
+        "division": 6,
+        "created_at": "2025-09-03T09:55:56.369Z",
+        "updated_at": "2025-09-03T09:55:56.369Z"
+    }
+},
+{
+    "model": "prj_tracker.beneficiarydivisionsection",
+    "pk": 15,
+    "fields": {
+        "name": "Credit",
+        "division": 2,
+        "created_at": "2025-09-08T07:35:17.938Z",
+        "updated_at": "2025-09-08T07:35:17.938Z"
+    }
+},
+{
+    "model": "prj_tracker.yearlyplan",
+    "pk": 1,
+    "fields": {
+        "name": "D&D Annual Activity Plan",
+        "description": "D&D Annual Activity Plan for the year 2025",
+        "weightage": "100%",
+        "division": 1,
+        "created_at": "2025-08-27T09:40:08.756Z",
+        "updated_at": "2025-08-28T06:45:34.855Z"
+    }
+},
+{
+    "model": "prj_tracker.yearlyplan",
+    "pk": 2,
+    "fields": {
+        "name": "Business Technology Division Annual  Activity Plan",
+        "description": "Business Technology Division Annual  Activity Plan for the year 2025",
+        "weightage": "100%",
+        "division": 1,
+        "created_at": "2025-08-27T09:41:50.672Z",
+        "updated_at": "2025-08-28T06:45:44.666Z"
+    }
+},
+{
+    "model": "prj_tracker.perspective",
+    "pk": 1,
+    "fields": {
+        "name": "Financial",
+        "yearly_plan": 1,
+        "created_at": "2025-08-27T13:23:42.701Z",
+        "updated_at": "2025-08-27T13:23:42.710Z"
+    }
+},
+{
+    "model": "prj_tracker.perspective",
+    "pk": 2,
+    "fields": {
+        "name": "Internal Processes",
+        "yearly_plan": 1,
+        "created_at": "2025-08-27T13:23:42.701Z",
+        "updated_at": "2025-08-27T13:23:42.710Z"
+    }
+},
+{
+    "model": "prj_tracker.perspective",
+    "pk": 5,
+    "fields": {
+        "name": "Customer",
+        "yearly_plan": 1,
+        "created_at": "2025-08-28T05:28:37.116Z",
+        "updated_at": "2025-09-01T13:00:27.475Z"
+    }
+},
+{
+    "model": "prj_tracker.perspective",
+    "pk": 6,
+    "fields": {
+        "name": "Innovation, Learning and Growth",
+        "yearly_plan": 1,
+        "created_at": "2025-08-28T05:29:03.851Z",
+        "updated_at": "2025-09-01T13:00:33.323Z"
+    }
+},
+{
+    "model": "prj_tracker.perspective",
+    "pk": 7,
+    "fields": {
+        "name": "Sustainability and ESG",
+        "yearly_plan": 1,
+        "created_at": "2025-08-28T05:29:34.822Z",
+        "updated_at": "2025-09-01T13:00:41.809Z"
+    }
+},
+{
+    "model": "prj_tracker.strategicobjective",
+    "pk": 2,
+    "fields": {
+        "strategic_objective_name": "Balance sheet optimization (Dep 6.7T, Loans 4.2T & profit 428B)",
+        "perspective": 1,
+        "created_at": "2025-08-27T13:23:42.752Z",
+        "updated_at": "2025-08-28T06:34:25.492Z"
+    }
+},
+{
+    "model": "prj_tracker.strategicobjective",
+    "pk": 12,
+    "fields": {
+        "strategic_objective_name": "Efficiency and cost management (CIR<63.30%)",
+        "perspective": 1,
+        "created_at": "2025-08-29T12:24:31.991Z",
+        "updated_at": "2025-08-29T12:24:31.991Z"
+    }
+},
+{
+    "model": "prj_tracker.strategicobjective",
+    "pk": 13,
+    "fields": {
+        "strategic_objective_name": "Business transformation (Digitization and Innovation) to achieve smart Bank agenda",
+        "perspective": 2,
+        "created_at": "2025-08-31T06:29:59.915Z",
+        "updated_at": "2025-08-31T06:29:59.915Z"
+    }
+},
+{
+    "model": "prj_tracker.phase",
+    "pk": 2,
+    "fields": {
+        "project": 53,
+        "phase_name": "UCU Fees Collection (Phase I)",
+        "phase_status": "completed",
+        "start_date": "2024-08-01",
+        "end_date": "2025-04-30",
+        "progress": "0.00",
+        "created_at": "2025-09-08T16:24:48.685Z",
+        "updated_at": "2025-09-08T16:24:48.685Z",
+        "description": ""
+    }
+},
+{
+    "model": "prj_tracker.phase",
+    "pk": 3,
+    "fields": {
+        "project": 53,
+        "phase_name": "UCU Fees Collection (Phase II)",
+        "phase_status": "completed",
+        "start_date": "2025-07-01",
+        "end_date": "2025-08-31",
+        "progress": null,
+        "created_at": "2025-09-08T16:24:48.688Z",
+        "updated_at": "2025-09-08T16:24:48.688Z",
+        "description": ""
+    }
+},
+{
+    "model": "prj_tracker.phase",
+    "pk": 4,
+    "fields": {
+        "project": 53,
+        "phase_name": "UCU Fees Collection (Phase III)",
+        "phase_status": "delayed",
+        "start_date": "2025-07-01",
+        "end_date": "2025-08-31",
+        "progress": null,
+        "created_at": "2025-09-08T16:24:48.689Z",
+        "updated_at": "2025-09-08T16:24:48.689Z",
+        "description": ""
+    }
+},
+{
+    "model": "prj_tracker.projectprogress",
+    "pk": 2,
+    "fields": {
+        "project": 2,
+        "month": "Feb",
+        "year": 2025,
+        "status": "incoming",
+        "notes": "currently being worked on",
+        "created_at": "2025-08-28T07:02:08.079Z",
+        "updated_at": "2025-09-03T12:00:20.208Z"
+    }
+},
+{
+    "model": "prj_tracker.projectprogress",
+    "pk": 3,
+    "fields": {
+        "project": 3,
+        "month": "Aug",
+        "year": 2025,
+        "status": "completed",
+        "notes": "Live",
+        "created_at": "2025-08-29T14:36:00.220Z",
+        "updated_at": "2025-09-01T08:05:03.712Z"
+    }
+},
+{
+    "model": "prj_tracker.projectprogress",
+    "pk": 4,
+    "fields": {
+        "project": 12,
+        "month": "Oct",
+        "year": 2025,
+        "status": "in_progress",
+        "notes": "",
+        "created_at": "2025-09-08T16:07:26.677Z",
+        "updated_at": "2025-09-08T16:07:26.677Z"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add log entry",
+        "content_type": [
+            "admin",
+            "logentry"
+        ],
+        "codename": "add_logentry"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change log entry",
+        "content_type": [
+            "admin",
+            "logentry"
+        ],
+        "codename": "change_logentry"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete log entry",
+        "content_type": [
+            "admin",
+            "logentry"
+        ],
+        "codename": "delete_logentry"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view log entry",
+        "content_type": [
+            "admin",
+            "logentry"
+        ],
+        "codename": "view_logentry"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add permission",
+        "content_type": [
+            "auth",
+            "permission"
+        ],
+        "codename": "add_permission"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change permission",
+        "content_type": [
+            "auth",
+            "permission"
+        ],
+        "codename": "change_permission"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete permission",
+        "content_type": [
+            "auth",
+            "permission"
+        ],
+        "codename": "delete_permission"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view permission",
+        "content_type": [
+            "auth",
+            "permission"
+        ],
+        "codename": "view_permission"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add group",
+        "content_type": [
+            "auth",
+            "group"
+        ],
+        "codename": "add_group"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change group",
+        "content_type": [
+            "auth",
+            "group"
+        ],
+        "codename": "change_group"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete group",
+        "content_type": [
+            "auth",
+            "group"
+        ],
+        "codename": "delete_group"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view group",
+        "content_type": [
+            "auth",
+            "group"
+        ],
+        "codename": "view_group"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add user",
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "codename": "add_user"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change user",
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "codename": "change_user"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete user",
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "codename": "delete_user"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view user",
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "codename": "view_user"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add content type",
+        "content_type": [
+            "contenttypes",
+            "contenttype"
+        ],
+        "codename": "add_contenttype"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change content type",
+        "content_type": [
+            "contenttypes",
+            "contenttype"
+        ],
+        "codename": "change_contenttype"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete content type",
+        "content_type": [
+            "contenttypes",
+            "contenttype"
+        ],
+        "codename": "delete_contenttype"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view content type",
+        "content_type": [
+            "contenttypes",
+            "contenttype"
+        ],
+        "codename": "view_contenttype"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add session",
+        "content_type": [
+            "sessions",
+            "session"
+        ],
+        "codename": "add_session"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change session",
+        "content_type": [
+            "sessions",
+            "session"
+        ],
+        "codename": "change_session"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete session",
+        "content_type": [
+            "sessions",
+            "session"
+        ],
+        "codename": "delete_session"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view session",
+        "content_type": [
+            "sessions",
+            "session"
+        ],
+        "codename": "view_session"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add perspective",
+        "content_type": [
+            "prj_tracker",
+            "perspective"
+        ],
+        "codename": "add_perspective"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change perspective",
+        "content_type": [
+            "prj_tracker",
+            "perspective"
+        ],
+        "codename": "change_perspective"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete perspective",
+        "content_type": [
+            "prj_tracker",
+            "perspective"
+        ],
+        "codename": "delete_perspective"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view perspective",
+        "content_type": [
+            "prj_tracker",
+            "perspective"
+        ],
+        "codename": "view_perspective"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add project",
+        "content_type": [
+            "prj_tracker",
+            "project"
+        ],
+        "codename": "add_project"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change project",
+        "content_type": [
+            "prj_tracker",
+            "project"
+        ],
+        "codename": "change_project"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete project",
+        "content_type": [
+            "prj_tracker",
+            "project"
+        ],
+        "codename": "delete_project"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view project",
+        "content_type": [
+            "prj_tracker",
+            "project"
+        ],
+        "codename": "view_project"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add strategic initiative",
+        "content_type": [
+            "prj_tracker",
+            "strategicinitiative"
+        ],
+        "codename": "add_strategicinitiative"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change strategic initiative",
+        "content_type": [
+            "prj_tracker",
+            "strategicinitiative"
+        ],
+        "codename": "change_strategicinitiative"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete strategic initiative",
+        "content_type": [
+            "prj_tracker",
+            "strategicinitiative"
+        ],
+        "codename": "delete_strategicinitiative"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view strategic initiative",
+        "content_type": [
+            "prj_tracker",
+            "strategicinitiative"
+        ],
+        "codename": "view_strategicinitiative"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add audit log",
+        "content_type": [
+            "prj_tracker",
+            "auditlog"
+        ],
+        "codename": "add_auditlog"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change audit log",
+        "content_type": [
+            "prj_tracker",
+            "auditlog"
+        ],
+        "codename": "change_auditlog"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete audit log",
+        "content_type": [
+            "prj_tracker",
+            "auditlog"
+        ],
+        "codename": "delete_auditlog"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view audit log",
+        "content_type": [
+            "prj_tracker",
+            "auditlog"
+        ],
+        "codename": "view_auditlog"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add division",
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "codename": "add_division"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change division",
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "codename": "change_division"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete division",
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "codename": "delete_division"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view division",
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "codename": "view_division"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add project progress",
+        "content_type": [
+            "prj_tracker",
+            "projectprogress"
+        ],
+        "codename": "add_projectprogress"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change project progress",
+        "content_type": [
+            "prj_tracker",
+            "projectprogress"
+        ],
+        "codename": "change_projectprogress"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete project progress",
+        "content_type": [
+            "prj_tracker",
+            "projectprogress"
+        ],
+        "codename": "delete_projectprogress"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view project progress",
+        "content_type": [
+            "prj_tracker",
+            "projectprogress"
+        ],
+        "codename": "view_projectprogress"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add strategic objective",
+        "content_type": [
+            "prj_tracker",
+            "strategicobjective"
+        ],
+        "codename": "add_strategicobjective"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change strategic objective",
+        "content_type": [
+            "prj_tracker",
+            "strategicobjective"
+        ],
+        "codename": "change_strategicobjective"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete strategic objective",
+        "content_type": [
+            "prj_tracker",
+            "strategicobjective"
+        ],
+        "codename": "delete_strategicobjective"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view strategic objective",
+        "content_type": [
+            "prj_tracker",
+            "strategicobjective"
+        ],
+        "codename": "view_strategicobjective"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add user profile",
+        "content_type": [
+            "prj_tracker",
+            "userprofile"
+        ],
+        "codename": "add_userprofile"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change user profile",
+        "content_type": [
+            "prj_tracker",
+            "userprofile"
+        ],
+        "codename": "change_userprofile"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete user profile",
+        "content_type": [
+            "prj_tracker",
+            "userprofile"
+        ],
+        "codename": "delete_userprofile"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view user profile",
+        "content_type": [
+            "prj_tracker",
+            "userprofile"
+        ],
+        "codename": "view_userprofile"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add yearly plan",
+        "content_type": [
+            "prj_tracker",
+            "yearlyplan"
+        ],
+        "codename": "add_yearlyplan"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change yearly plan",
+        "content_type": [
+            "prj_tracker",
+            "yearlyplan"
+        ],
+        "codename": "change_yearlyplan"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete yearly plan",
+        "content_type": [
+            "prj_tracker",
+            "yearlyplan"
+        ],
+        "codename": "delete_yearlyplan"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view yearly plan",
+        "content_type": [
+            "prj_tracker",
+            "yearlyplan"
+        ],
+        "codename": "view_yearlyplan"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add beneficiary division section",
+        "content_type": [
+            "prj_tracker",
+            "beneficiarydivisionsection"
+        ],
+        "codename": "add_beneficiarydivisionsection"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change beneficiary division section",
+        "content_type": [
+            "prj_tracker",
+            "beneficiarydivisionsection"
+        ],
+        "codename": "change_beneficiarydivisionsection"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete beneficiary division section",
+        "content_type": [
+            "prj_tracker",
+            "beneficiarydivisionsection"
+        ],
+        "codename": "delete_beneficiarydivisionsection"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view beneficiary division section",
+        "content_type": [
+            "prj_tracker",
+            "beneficiarydivisionsection"
+        ],
+        "codename": "view_beneficiarydivisionsection"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add project comment",
+        "content_type": [
+            "prj_tracker",
+            "projectcomment"
+        ],
+        "codename": "add_projectcomment"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change project comment",
+        "content_type": [
+            "prj_tracker",
+            "projectcomment"
+        ],
+        "codename": "change_projectcomment"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete project comment",
+        "content_type": [
+            "prj_tracker",
+            "projectcomment"
+        ],
+        "codename": "delete_projectcomment"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view project comment",
+        "content_type": [
+            "prj_tracker",
+            "projectcomment"
+        ],
+        "codename": "view_projectcomment"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add weekly project update",
+        "content_type": [
+            "prj_tracker",
+            "weeklyprojectupdate"
+        ],
+        "codename": "add_weeklyprojectupdate"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change weekly project update",
+        "content_type": [
+            "prj_tracker",
+            "weeklyprojectupdate"
+        ],
+        "codename": "change_weeklyprojectupdate"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete weekly project update",
+        "content_type": [
+            "prj_tracker",
+            "weeklyprojectupdate"
+        ],
+        "codename": "delete_weeklyprojectupdate"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view weekly project update",
+        "content_type": [
+            "prj_tracker",
+            "weeklyprojectupdate"
+        ],
+        "codename": "view_weeklyprojectupdate"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add feature",
+        "content_type": [
+            "prj_tracker",
+            "feature"
+        ],
+        "codename": "add_feature"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change feature",
+        "content_type": [
+            "prj_tracker",
+            "feature"
+        ],
+        "codename": "change_feature"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete feature",
+        "content_type": [
+            "prj_tracker",
+            "feature"
+        ],
+        "codename": "delete_feature"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view feature",
+        "content_type": [
+            "prj_tracker",
+            "feature"
+        ],
+        "codename": "view_feature"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can add phase",
+        "content_type": [
+            "prj_tracker",
+            "phase"
+        ],
+        "codename": "add_phase"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can change phase",
+        "content_type": [
+            "prj_tracker",
+            "phase"
+        ],
+        "codename": "change_phase"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can delete phase",
+        "content_type": [
+            "prj_tracker",
+            "phase"
+        ],
+        "codename": "delete_phase"
+    }
+},
+{
+    "model": "auth.permission",
+    "fields": {
+        "name": "Can view phase",
+        "content_type": [
+            "prj_tracker",
+            "phase"
+        ],
+        "codename": "view_phase"
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "pbkdf2_sha256$1000000$zBJXNcpIBajF5BhOuAaGxb$c00LdEheUm+JuzvFgfw7OUmn9NzOdzcsjRnsfvvSPuI=",
+        "last_login": "2025-09-17T16:33:44.568Z",
+        "is_superuser": true,
+        "username": "admin",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": true,
+        "is_active": true,
+        "date_joined": "2025-08-26T17:59:40.105Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "pbkdf2_sha256$1000000$zgMjBcFhPYcEURm1HlxDHq$gspNm1ucqKv+x8I5Ypo36FIdPXp1Al7cKsIV+dVJzi0=",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "CMDD",
+        "first_name": "Moses",
+        "last_name": "Ntare",
+        "email": "mosesntare@gmail.com",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-27T09:22:40Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!PF9kRTNX1WlUPuISb8kgIpmvQe82D32Kee3bVpO5",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "CMMC_BS",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-28T07:37:56.929Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!ArqRfkNmbVVDWbqlqoH7uKnXNcDmjYXcTQUZ1vcT",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "PS",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-28T07:38:09.316Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!OiMAD2bYCsz8s7u3coCIBLq2NwfYGdCtbk4subdq",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "CMCSec",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-28T07:38:22.974Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!sfwIhSpSBa6JJK4Y3nrVOWCNMM7P8PAzGEvRfRRO",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "CMITSS",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-28T07:38:33.686Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!ix4MMoECmuucBRL0WPELZ6GrJf1K42v4Ad3A8NuU",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Adriko",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-28T08:14:26.948Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!jk72Yiz7fjqBYP3Fj2tUcOg1TPYOeUJxNlhBnfSU",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "CMCB",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-28T08:44:00.106Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!0VrjfK5jOUQXRfS0PEGdhpobcFBMKyeTx4urXpLp",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "GMBT",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-28T08:50:46.951Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!B2wKbEB7YsqQqRv6IVLnD2fY0KZQpV1Ef625VAPG",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "David",
+        "first_name": "David",
+        "last_name": "Mugisha",
+        "email": "davidmugisha@gmail.com",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-28T13:11:15Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!hnNbQa14tDnNXka7Vvjbvr1BLymi694gylA5Suqf",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Massy",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-28T13:12:49.725Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!HKiAgGsUWMtJNJcbtUCVIQ3CX55VVGT4EWCrNZr2",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Joan",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-29T11:54:27.785Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!pW6tGmzaDP1Uoo6hAfK9SD7MYeoDwfXzjF6gvxEz",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Jean",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-29T11:54:37.023Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!9ZTFF9Aonuu8W4EfWo4DCOk3aYq5V6QYPWQTRLfF",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Samuel",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-29T11:56:59.937Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!m50pm9Wk1a4UoBKw47s2ctZfufsEbcN5jd7C2J0U",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Denis",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-29T11:58:50.667Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!WyjUADrtwzMzUCLUVToxNYHjdBayPcQLJxc4GqtN",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Job",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-29T12:00:39.607Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!mcwzOhOOo7xrK4U1ozpydbJdHil2YuNvQGrQtL6S",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Joshua",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-29T12:20:53.200Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!799CNaghME2qWvwXmwIranu8SUvZ24vSwUdORlbL",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Esau",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-29T12:21:03.023Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!H57GMObLrRl1zVRr8h7eoeOVmlHY0nMefjQMp4eY",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Charles",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-08-29T12:21:36.323Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!gMLVwuxZl4r6eBvaNWCdN3f9u4thQU21bt8HDgQJ",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Aaron",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-09-03T06:28:31.109Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!jFP8vcdb2T1V5zPfDwbTlEL0GJcgvhv1Zfc47rlQ",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Okuja",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-09-03T08:24:37.763Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!Pf3neSHuCX7GKrppooj5tUO5JDDM5TNZdR56BSFL",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Rodgers",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-09-03T08:32:43.534Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!sIibOmrfHp8tHAO9GwYzdOZUFF5ctaDRUhUb6DFf",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Moses",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-09-03T08:42:11.560Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!AQsm5ybFnnX7r4k5LZPbNkqjyYN200FilvphhPho",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Daniel",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-09-03T10:09:09.498Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "fields": {
+        "password": "!lAYywjeAdHWQQ6FSM0AQKipT93GpkPzIktjpLB8K",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "Sanya",
+        "first_name": "",
+        "last_name": "",
+        "email": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-09-03T10:09:28.740Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 1,
+    "fields": {
+        "role": 1,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-26T17:59:41.237Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 2,
+    "fields": {
+        "role": 2,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-27T09:22:41.779Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 3,
+    "fields": {
+        "role": 2,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-28T07:37:56.938Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 4,
+    "fields": {
+        "role": 3,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-28T07:38:09.323Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 5,
+    "fields": {
+        "role": 2,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-28T07:38:22.977Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 6,
+    "fields": {
+        "role": 4,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-28T07:38:33.690Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 7,
+    "fields": {
+        "role": 2,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-28T08:14:26.955Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 8,
+    "fields": {
+        "role": 2,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-28T08:44:00.110Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 9,
+    "fields": {
+        "role": null,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-28T08:50:46.956Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 10,
+    "fields": {
+        "role": null,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-28T13:11:15.066Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 11,
+    "fields": {
+        "role": 5,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-28T13:12:49.729Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 12,
+    "fields": {
+        "role": null,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-29T11:54:27.790Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 13,
+    "fields": {
+        "role": null,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-29T11:54:37.032Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 14,
+    "fields": {
+        "role": 4,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-29T11:56:59.942Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 15,
+    "fields": {
+        "role": null,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-29T11:58:50.672Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 16,
+    "fields": {
+        "role": null,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-29T12:00:39.611Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 17,
+    "fields": {
+        "role": 4,
+        "availability_status": "overloaded",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-29T12:20:53.203Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 18,
+    "fields": {
+        "role": null,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-29T12:21:03.029Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 19,
+    "fields": {
+        "role": 6,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-08-29T12:21:36.326Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 20,
+    "fields": {
+        "role": null,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-09-03T06:28:31.112Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 21,
+    "fields": {
+        "role": null,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-09-03T08:24:37.767Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 22,
+    "fields": {
+        "role": null,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-09-03T08:32:43.537Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 23,
+    "fields": {
+        "role": null,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-09-03T08:42:11.562Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 24,
+    "fields": {
+        "role": null,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-09-03T10:09:09.501Z"
+    }
+},
+{
+    "model": "prj_tracker.userprofile",
+    "pk": 25,
+    "fields": {
+        "role": null,
+        "availability_status": "available",
+        "current_projects_count": 0,
+        "specialization": null,
+        "created_at": "2025-09-03T10:09:28.744Z"
+    }
+},
+{
+    "model": "prj_tracker.division",
+    "pk": 1,
+    "fields": {
+        "name": "Business Technology",
+        "leader": [
+            "CMDD"
+        ],
+        "created_at": "2025-08-27T13:23:42.670Z",
+        "updated_at": "2025-08-27T13:23:42.692Z"
+    }
+},
+{
+    "model": "prj_tracker.division",
+    "pk": 2,
+    "fields": {
+        "name": "Credit",
+        "leader": null,
+        "created_at": "2025-08-27T13:23:42.670Z",
+        "updated_at": "2025-09-04T08:07:31.391Z"
+    }
+},
+{
+    "model": "prj_tracker.division",
+    "pk": 3,
+    "fields": {
+        "name": "Cente Tech",
+        "leader": null,
+        "created_at": "2025-08-27T13:23:42.670Z",
+        "updated_at": "2025-08-27T13:23:42.692Z"
+    }
+},
+{
+    "model": "prj_tracker.division",
+    "pk": 4,
+    "fields": {
+        "name": "Legal",
+        "leader": null,
+        "created_at": "2025-08-27T13:23:42.670Z",
+        "updated_at": "2025-08-27T13:23:42.692Z"
+    }
+},
+{
+    "model": "prj_tracker.division",
+    "pk": 5,
+    "fields": {
+        "name": "Finance",
+        "leader": null,
+        "created_at": "2025-08-27T13:23:42.670Z",
+        "updated_at": "2025-08-27T13:23:42.692Z"
+    }
+},
+{
+    "model": "prj_tracker.division",
+    "pk": 6,
+    "fields": {
+        "name": "Human Resource",
+        "leader": null,
+        "created_at": "2025-08-27T13:23:42.670Z",
+        "updated_at": "2025-08-27T13:23:42.692Z"
+    }
+},
+{
+    "model": "prj_tracker.division",
+    "pk": 7,
+    "fields": {
+        "name": "Commercial Banking",
+        "leader": null,
+        "created_at": "2025-08-27T13:23:42.670Z",
+        "updated_at": "2025-08-27T13:23:42.692Z"
+    }
+},
+{
+    "model": "prj_tracker.division",
+    "pk": 8,
+    "fields": {
+        "name": "Retail & Microfinance",
+        "leader": null,
+        "created_at": "2025-08-27T13:23:42.670Z",
+        "updated_at": "2025-08-27T13:23:42.692Z"
+    }
+},
+{
+    "model": "prj_tracker.division",
+    "pk": 9,
+    "fields": {
+        "name": "Corporate Communications Management",
+        "leader": null,
+        "created_at": "2025-08-27T13:23:42.670Z",
+        "updated_at": "2025-08-27T13:23:42.692Z"
+    }
+},
+{
+    "model": "prj_tracker.strategicinitiative",
+    "pk": 1,
+    "fields": {
+        "strategic_objective": 2,
+        "strategic_initiative_name": "Carry out four digitization services to offer self service solutions to the Diaspora customers.",
+        "perspective": 1,
+        "responsible_person": [
+            "CMDD"
+        ],
+        "start_date": "2025-01-01",
+        "end_date": "2025-12-31",
+        "performance_measure": "",
+        "created_at": "2025-08-27T13:23:42.726Z",
+        "updated_at": "2025-08-27T13:23:42.744Z"
+    }
+},
+{
+    "model": "prj_tracker.strategicinitiative",
+    "pk": 34,
+    "fields": {
+        "strategic_objective": 12,
+        "strategic_initiative_name": "Implement the business processes re-engineering recommendations through automations to refine longer processes, manage costs, and increase revenue per staff. Implement 10 internal process automation solutions.",
+        "perspective": 1,
+        "responsible_person": [
+            "CMDD"
+        ],
+        "start_date": null,
+        "end_date": null,
+        "performance_measure": "",
+        "created_at": "2025-08-29T12:25:49.092Z",
+        "updated_at": "2025-08-29T12:25:49.092Z"
+    }
+},
+{
+    "model": "prj_tracker.strategicinitiative",
+    "pk": 39,
+    "fields": {
+        "strategic_objective": 13,
+        "strategic_initiative_name": "Carry out system integration with Government Projects",
+        "perspective": null,
+        "responsible_person": [
+            "CMDD"
+        ],
+        "start_date": "2025-06-01",
+        "end_date": "2025-12-31",
+        "performance_measure": "",
+        "created_at": "2025-09-03T06:23:04.465Z",
+        "updated_at": "2025-09-03T06:23:04.465Z"
+    }
+},
+{
+    "model": "prj_tracker.strategicinitiative",
+    "pk": 40,
+    "fields": {
+        "strategic_objective": 13,
+        "strategic_initiative_name": "Implement Business process re-engineering and structural review (BPR) project or KAIZEN recommendations by automation of 97.80% processes by 2027 to improve execution.",
+        "perspective": 2,
+        "responsible_person": [
+            "CMDD"
+        ],
+        "start_date": "2025-01-01",
+        "end_date": "2025-12-31",
+        "performance_measure": "",
+        "created_at": "2025-09-03T08:15:56.177Z",
+        "updated_at": "2025-09-03T08:17:21.521Z"
+    }
+},
+{
+    "model": "prj_tracker.strategicinitiative",
+    "pk": 41,
+    "fields": {
+        "strategic_objective": 13,
+        "strategic_initiative_name": "Utilization of the internal development team.",
+        "perspective": 2,
+        "responsible_person": [
+            "CMDD"
+        ],
+        "start_date": "2025-01-01",
+        "end_date": "2025-12-31",
+        "performance_measure": "",
+        "created_at": "2025-09-03T08:16:26.672Z",
+        "updated_at": "2025-09-03T08:17:53.694Z"
+    }
+},
+{
+    "model": "prj_tracker.strategicinitiative",
+    "pk": 42,
+    "fields": {
+        "strategic_objective": 13,
+        "strategic_initiative_name": "Implementation of Enterprise integration platform (EIP)",
+        "perspective": 2,
+        "responsible_person": [
+            "CMDD"
+        ],
+        "start_date": "2025-01-01",
+        "end_date": "2025-12-31",
+        "performance_measure": "",
+        "created_at": "2025-09-03T08:18:29.741Z",
+        "updated_at": "2025-09-03T08:18:29.741Z"
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 2,
+    "fields": {
+        "project_name": "Self Service Prepaid and Debit Card Managment App",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-08-29",
+        "end_date": "2026-03-31",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": null,
+        "strategic_initiative": 1,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 7,
+        "created_at": "2025-08-27T07:33:19.279Z",
+        "updated_at": "2025-08-31T06:27:33.914Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 3,
+    "fields": {
+        "project_name": "Card Pin Nomination  on POS",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2024-11-01",
+        "end_date": "2025-04-30",
+        "progress": "0.00",
+        "status": "completed",
+        "priority_rate": null,
+        "strategic_initiative": 1,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 7,
+        "created_at": "2025-08-27T09:21:05.439Z",
+        "updated_at": "2025-08-31T06:28:08.944Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 4,
+    "fields": {
+        "project_name": "Online Self Service Government Securities Treasury Platform",
+        "developer": [
+            "admin"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-07-01",
+        "end_date": "2026-03-31",
+        "progress": "0.00",
+        "status": "outgoing",
+        "priority_rate": null,
+        "strategic_initiative": 1,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": null,
+        "created_at": "2025-08-29T11:52:08.067Z",
+        "updated_at": "2025-08-31T06:05:49.980Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 5,
+    "fields": {
+        "project_name": "Self service account opening option created",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Joan"
+        ],
+        "start_date": "2025-11-01",
+        "end_date": "2026-02-01",
+        "progress": "0.00",
+        "status": "incoming",
+        "priority_rate": "medium",
+        "strategic_initiative": 1,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": null,
+        "created_at": "2025-08-29T11:56:19.825Z",
+        "updated_at": "2025-09-01T12:23:02.543Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 6,
+    "fields": {
+        "project_name": "NIN Validation at Agent Withdraw",
+        "developer": [
+            "Samuel"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-03-01",
+        "end_date": "2025-04-30",
+        "progress": "0.00",
+        "status": "completed",
+        "priority_rate": null,
+        "strategic_initiative": null,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 7,
+        "created_at": "2025-08-29T11:58:16.817Z",
+        "updated_at": "2025-08-29T12:13:43.730Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 7,
+    "fields": {
+        "project_name": "Sun system daily exchange rates updates",
+        "developer": [
+            "Denis"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-05-01",
+        "end_date": "2025-06-01",
+        "progress": "0.00",
+        "status": "completed",
+        "priority_rate": null,
+        "strategic_initiative": null,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 4,
+        "created_at": "2025-08-29T12:00:01.376Z",
+        "updated_at": "2025-08-29T12:13:29.213Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 8,
+    "fields": {
+        "project_name": "Centrally Controlled Branch FX Board Rate Display System",
+        "developer": [
+            "Job"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2024-07-01",
+        "end_date": "2025-02-28",
+        "progress": "0.00",
+        "status": "outgoing",
+        "priority_rate": null,
+        "strategic_initiative": null,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 8,
+        "created_at": "2025-08-29T12:03:37.124Z",
+        "updated_at": "2025-08-31T06:09:17.486Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 9,
+    "fields": {
+        "project_name": "NSSF Online Debit Card Application",
+        "developer": [
+            "Samuel"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-01-01",
+        "end_date": "2025-05-31",
+        "progress": "0.00",
+        "status": "delayed",
+        "priority_rate": null,
+        "strategic_initiative": null,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 7,
+        "created_at": "2025-08-29T12:14:50.079Z",
+        "updated_at": "2025-08-29T12:14:50.080Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 10,
+    "fields": {
+        "project_name": "Deposit Smart Trackers",
+        "developer": [
+            "Esau"
+        ],
+        "system_analyst": [
+            "Charles"
+        ],
+        "start_date": "2025-05-01",
+        "end_date": "2025-09-30",
+        "progress": "0.00",
+        "status": "incoming",
+        "priority_rate": null,
+        "strategic_initiative": null,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 9,
+        "created_at": "2025-08-29T12:22:48.783Z",
+        "updated_at": "2025-09-03T06:03:49.678Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 11,
+    "fields": {
+        "project_name": "UICT",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Charles"
+        ],
+        "start_date": "2025-06-01",
+        "end_date": "2025-12-31",
+        "progress": "0.00",
+        "status": "outgoing",
+        "priority_rate": null,
+        "strategic_initiative": null,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 3,
+        "created_at": "2025-08-31T06:33:11.196Z",
+        "updated_at": "2025-09-01T08:23:39.572Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 12,
+    "fields": {
+        "project_name": "DCVV App",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-05-01",
+        "end_date": "2025-09-30",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": null,
+        "strategic_initiative": null,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 7,
+        "created_at": "2025-09-01T06:01:41.019Z",
+        "updated_at": "2025-09-03T06:24:05.987Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 13,
+    "fields": {
+        "project_name": "USSD Services Migration",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Jean"
+        ],
+        "start_date": "2025-05-01",
+        "end_date": "2025-06-30",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": "high",
+        "strategic_initiative": null,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 10,
+        "created_at": "2025-09-01T08:22:24.054Z",
+        "updated_at": "2025-09-03T06:29:44.570Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 14,
+    "fields": {
+        "project_name": "NIN Validation at Agent Withdraw",
+        "developer": [
+            "Joshua"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-03-01",
+        "end_date": "2025-04-30",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": "high",
+        "strategic_initiative": null,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 10,
+        "created_at": "2025-09-03T06:07:45.398Z",
+        "updated_at": "2025-09-03T06:07:45.398Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 15,
+    "fields": {
+        "project_name": "UICT",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Charles"
+        ],
+        "start_date": "2025-06-01",
+        "end_date": "2025-12-31",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": "medium",
+        "strategic_initiative": 39,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": null,
+        "created_at": "2025-09-03T06:22:22.848Z",
+        "updated_at": "2025-09-03T06:23:22.561Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 16,
+    "fields": {
+        "project_name": "URA Agency Notice Automation",
+        "developer": [
+            "Job"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2024-10-01",
+        "end_date": "2025-04-30",
+        "progress": "0.00",
+        "status": "incoming",
+        "priority_rate": "high",
+        "strategic_initiative": 39,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 3,
+        "created_at": "2025-09-03T06:25:57.013Z",
+        "updated_at": "2025-09-03T06:25:57.013Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 17,
+    "fields": {
+        "project_name": "NSSF Smart-Life Flexi Integration",
+        "developer": [
+            "Samuel"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-05-01",
+        "end_date": "2025-10-31",
+        "progress": "0.00",
+        "status": "incoming",
+        "priority_rate": "medium",
+        "strategic_initiative": 39,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 3,
+        "created_at": "2025-09-03T06:26:49.815Z",
+        "updated_at": "2025-09-03T06:26:49.815Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 18,
+    "fields": {
+        "project_name": "CALYPSO (Treasury Management System) Alternate Integration to Core Banking",
+        "developer": [
+            "Job"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2024-10-01",
+        "end_date": "2025-02-28",
+        "progress": "0.00",
+        "status": "incoming",
+        "priority_rate": "medium",
+        "strategic_initiative": 39,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 3,
+        "created_at": "2025-09-03T06:27:44.966Z",
+        "updated_at": "2025-09-03T06:27:44.966Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 19,
+    "fields": {
+        "project_name": "Mobile Payment Solution for Government Projects-MAAIF",
+        "developer": [
+            "Aaron"
+        ],
+        "system_analyst": [
+            "Jean"
+        ],
+        "start_date": null,
+        "end_date": null,
+        "progress": "0.00",
+        "status": "incoming",
+        "priority_rate": "high",
+        "strategic_initiative": 39,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 3,
+        "created_at": "2025-09-03T06:29:05.542Z",
+        "updated_at": "2025-09-03T06:29:05.542Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 20,
+    "fields": {
+        "project_name": "UWA Integration",
+        "developer": [
+            "Denis"
+        ],
+        "system_analyst": [
+            "Joan"
+        ],
+        "start_date": "2025-09-01",
+        "end_date": "2026-02-28",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": "medium",
+        "strategic_initiative": 39,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 3,
+        "created_at": "2025-09-03T06:31:11.279Z",
+        "updated_at": "2025-09-03T06:31:11.279Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 21,
+    "fields": {
+        "project_name": "Softcare ERP Integration",
+        "developer": [
+            "Job"
+        ],
+        "system_analyst": [
+            "Charles"
+        ],
+        "start_date": "2025-09-01",
+        "end_date": "2025-11-30",
+        "progress": "0.00",
+        "status": "incoming",
+        "priority_rate": "high",
+        "strategic_initiative": 39,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 3,
+        "created_at": "2025-09-03T06:32:16.876Z",
+        "updated_at": "2025-09-03T06:32:16.876Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 22,
+    "fields": {
+        "project_name": "Office of the Mufiti Integration",
+        "developer": [
+            "Denis"
+        ],
+        "system_analyst": [
+            "Joan"
+        ],
+        "start_date": null,
+        "end_date": null,
+        "progress": "0.00",
+        "status": "incoming",
+        "priority_rate": null,
+        "strategic_initiative": 39,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": null,
+        "created_at": "2025-09-03T06:33:18.527Z",
+        "updated_at": "2025-09-03T06:33:18.527Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 23,
+    "fields": {
+        "project_name": "Cash in Transit (CIT) Management",
+        "developer": null,
+        "system_analyst": [
+            "Joan"
+        ],
+        "start_date": null,
+        "end_date": null,
+        "progress": "0.00",
+        "status": "incoming",
+        "priority_rate": null,
+        "strategic_initiative": 39,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": null,
+        "created_at": "2025-09-03T06:33:45.633Z",
+        "updated_at": "2025-09-03T06:33:45.633Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 24,
+    "fields": {
+        "project_name": "Integration with Hamilton Telecom",
+        "developer": null,
+        "system_analyst": [
+            "Joan"
+        ],
+        "start_date": null,
+        "end_date": null,
+        "progress": "0.00",
+        "status": "incoming",
+        "priority_rate": null,
+        "strategic_initiative": 39,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 3,
+        "created_at": "2025-09-03T06:41:08.231Z",
+        "updated_at": "2025-09-03T06:41:08.231Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 25,
+    "fields": {
+        "project_name": "Card Pin Nomination  on POS",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Charles"
+        ],
+        "start_date": "2024-11-01",
+        "end_date": "2025-04-30",
+        "progress": "0.00",
+        "status": "completed",
+        "priority_rate": "high",
+        "strategic_initiative": 1,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 7,
+        "created_at": "2025-09-03T08:22:58.890Z",
+        "updated_at": "2025-09-03T08:22:58.890Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 26,
+    "fields": {
+        "project_name": "Self Service Prepaid and Debit Card Managment App,",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-09-01",
+        "end_date": "2026-03-31",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": "medium",
+        "strategic_initiative": 1,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 7,
+        "created_at": "2025-09-03T08:24:10.851Z",
+        "updated_at": "2025-09-03T08:24:10.851Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 27,
+    "fields": {
+        "project_name": "Online Self Service Government Securities Treasury Platform",
+        "developer": [
+            "Okuja"
+        ],
+        "system_analyst": [
+            "Joan"
+        ],
+        "start_date": "2025-07-01",
+        "end_date": "2026-05-31",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": "medium",
+        "strategic_initiative": 1,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": null,
+        "created_at": "2025-09-03T08:25:22.686Z",
+        "updated_at": "2025-09-03T08:25:22.686Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 28,
+    "fields": {
+        "project_name": "Self service account opening",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Joan"
+        ],
+        "start_date": "2025-11-01",
+        "end_date": "2026-03-01",
+        "progress": "0.00",
+        "status": "incoming",
+        "priority_rate": "medium",
+        "strategic_initiative": 1,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": null,
+        "created_at": "2025-09-03T08:26:34.781Z",
+        "updated_at": "2025-09-03T08:26:34.781Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 29,
+    "fields": {
+        "project_name": "NIN Validation at Agent Withdraw",
+        "developer": [
+            "Joshua"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-03-01",
+        "end_date": "2025-04-30",
+        "progress": "0.00",
+        "status": "completed",
+        "priority_rate": "high",
+        "strategic_initiative": 34,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 7,
+        "created_at": "2025-09-03T08:27:40.373Z",
+        "updated_at": "2025-09-03T08:27:40.373Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 30,
+    "fields": {
+        "project_name": "Sun system daily exchange rates updates",
+        "developer": [
+            "Denis"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-07-01",
+        "end_date": "2025-09-30",
+        "progress": "0.00",
+        "status": "outgoing",
+        "priority_rate": "low",
+        "strategic_initiative": 34,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 11,
+        "created_at": "2025-09-03T08:28:49.997Z",
+        "updated_at": "2025-09-03T08:29:18.516Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 31,
+    "fields": {
+        "project_name": "Centrally Controlled Branch FX Board Rate Display System",
+        "developer": [
+            "Job"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2024-07-01",
+        "end_date": "2025-02-28",
+        "progress": "0.00",
+        "status": "completed",
+        "priority_rate": "high",
+        "strategic_initiative": 34,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 8,
+        "created_at": "2025-09-03T08:31:13.775Z",
+        "updated_at": "2025-09-03T08:31:13.775Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 32,
+    "fields": {
+        "project_name": "Recon APIs to Interswitch",
+        "developer": [
+            "Aaron"
+        ],
+        "system_analyst": [
+            "Charles"
+        ],
+        "start_date": "2025-05-31",
+        "end_date": "2025-09-30",
+        "progress": "0.00",
+        "status": "outgoing",
+        "priority_rate": "low",
+        "strategic_initiative": 34,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": null,
+        "created_at": "2025-09-03T08:32:11.425Z",
+        "updated_at": "2025-09-03T08:32:11.425Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 33,
+    "fields": {
+        "project_name": "Stanchat | Cente Integration: JPY Auto Pricing & Transfer",
+        "developer": [
+            "Rodgers"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-05-01",
+        "end_date": "2025-12-31",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": "medium",
+        "strategic_initiative": 34,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 4,
+        "created_at": "2025-09-03T08:33:30.334Z",
+        "updated_at": "2025-09-03T08:33:30.334Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 34,
+    "fields": {
+        "project_name": "Swift Cloud Integration with Alliance Cloud- Phase 1",
+        "developer": [
+            "Denis"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-01-01",
+        "end_date": "2025-09-30",
+        "progress": "0.00",
+        "status": "outgoing",
+        "priority_rate": "high",
+        "strategic_initiative": 34,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 12,
+        "created_at": "2025-09-03T08:34:30.220Z",
+        "updated_at": "2025-09-03T08:34:56.000Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 35,
+    "fields": {
+        "project_name": "Swift Cloud Integration with Alliance Cloud- Phase 2",
+        "developer": [
+            "Denis"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-01-01",
+        "end_date": "2025-09-30",
+        "progress": "0.00",
+        "status": "outgoing",
+        "priority_rate": "high",
+        "strategic_initiative": 34,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 12,
+        "created_at": "2025-09-03T08:35:47.187Z",
+        "updated_at": "2025-09-03T08:35:47.187Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 36,
+    "fields": {
+        "project_name": "Swift Cloud Integration with Alliance Cloud- Phase 3",
+        "developer": [
+            "Denis"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-01-01",
+        "end_date": "2025-09-30",
+        "progress": "0.00",
+        "status": "outgoing",
+        "priority_rate": "high",
+        "strategic_initiative": 34,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 12,
+        "created_at": "2025-09-03T08:36:33.990Z",
+        "updated_at": "2025-09-03T08:36:33.991Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 37,
+    "fields": {
+        "project_name": "NSSF Online Debit Card Application",
+        "developer": [
+            "Samuel"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-01-01",
+        "end_date": "2025-09-30",
+        "progress": "0.00",
+        "status": "outgoing",
+        "priority_rate": "medium",
+        "strategic_initiative": 40,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 7,
+        "created_at": "2025-09-03T08:38:22.428Z",
+        "updated_at": "2025-09-03T08:38:22.428Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 38,
+    "fields": {
+        "project_name": "Outward RTGS Automation",
+        "developer": [
+            "Joshua"
+        ],
+        "system_analyst": [
+            "Charles"
+        ],
+        "start_date": "2025-05-01",
+        "end_date": "2025-09-30",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": "low",
+        "strategic_initiative": 40,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 13,
+        "created_at": "2025-09-03T08:39:19.326Z",
+        "updated_at": "2025-09-03T08:40:33.204Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 39,
+    "fields": {
+        "project_name": "Printed Cards Monitoring System",
+        "developer": [
+            "Rodgers"
+        ],
+        "system_analyst": [
+            "Charles"
+        ],
+        "start_date": "2025-05-01",
+        "end_date": "2025-09-30",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": "medium",
+        "strategic_initiative": 40,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 7,
+        "created_at": "2025-09-03T08:40:12.996Z",
+        "updated_at": "2025-09-03T08:40:12.996Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 40,
+    "fields": {
+        "project_name": "Deposit Smart Trackers",
+        "developer": [
+            "Joshua"
+        ],
+        "system_analyst": [
+            "Jean"
+        ],
+        "start_date": "2025-05-01",
+        "end_date": "2025-10-31",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": "high",
+        "strategic_initiative": 40,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 9,
+        "created_at": "2025-09-03T08:41:41.891Z",
+        "updated_at": "2025-09-03T08:41:41.891Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 41,
+    "fields": {
+        "project_name": "EIP",
+        "developer": [
+            "Moses"
+        ],
+        "system_analyst": [
+            "David"
+        ],
+        "start_date": "2025-04-01",
+        "end_date": "2026-01-31",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": "medium",
+        "strategic_initiative": 42,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 10,
+        "created_at": "2025-09-03T08:43:25.507Z",
+        "updated_at": "2025-09-03T08:43:25.507Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 42,
+    "fields": {
+        "project_name": "HR dashboard solution (Phase I)",
+        "developer": [
+            "Joshua"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2024-12-01",
+        "end_date": "2025-08-31",
+        "progress": "0.00",
+        "status": "completed",
+        "priority_rate": "low",
+        "strategic_initiative": 41,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 14,
+        "created_at": "2025-09-03T09:57:36.749Z",
+        "updated_at": "2025-09-03T09:57:36.749Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 43,
+    "fields": {
+        "project_name": "HR dashboard solution (Phase II)",
+        "developer": [
+            "Joshua"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2024-12-01",
+        "end_date": "2025-07-31",
+        "progress": "0.00",
+        "status": "completed",
+        "priority_rate": "low",
+        "strategic_initiative": 41,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 14,
+        "created_at": "2025-09-03T09:58:54.709Z",
+        "updated_at": "2025-09-03T09:58:54.709Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 44,
+    "fields": {
+        "project_name": "HR Insurance Reconciliation",
+        "developer": [
+            "Joshua"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2024-12-01",
+        "end_date": "2025-04-30",
+        "progress": "0.00",
+        "status": "completed",
+        "priority_rate": "medium",
+        "strategic_initiative": 41,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 14,
+        "created_at": "2025-09-03T10:03:16.949Z",
+        "updated_at": "2025-09-03T10:03:16.949Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 45,
+    "fields": {
+        "project_name": "Head Office Staff Performance monitoring tool",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2024-12-01",
+        "end_date": "2025-03-31",
+        "progress": "0.00",
+        "status": "completed",
+        "priority_rate": "high",
+        "strategic_initiative": 41,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 14,
+        "created_at": "2025-09-03T10:04:12.113Z",
+        "updated_at": "2025-09-03T10:04:12.113Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 46,
+    "fields": {
+        "project_name": "Recon Automation for Transactions done through Switch & Core Banking",
+        "developer": [
+            "Joshua"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2024-11-01",
+        "end_date": "2025-08-31",
+        "progress": "0.00",
+        "status": "delayed",
+        "priority_rate": "low",
+        "strategic_initiative": 41,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 11,
+        "created_at": "2025-09-03T10:05:19.443Z",
+        "updated_at": "2025-09-03T10:05:19.443Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 47,
+    "fields": {
+        "project_name": "Integration of the Clock-In/Clock-Out System with the Entrance/Exit Biometric Devices",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Charles"
+        ],
+        "start_date": "2025-02-01",
+        "end_date": "2025-04-30",
+        "progress": "0.00",
+        "status": "incoming",
+        "priority_rate": "medium",
+        "strategic_initiative": 41,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 14,
+        "created_at": "2025-09-03T10:06:13.199Z",
+        "updated_at": "2025-09-03T10:06:13.199Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 48,
+    "fields": {
+        "project_name": "Fraud Monitoring Automation",
+        "developer": [
+            "Esau"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-05-01",
+        "end_date": "2026-01-31",
+        "progress": "0.00",
+        "status": "in_progress",
+        "priority_rate": "high",
+        "strategic_initiative": 41,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 7,
+        "created_at": "2025-09-03T10:07:24.608Z",
+        "updated_at": "2025-09-03T10:07:24.608Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 49,
+    "fields": {
+        "project_name": "Chatbot",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Joan"
+        ],
+        "start_date": "2025-10-01",
+        "end_date": "2025-12-31",
+        "progress": "0.00",
+        "status": "incoming",
+        "priority_rate": "high",
+        "strategic_initiative": 41,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": null,
+        "created_at": "2025-09-03T10:08:37.612Z",
+        "updated_at": "2025-09-03T13:41:05.576Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 50,
+    "fields": {
+        "project_name": "Insurance claims tracker",
+        "developer": [
+            "Sanya"
+        ],
+        "system_analyst": [
+            "Massy"
+        ],
+        "start_date": "2025-05-01",
+        "end_date": "2025-10-31",
+        "progress": "0.00",
+        "status": "on_hold",
+        "priority_rate": "medium",
+        "strategic_initiative": 41,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 5,
+        "created_at": "2025-09-03T10:10:15.661Z",
+        "updated_at": "2025-09-08T07:33:07.058Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 51,
+    "fields": {
+        "project_name": "Auctioneer Auto Allocation System",
+        "developer": [
+            "Samuel"
+        ],
+        "system_analyst": [
+            "Jean"
+        ],
+        "start_date": null,
+        "end_date": null,
+        "progress": "0.00",
+        "status": "on_hold",
+        "priority_rate": "medium",
+        "strategic_initiative": 41,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 15,
+        "created_at": "2025-09-08T07:35:02.506Z",
+        "updated_at": "2025-09-08T07:35:33.746Z",
+        "description": null
+    }
+},
+{
+    "model": "prj_tracker.project",
+    "pk": 53,
+    "fields": {
+        "project_name": "UCU Fees Collection",
+        "developer": [
+            "David"
+        ],
+        "system_analyst": [
+            "Charles"
+        ],
+        "start_date": "2024-08-01",
+        "end_date": "2025-04-30",
+        "progress": "0.00",
+        "status": "on_hold",
+        "priority_rate": "high",
+        "strategic_initiative": 41,
+        "quarterly_status": {},
+        "monthly_progress": {},
+        "beneficiary_division_section": 10,
+        "created_at": "2025-09-08T16:24:48.681Z",
+        "updated_at": "2025-09-10T08:59:27.352Z",
+        "description": ""
+    }
+},
+{
+    "model": "prj_tracker.auditlog",
+    "pk": 1,
+    "fields": {
+        "user": [
+            "admin"
+        ],
+        "action": "Edit",
+        "browser": "Chrome",
+        "model_name": "AuditLog",
+        "object_id": null,
+        "changes": "",
+        "timestamp": "2025-09-01T07:19:07.671Z",
+        "device": null,
+        "os": null,
+        "ip_address": null,
+        "created_at": "2025-09-01T07:19:07.671Z",
+        "updated_at": "2025-09-01T07:19:07.671Z"
+    }
+},
+{
+    "model": "prj_tracker.auditlog",
+    "pk": 2,
+    "fields": {
+        "user": [
+            "admin"
+        ],
+        "action": "UPDATE",
+        "browser": "Chrome",
+        "model_name": "ProjectProgress",
+        "object_id": "3",
+        "changes": "Updated project progress: status: 'outgoing' → 'completed'",
+        "timestamp": "2025-09-01T08:05:03.721Z",
+        "device": "Desktop",
+        "os": "Linux",
+        "ip_address": "127.0.0.1",
+        "created_at": "2025-09-01T08:05:03.721Z",
+        "updated_at": "2025-09-01T08:05:03.721Z"
+    }
+},
+{
+    "model": "prj_tracker.auditlog",
+    "pk": 3,
+    "fields": {
+        "user": [
+            "admin"
+        ],
+        "action": "UPDATE",
+        "browser": "Chrome",
+        "model_name": "ProjectProgress",
+        "object_id": "2",
+        "changes": "Updated project progress: No significant changes",
+        "timestamp": "2025-09-03T12:00:03.793Z",
+        "device": "Desktop",
+        "os": "Linux",
+        "ip_address": "127.0.0.1",
+        "created_at": "2025-09-03T12:00:03.794Z",
+        "updated_at": "2025-09-03T12:00:03.794Z"
+    }
+},
+{
+    "model": "prj_tracker.auditlog",
+    "pk": 4,
+    "fields": {
+        "user": [
+            "admin"
+        ],
+        "action": "UPDATE",
+        "browser": "Chrome",
+        "model_name": "ProjectProgress",
+        "object_id": "2",
+        "changes": "Updated project progress: No significant changes",
+        "timestamp": "2025-09-03T12:00:20.221Z",
+        "device": "Desktop",
+        "os": "Linux",
+        "ip_address": "127.0.0.1",
+        "created_at": "2025-09-03T12:00:20.221Z",
+        "updated_at": "2025-09-03T12:00:20.221Z"
+    }
+},
+{
+    "model": "prj_tracker.auditlog",
+    "pk": 5,
+    "fields": {
+        "user": [
+            "admin"
+        ],
+        "action": "CREATE",
+        "browser": "Chrome",
+        "model_name": "ProjectProgress",
+        "object_id": "4",
+        "changes": "Created project progress: Project: DCVV App",
+        "timestamp": "2025-09-08T16:07:26.691Z",
+        "device": "Desktop",
+        "os": "Linux",
+        "ip_address": "127.0.0.1",
+        "created_at": "2025-09-08T16:07:26.691Z",
+        "updated_at": "2025-09-08T16:07:26.691Z"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 1,
+    "fields": {
+        "action_time": "2025-08-27T09:21:05.444Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "project"
+        ],
+        "object_id": "3",
+        "object_repr": "PINonPOS",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 2,
+    "fields": {
+        "action_time": "2025-08-27T09:22:08.604Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "object_id": "1",
+        "object_repr": "Business Technology",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 3,
+    "fields": {
+        "action_time": "2025-08-27T09:22:41.780Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "2",
+        "object_repr": "moses",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 4,
+    "fields": {
+        "action_time": "2025-08-27T09:23:01.783Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "2",
+        "object_repr": "moses",
+        "action_flag": 2,
+        "change_message": "[{\"changed\": {\"fields\": [\"First name\", \"Last name\", \"Email address\"]}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 5,
+    "fields": {
+        "action_time": "2025-08-27T09:23:42.817Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "2",
+        "object_repr": "CMDD",
+        "action_flag": 2,
+        "change_message": "[{\"changed\": {\"fields\": [\"Username\"]}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 6,
+    "fields": {
+        "action_time": "2025-08-27T09:23:47.149Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "object_id": "1",
+        "object_repr": "Business Technology",
+        "action_flag": 2,
+        "change_message": "[{\"changed\": {\"fields\": [\"Leader\"]}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 7,
+    "fields": {
+        "action_time": "2025-08-27T09:24:27.035Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "beneficiarydivisionsection"
+        ],
+        "object_id": "1",
+        "object_repr": "Business Technology",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 8,
+    "fields": {
+        "action_time": "2025-08-27T09:30:57.416Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "object_id": "2",
+        "object_repr": "Credit",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 9,
+    "fields": {
+        "action_time": "2025-08-27T09:32:35.319Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "object_id": "3",
+        "object_repr": "Cente Tech",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 10,
+    "fields": {
+        "action_time": "2025-08-27T09:32:49.129Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "object_id": "4",
+        "object_repr": "Legal",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 11,
+    "fields": {
+        "action_time": "2025-08-27T09:32:56.835Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "object_id": "5",
+        "object_repr": "Finance",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 12,
+    "fields": {
+        "action_time": "2025-08-27T09:33:09.339Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "object_id": "6",
+        "object_repr": "Human Resource",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 13,
+    "fields": {
+        "action_time": "2025-08-27T09:33:20.872Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "object_id": "7",
+        "object_repr": "Commercial Banking",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 14,
+    "fields": {
+        "action_time": "2025-08-27T09:33:35.604Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "object_id": "8",
+        "object_repr": "Retail & Microfinance",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 15,
+    "fields": {
+        "action_time": "2025-08-27T09:34:02.908Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "division"
+        ],
+        "object_id": "9",
+        "object_repr": "Corporate Communications Management",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 16,
+    "fields": {
+        "action_time": "2025-08-27T09:35:15.669Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "beneficiarydivisionsection"
+        ],
+        "object_id": "1",
+        "object_repr": "Business Technology",
+        "action_flag": 2,
+        "change_message": "[]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 17,
+    "fields": {
+        "action_time": "2025-08-27T09:35:23.711Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "beneficiarydivisionsection"
+        ],
+        "object_id": "2",
+        "object_repr": "BT-Multi Channels",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 18,
+    "fields": {
+        "action_time": "2025-08-27T09:35:43.612Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "beneficiarydivisionsection"
+        ],
+        "object_id": "3",
+        "object_repr": "Business Banking",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 19,
+    "fields": {
+        "action_time": "2025-08-27T09:36:24.835Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "beneficiarydivisionsection"
+        ],
+        "object_id": "4",
+        "object_repr": "Financial Markets",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 20,
+    "fields": {
+        "action_time": "2025-08-27T09:37:18.317Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "beneficiarydivisionsection"
+        ],
+        "object_id": "5",
+        "object_repr": "Credit Administration",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 21,
+    "fields": {
+        "action_time": "2025-08-27T09:37:37.972Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "beneficiarydivisionsection"
+        ],
+        "object_id": "6",
+        "object_repr": "IT Service Delivery",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 22,
+    "fields": {
+        "action_time": "2025-08-27T09:38:41.174Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "beneficiarydivisionsection"
+        ],
+        "object_id": "1",
+        "object_repr": "Business Technology",
+        "action_flag": 3,
+        "change_message": ""
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 23,
+    "fields": {
+        "action_time": "2025-08-27T09:40:08.758Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "yearlyplan"
+        ],
+        "object_id": "1",
+        "object_repr": "D&D ANNUAL ACTIVITY PLAN",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 24,
+    "fields": {
+        "action_time": "2025-08-27T09:41:50.673Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "yearlyplan"
+        ],
+        "object_id": "2",
+        "object_repr": "Business Technology Division Annual  Activity Plan",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 25,
+    "fields": {
+        "action_time": "2025-08-27T09:42:39.781Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "yearlyplan"
+        ],
+        "object_id": "1",
+        "object_repr": "D&D Annual Activity Plan",
+        "action_flag": 2,
+        "change_message": "[{\"changed\": {\"fields\": [\"Name\", \"Description\"]}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 26,
+    "fields": {
+        "action_time": "2025-08-27T09:42:56.445Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "perspective"
+        ],
+        "object_id": "1",
+        "object_repr": "Financial",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 27,
+    "fields": {
+        "action_time": "2025-08-27T09:43:13.100Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "perspective"
+        ],
+        "object_id": "2",
+        "object_repr": "Internal Processes",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 28,
+    "fields": {
+        "action_time": "2025-08-27T11:28:21.666Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "perspective"
+        ],
+        "object_id": "1",
+        "object_repr": "Financial",
+        "action_flag": 2,
+        "change_message": "[]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 29,
+    "fields": {
+        "action_time": "2025-08-27T11:28:42.915Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "strategicobjective"
+        ],
+        "object_id": "2",
+        "object_repr": "prj_tracker.StrategicInitiative.None",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 30,
+    "fields": {
+        "action_time": "2025-08-28T07:37:56.939Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "3",
+        "object_repr": "CMMC_BS",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 31,
+    "fields": {
+        "action_time": "2025-08-28T07:38:09.324Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "4",
+        "object_repr": "PS",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 32,
+    "fields": {
+        "action_time": "2025-08-28T07:38:22.978Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "5",
+        "object_repr": "CMCSec",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 33,
+    "fields": {
+        "action_time": "2025-08-28T07:38:33.691Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "6",
+        "object_repr": "CMITSS",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 34,
+    "fields": {
+        "action_time": "2025-08-28T08:14:26.956Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "7",
+        "object_repr": "Adriko",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 35,
+    "fields": {
+        "action_time": "2025-08-28T08:44:00.111Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "8",
+        "object_repr": "CMCB",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 36,
+    "fields": {
+        "action_time": "2025-08-28T08:50:46.957Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "9",
+        "object_repr": "GMBT",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 37,
+    "fields": {
+        "action_time": "2025-08-28T09:03:23.889Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "strategicinitiative"
+        ],
+        "object_id": "33",
+        "object_repr": "Implement Business process re-engineering and structural review (BPR) project or KAIZEN recommendations by automation of 97.80% processes by 2027 to improve execution.",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 38,
+    "fields": {
+        "action_time": "2025-08-28T13:11:15.067Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "10",
+        "object_repr": "David",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 39,
+    "fields": {
+        "action_time": "2025-08-28T13:11:37.335Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "10",
+        "object_repr": "David",
+        "action_flag": 2,
+        "change_message": "[{\"changed\": {\"fields\": [\"First name\", \"Last name\", \"Email address\"]}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 40,
+    "fields": {
+        "action_time": "2025-08-28T13:12:49.729Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "11",
+        "object_repr": "Massy",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 41,
+    "fields": {
+        "action_time": "2025-08-28T13:12:54.552Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "project"
+        ],
+        "object_id": "3",
+        "object_repr": "Card Pin Nomination  on POS",
+        "action_flag": 2,
+        "change_message": "[{\"changed\": {\"fields\": [\"Project name\", \"Developer\", \"System analyst\"]}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 42,
+    "fields": {
+        "action_time": "2025-08-28T13:14:02.489Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "beneficiarydivisionsection"
+        ],
+        "object_id": "7",
+        "object_repr": "Retail & Microfinance",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 43,
+    "fields": {
+        "action_time": "2025-08-28T13:14:04.612Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "project"
+        ],
+        "object_id": "2",
+        "object_repr": "Self Service Prepaid and Debit Card Managment App",
+        "action_flag": 2,
+        "change_message": "[{\"changed\": {\"fields\": [\"Project name\", \"Developer\", \"System analyst\", \"Beneficiary division section\"]}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 44,
+    "fields": {
+        "action_time": "2025-08-28T13:14:12.020Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "project"
+        ],
+        "object_id": "3",
+        "object_repr": "Card Pin Nomination  on POS",
+        "action_flag": 2,
+        "change_message": "[{\"changed\": {\"fields\": [\"Beneficiary division section\"]}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 45,
+    "fields": {
+        "action_time": "2025-08-29T11:54:27.791Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "12",
+        "object_repr": "Joan",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 46,
+    "fields": {
+        "action_time": "2025-08-29T11:54:37.034Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "13",
+        "object_repr": "Jean",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 47,
+    "fields": {
+        "action_time": "2025-08-29T11:56:59.942Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "14",
+        "object_repr": "Samuel",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 48,
+    "fields": {
+        "action_time": "2025-08-29T11:58:50.673Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "15",
+        "object_repr": "Denis",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 49,
+    "fields": {
+        "action_time": "2025-08-29T12:00:39.612Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "16",
+        "object_repr": "Job",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 50,
+    "fields": {
+        "action_time": "2025-08-29T12:20:53.204Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "17",
+        "object_repr": "Joshua",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 51,
+    "fields": {
+        "action_time": "2025-08-29T12:21:03.030Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "18",
+        "object_repr": "Esau",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 52,
+    "fields": {
+        "action_time": "2025-08-29T12:21:36.327Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "19",
+        "object_repr": "Charles",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 53,
+    "fields": {
+        "action_time": "2025-08-31T06:41:13.246Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "strategicinitiative"
+        ],
+        "object_id": "35",
+        "object_repr": "Implement Business process re-engineering and structural review (BPR) project or KAIZEN recommendations by automation of 97.80% processes by 2027 to improve execution.",
+        "action_flag": 3,
+        "change_message": ""
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 54,
+    "fields": {
+        "action_time": "2025-09-01T07:19:07.672Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "prj_tracker",
+            "auditlog"
+        ],
+        "object_id": "1",
+        "object_repr": "admin performed Edit on AuditLog",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 55,
+    "fields": {
+        "action_time": "2025-09-03T06:28:31.112Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "20",
+        "object_repr": "Aaron",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 56,
+    "fields": {
+        "action_time": "2025-09-03T08:24:37.767Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "21",
+        "object_repr": "Okuja",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 57,
+    "fields": {
+        "action_time": "2025-09-03T08:32:43.537Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "22",
+        "object_repr": "Rodgers",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 58,
+    "fields": {
+        "action_time": "2025-09-03T08:42:11.562Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "23",
+        "object_repr": "Moses",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 59,
+    "fields": {
+        "action_time": "2025-09-03T10:09:09.502Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "24",
+        "object_repr": "Daniel",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+},
+{
+    "model": "admin.logentry",
+    "pk": 60,
+    "fields": {
+        "action_time": "2025-09-03T10:09:28.745Z",
+        "user": [
+            "admin"
+        ],
+        "content_type": [
+            "auth",
+            "user"
+        ],
+        "object_id": "25",
+        "object_repr": "Sanya",
+        "action_flag": 1,
+        "change_message": "[{\"added\": {}}]"
+    }
+}
+]
