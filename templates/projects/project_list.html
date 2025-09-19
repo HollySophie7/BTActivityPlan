@@ -120,8 +120,8 @@
                         </td>
                         <td>
                             <div class="small">
-                                <div><strong>Dev:</strong> {{ project.developer|default:"Unassigned" }}</div>
-                                <div><strong>SA:</strong> {{ project.system_analyst|default:"Unassigned" }}</div>
+                                <div><strong>Dev:</strong> {{ project.get_developers_display }}</div>
+                                <div><strong>SA:</strong> {{ project.get_system_analysts_display }}</div>
                             </div>
                         </td>
                         <td>

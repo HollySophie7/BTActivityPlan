@@ -88,6 +88,12 @@
                         </td>
                         <td>
                             <span class="badge bg-info">{{ profile.total_active_projects|default:0 }}</span>
+                            <!-- You can also show counts -->
+                            {% comment %} Developers ({{ project.get_developers_count }}): {{ project.get_developers_display }} {% endcomment %}
+                            {% comment %} System Analysts ({{ project.get_system_analysts_count }}): {{ project.get_system_analysts_display }} {% endcomment %}
+
+                            <!-- Or show total team size -->
+                            {% comment %} Total Team Members: {{ project.get_team_size }} {% endcomment %}
                         </td>
                         <td>{{ profile.specialization|default:"Not specified" }}</td>
                         <td>

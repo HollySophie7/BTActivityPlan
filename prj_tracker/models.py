@@ -1,20 +1,33 @@
+import uuid
 from django.db import models 
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
+class UserPermission(models.Model):
+    code = models.CharField(max_length=50, unique=True)  # e.g. "ADD_PROJECT"
+    name = models.CharField(max_length=100)  # e.g. "Add Project"
+    description = models.TextField(blank=True, null=True)
+    status = models.BooleanField(default=True)  # active/inactive
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+    
+class UserRole(models.Model):
+    name = models.CharField(max_length=100, unique=True)  # e.g. "Developer"
+    description = models.TextField(blank=True, null=True)
+    status = models.BooleanField(default=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    permissions = models.ManyToManyField(UserPermission, related_name="permissions")
+
+    def __str__(self):
+        return self.name
+
 
 class UserProfile(models.Model):
-    ROLES = (
-        (1, 'Project Admin'),
-        (2, 'Chief Manager'),
-        (3, 'Manager'),
-        (4, 'Developer'),
-        (5, 'Business Analyst'),
-        (6, 'System Analyst'),
-        (7, 'QA'),
-        (8, 'DevOps'),
-    )
     
     AVAILABILITY_STATUS_CHOICES = [
         ('available', 'Available'),
@@ -24,14 +37,14 @@ class UserProfile(models.Model):
     ]
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True, verbose_name="User")
-    role = models.IntegerField(choices=ROLES, null=True)
+    role = models.ManyToManyField(UserRole, null=True, blank=True, related_name="roles")
     availability_status = models.CharField(max_length=100, blank=True, null=True, default='available', choices=AVAILABILITY_STATUS_CHOICES)
     current_projects_count = models.IntegerField(default=0)
     specialization = models.CharField(max_length=100, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, null=True)
 
     def __str__(self):
-        return f'{self.user.username} - {self.role}'
+        return f'{self.user.username} - {[_role.name for _role in self.role.all()] if self.role else "No Role"}'
     
     # TODO: Add a method to update the current_projects_count
     
@@ -139,8 +152,8 @@ class Project(models.Model):
     ]
     
     project_name = models.CharField(max_length=100)
-    developer = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='dev_projects')
-    system_analyst = models.ForeignKey(User, on_delete=models.SET_NULL, related_name='ba_projects', blank=True, null=True)
+    developer = models.ManyToManyField(User, related_name='dev_projects', blank=True)
+    system_analyst = models.ManyToManyField(User, related_name='ba_projects', blank=True)
     start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
     progress = models.DecimalField(decimal_places=2, max_digits=4, default=0.00, blank=True, null=True)
@@ -154,8 +167,73 @@ class Project(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     description = models.TextField(null=True, blank=True)
 
+   
+    # Display methods for ManyToMany fields
+    def get_developers_display(self):
+        """Return formatted string of all developers"""
+        developers = self.developer.all()
+        if developers:
+            names = []
+            for dev in developers:
+                if dev.first_name and dev.last_name:
+                    names.append(f"{dev.first_name} {dev.last_name}")
+                else:
+                    names.append(dev.username)
+            return ', '.join(names)
+        return "None assigned"
+
+    def get_system_analysts_display(self):
+        """Return formatted string of all system analysts"""
+        analysts = self.system_analyst.all()
+        if analysts:
+            names = []
+            for sa in analysts:
+                if sa.first_name and sa.last_name:
+                    names.append(f"{sa.first_name} {sa.last_name}")
+                else:
+                    names.append(sa.username)
+            return ', '.join(names)
+        return "None assigned"
+
+    def get_developers_count(self):
+        """Return count of developers"""
+        return self.developer.count()
+
+    def get_system_analysts_count(self):
+        """Return count of system analysts"""
+        return self.system_analyst.count()
+
+    # Additional utility methods
+    def get_all_team_members(self):
+        """Return all developers and system analysts combined"""
+        from django.db.models import Q
+        team_ids = list(self.developer.values_list('id', flat=True)) + list(self.system_analyst.values_list('id', flat=True))
+        return User.objects.filter(id__in=team_ids).distinct()
+
+    def get_team_size(self):
+        """Return total number of team members"""
+        return self.get_all_team_members().count()
+
+    def is_overdue(self):
+        """Check if project is overdue"""
+        if self.end_date and self.status not in ['completed', 'on_hold']:
+            from django.utils import timezone
+            return timezone.now().date() > self.end_date
+        return False
+
+    def get_progress_percentage(self):
+        """Return progress as integer percentage"""
+        if self.progress:
+            return int(self.progress)
+        return 0
+
     def __str__(self):
         return self.project_name
+
+    class Meta:
+        verbose_name = "Project"
+        verbose_name_plural = "Projects"
+        ordering = ['-created_at']
     
 class Phase(models.Model):
     STATUS_CHOICES = [
