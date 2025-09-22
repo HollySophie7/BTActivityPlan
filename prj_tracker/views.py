@@ -251,8 +251,11 @@ class ProjectUpdateView(LoginRequiredMixin, UpdateView):
     def form_valid(self, form):
         context = self.get_context_data()
         phase_formset = context['phase_formset']
+
+        print("sophie")
         
-        with transaction.atomic():
+        with transaction.atomic(): 
+            print (form.is_valid(), form.data)
             if form.is_valid() and phase_formset.is_valid():
                 self.object = form.save()
                 phase_formset.save()

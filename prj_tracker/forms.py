@@ -64,6 +64,18 @@ class StrategicInitiativeForm(ModelForm):
             field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-select"
 
 class ProjectForm(forms.ModelForm):
+    
+    developer = forms.ModelMultipleChoiceField(
+        queryset=User.objects.filter(userprofile__role__name='Developer'),
+        widget=forms.SelectMultiple(attrs={'class': 'form-select'}),
+        required=False
+    )
+
+    system_analyst = forms.ModelMultipleChoiceField(
+        queryset=User.objects.filter(userprofile__role__name='System Analyst'),
+        widget=forms.SelectMultiple(attrs={'class': 'form-select'}),
+        required=False
+    )
     class Meta:
         model = Project
         fields = [
@@ -75,8 +87,8 @@ class ProjectForm(forms.ModelForm):
             'start_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'end_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'project_name': forms.TextInput(attrs={'class': 'form-control'}),
-            'developer': forms.Select(attrs={'class': 'form-select'}),
-            'system_analyst': forms.Select(attrs={'class': 'form-select'}),
+            'developer': forms.SelectMultiple(attrs={'class': 'form-select'}),
+            'system_analyst': forms.SelectMultiple(attrs={'class': 'form-select'}),
             'status': forms.Select(attrs={'class': 'form-select'}),
             'priority_rate': forms.Select(attrs={'class': 'form-select'}),
             'strategic_initiative': forms.Select(attrs={'class': 'form-select'}),
