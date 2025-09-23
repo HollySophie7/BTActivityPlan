@@ -81,18 +81,6 @@
                     <span class="nav-text">Team Members</span>
                 </a>
             </div>
-                <div class="nav-item">
-                <a href="{% url 'userrole-list' %}" class="nav-link {% if 'role' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="User Roles">
-                    <i class="bi bi-people"></i>
-                    <span class="nav-text">User Roles</span>
-                </a>
-            </div>
-                <div class="nav-item">
-                <a href="{% url 'userpermission-list' %}" class="nav-link {% if 'permission' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="User Permissions">
-                    <i class="bi bi-people"></i>
-                    <span class="nav-text">User Permissions</span>
-                </a>
-            </div>
             <div class="nav-item">
                 <a href="{% url 'division-list' %}" class="nav-link {% if 'division' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Divisions">
                     <i class="bi bi-building"></i>
@@ -103,6 +91,24 @@
                 <a href="{% url 'beneficiarydiv' %}" class="nav-link {% if 'beneficiarydiv' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Beneficially Division Sections">
                     <i class="bi bi-diagram-3"></i>
                     <span class="nav-text">Division Sections</span>
+                </a>
+            </div>
+
+             <!-- User Management Section -->
+            <div class="nav-section-divider"></div>
+            <div class="nav-section-header">
+                <span class="nav-text">- USER MANAGEMENT</span>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'userrole-list' %}" class="nav-link {% if 'role' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="User Roles">
+                    <i class="bi bi-people"></i>
+                    <span class="nav-text">User Roles</span>
+                </a>
+            </div>
+             <div class="nav-item">
+                <a href="{% url 'userpermission-list' %}" class="nav-link {% if 'permission' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="User Permissions">
+                    <i class="bi bi-people"></i>
+                    <span class="nav-text">User Permissions</span>
                 </a>
             </div>
             
