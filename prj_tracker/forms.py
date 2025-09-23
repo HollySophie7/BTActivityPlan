@@ -130,15 +130,103 @@ class BeneficiaryDivisionSectionForm(ModelForm):
         for field_name, field in self.fields.items():
             field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-select"
 
+class UserPermissionForm(ModelForm):
+    class Meta:
+        model = UserPermission
+        fields = ['code', 'name', 'description', 'status']
+        widgets = {
+            'code': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g., ADD_PROJECT'
+            }),
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g., Add Project'
+            }),
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+                'placeholder': 'Enter permission description...'
+            }),
+            'status': forms.CheckboxInput(attrs={
+                'class': 'form-check-input'
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super(UserPermissionForm, self).__init__(*args, **kwargs)
+        # Make code uppercase automatically
+        self.fields['code'].help_text = "Permission code (will be converted to uppercase)"
+        self.fields['status'].help_text = "Check to activate this permission"
+
+    def clean_code(self):
+        code = self.cleaned_data.get('code')
+        if code:
+            return code.upper()
+        return code
+
+
+class UserRoleForm(ModelForm):
+    permissions = forms.ModelMultipleChoiceField(
+        queryset=UserPermission.objects.filter(status=True),
+        widget=forms.SelectMultiple(attrs={
+            'class': 'form-select',
+            'size': '6'
+        }),
+        required=False,
+        help_text="Hold Ctrl (Cmd on Mac) to select multiple permissions"
+    )
+
+    class Meta:
+        model = UserRole
+        fields = ['name', 'description', 'status', 'permissions']
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g., Developer'
+            }),
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+                'placeholder': 'Enter role description...'
+            }),
+            'status': forms.CheckboxInput(attrs={
+                'class': 'form-check-input'
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super(UserRoleForm, self).__init__(*args, **kwargs)
+        self.fields['status'].help_text = "Check to activate this role"
+        # Order permissions by name for better UX
+        self.fields['permissions'].queryset = UserPermission.objects.filter(status=True).order_by('name')
+
 class UserProfileForm(ModelForm):
+    role = forms.ModelMultipleChoiceField(
+        queryset=UserRole.objects.all(),
+        widget=forms.SelectMultiple(attrs={'class': 'form-select'}),
+        required=False
+    )
     class Meta:
         model = UserProfile
         fields = ["user", 'role', 'availability_status', 'specialization']
+        widgets = {
+            'user': forms.Select(attrs={'class': 'form-select'}),
+            'availability_status': forms.Select(attrs={'class': 'form-select'}),
+            'specialization': forms.TextInput(attrs={'class': 'form-control'}),
+        }
 
     def __init__(self, *args, **kwargs):
         super(UserProfileForm, self).__init__(*args, **kwargs)
+        
+        # Set CSS classes for all fields
         for field_name, field in self.fields.items():
-            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-select"
+            if field_name == 'role':
+                field.widget.attrs["class"] = "form-select"
+            elif field_name == 'specialization':
+                field.widget.attrs["class"] = "form-control"
+            else:
+                field.widget.attrs["class"] = "form-select"
 
 class ProjectProgressForm(ModelForm):
     class Meta:

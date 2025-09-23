@@ -47,6 +47,41 @@ class UserProfile(models.Model):
         return f'{self.user.username} - {[_role.name for _role in self.role.all()] if self.role else "No Role"}'
     
     # TODO: Add a method to update the current_projects_count
+    def get_roles_display(self):
+        """Return comma-separated role names"""
+        return ", ".join([role.name for role in self.role.all()]) if self.role.exists() else "No Role"
+    
+    def get_primary_role(self):
+        """Return the first role (useful for single role display)"""
+        return self.role.first() if self.role.exists() else None
+    
+    def has_role(self, role_name):
+        """Check if user has a specific role"""
+        return self.role.filter(name=role_name).exists()
+    
+    @property
+    def total_active_projects(self):
+        """Get total active projects for this user"""
+        from .models import Project  # Import here to avoid circular imports
+        
+        # Count projects where user is either developer or system analyst
+        developer_projects = Project.objects.filter(
+            developer=self.user,
+            status__in=['incoming', 'in_progress']  
+        ).count()
+        
+        analyst_projects = Project.objects.filter(
+            system_analyst=self.user,
+            status__in=['incoming', 'in_progress']
+        ).count()
+        
+        # Return total (avoiding double counting if user has multiple roles in same project)
+        total_projects = Project.objects.filter(
+            models.Q(developer=self.user) | models.Q(system_analyst=self.user),
+            status__in=['incoming', 'in_progress']
+        ).distinct().count()
+        
+        return total_projects
     
 
 @receiver(post_save, sender=User)

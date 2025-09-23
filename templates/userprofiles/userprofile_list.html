@@ -52,8 +52,8 @@
                     <tr>
                         <th>User</th>
                         <th>Role</th>
-                        <th>Availability</th>
-                        <th>Projects</th>
+                        <th>Availability Status</th>
+                        <th>Projects Count</th>
                         <th>Specialization</th>
                         <th>Actions</th>
                     </tr>
@@ -61,6 +61,7 @@
                 <tbody>
                     {% for profile in profiles %}
                     <tr>
+                        <!-- User Info with icon -->
                         <td>
                             <div class="d-flex align-items-center">
                                 <i class="bi bi-person-circle text-primary me-2" style="font-size: 2rem;"></i>
@@ -70,13 +71,22 @@
                                             {{ profile.user.get_full_name|default:profile.user.username }}
                                         </a>
                                     </div>
-                                    <div class="text-muted small">{{ profile.user.email|default:"No email" }}</div>
                                 </div>
                             </div>
                         </td>
+
+                        <!-- Display multiple roles as plain text -->
                         <td>
-                            <span class="badge bg-primary">{{ profile.get_role_display }}</span>
+                            {% if profile.role.all %}
+                                {% for role in profile.role.all %}
+                                    {{ role.name }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted">No Role</span>
+                            {% endif %}
                         </td>
+
+                        <!-- Availability Status with color coding -->
                         <td>
                             <span class="badge 
                                 {% if profile.availability_status == 'available' %}bg-success
@@ -86,15 +96,15 @@
                                 {{ profile.availability_status|title }}
                             </span>
                         </td>
-                        <td>
-                            <span class="badge bg-info">{{ profile.total_active_projects|default:0 }}</span>
-                            <!-- You can also show counts -->
-                            {% comment %} Developers ({{ project.get_developers_count }}): {{ project.get_developers_display }} {% endcomment %}
-                            {% comment %} System Analysts ({{ project.get_system_analysts_count }}): {{ project.get_system_analysts_display }} {% endcomment %}
 
-                            <!-- Or show total team size -->
-                            {% comment %} Total Team Members: {{ project.get_team_size }} {% endcomment %}
+                        <!-- Project Count with badge -->
+                       <td>
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-info me-2">{{ profile.total_active_projects }}</span>
+                            </div>
                         </td>
+
+                        <!-- Specialization with default text -->
                         <td>{{ profile.specialization|default:"Not specified" }}</td>
                         <td>
                             <div class="btn-group" role="group">

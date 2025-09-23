@@ -326,7 +326,7 @@ class UserProfileListView(LoginRequiredMixin, ListView):
     model = UserProfile
     template_name = 'userprofiles/userprofile_list.html'
     context_object_name = 'profiles'
-    paginate_by = 20
+    paginate_by = 10
 
 class UserProfileDetailView(LoginRequiredMixin, DetailView):
     model = UserProfile
@@ -354,6 +354,89 @@ class UserProfileDeleteView(LoginRequiredMixin, DeleteView):
     model = UserProfile
     template_name = 'userprofiles/userprofile_confirm_delete.html'
     success_url = reverse_lazy('userprofile-list')
+
+# UserRole CRUD Views
+class UserRoleListView(LoginRequiredMixin, ListView):  
+    model = UserRole
+    template_name = 'userroles/userrole_list.html'
+    context_object_name = 'roles'
+    paginate_by = 10 
+
+    def get_queryset(self):
+        queryset = UserRole.objects.all().order_by('-created_at') 
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(name__icontains=search) | 
+                Q(description__icontains=search)
+            )
+        return queryset
+
+class UserRoleCreateView(LoginRequiredMixin, CreateView):  
+    model = UserRole
+    form_class = UserRoleForm  
+    template_name = 'userroles/userrole_form.html'  
+    success_url = reverse_lazy('userrole-list')  
+
+class UserRoleDetailView(LoginRequiredMixin, DetailView):  
+    model = UserRole
+    template_name = 'userroles/userrole_detail.html'
+    context_object_name = 'role'  
+
+class UserRoleUpdateView(LoginRequiredMixin, UpdateView):  
+    model = UserRole
+    form_class = UserRoleForm  
+    template_name = 'userroles/userrole_update.html'
+    context_object_name = 'role'  
+    success_url = reverse_lazy('userrole-list')  
+
+class UserRoleDeleteView(LoginRequiredMixin, DeleteView):  
+    model = UserRole
+    template_name = 'userroles/userrole_confirm_delete.html'
+    context_object_name = 'role'  
+    success_url = reverse_lazy('userrole-list')
+
+# UserPermission CRUD Views
+class UserPermissionListView(LoginRequiredMixin, ListView):  
+    model = UserPermission
+    template_name = 'userpermissions/userpermission_list.html'
+    context_object_name = 'permissions' 
+    paginate_by = 10
+
+    def get_queryset(self):
+        queryset = UserPermission.objects.all().order_by('-created_at')
+        search = self.request.GET.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(name__icontains=search) | 
+                Q(code__icontains=search) | 
+                Q(description__icontains=search)
+            )
+        return queryset
+
+class UserPermissionCreateView(LoginRequiredMixin, CreateView):  
+    model = UserPermission
+    form_class = UserPermissionForm  
+    template_name = 'userpermissions/userpermission_form.html'  
+    success_url = reverse_lazy('userpermission-list')  
+
+class UserPermissionDetailView(LoginRequiredMixin, DetailView):  
+    model = UserPermission
+    template_name = 'userpermissions/userpermission_detail.html'
+    context_object_name = 'permission'  
+
+class UserPermissionUpdateView(LoginRequiredMixin, UpdateView):  
+    model = UserPermission
+    form_class = UserPermissionForm  
+    template_name = 'userpermissions/userpermission_update.html'
+    context_object_name = 'permission'  
+    success_url = reverse_lazy('userpermission-list')  
+
+class UserPermissionDeleteView(LoginRequiredMixin, DeleteView):  
+    model = UserPermission
+    template_name = 'userpermissions/userpermission_confirm_delete.html'
+    context_object_name = 'permission'  
+    success_url = reverse_lazy('userpermission-list')              
 
 # Division CRUD Views
 class DivisionListView(LoginRequiredMixin, ListView):

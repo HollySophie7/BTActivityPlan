@@ -34,6 +34,20 @@ urlpatterns = [
     path('team/<int:pk>/update/', UserProfileUpdateView.as_view(), name='userprofile-update'),
     path('team/<int:pk>/delete/', UserProfileDeleteView.as_view(), name='userprofile-delete'),
     
+   # UserRole URLs 
+    path('roles/', UserRoleListView.as_view(), name='userrole-list'),
+    path('roles/<int:pk>/', UserRoleDetailView.as_view(), name='userrole-detail'),
+    path('roles/create/', UserRoleCreateView.as_view(), name='userrole-create'),
+    path('roles/<int:pk>/update/', UserRoleUpdateView.as_view(), name='userrole-update'),
+    path('roles/<int:pk>/delete/', UserRoleDeleteView.as_view(), name='userrole-delete'),
+
+    # UserPermission URLs 
+    path('permissions/', UserPermissionListView.as_view(), name='userpermission-list'),
+    path('permissions/<int:pk>/', UserPermissionDetailView.as_view(), name='userpermission-detail'),
+    path('permissions/create/', UserPermissionCreateView.as_view(), name='userpermission-create'),
+    path('permissions/<int:pk>/update/', UserPermissionUpdateView.as_view(), name='userpermission-update'),
+    path('permissions/<int:pk>/delete/', UserPermissionDeleteView.as_view(), name='userpermission-delete'),
+
     # Division URLs
     path('divisions/', DivisionListView.as_view(), name='division-list'),
     path('divisions/<int:pk>/', DivisionDetailView.as_view(), name='division-detail'),
