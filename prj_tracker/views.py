@@ -396,7 +396,7 @@ def create_user_view(request):
     return render(request, 'userprofiles/userprofile_form.html', {'form': form})
 
 def update_user_view(request, pk):
-    user = User.objects.get(User, pk=pk)
+    user = User.objects.get(pk=pk)
     
     if request.method == 'POST':
         form = UserAndUserProfileForm(request.POST, instance=user)
