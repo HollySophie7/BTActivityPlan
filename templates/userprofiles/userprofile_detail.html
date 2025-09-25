@@ -4,7 +4,7 @@
 
 {% block breadcrumb %}
 <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
-<li class="breadcrumb-item"><a href="{% url 'userprofile-list' %}">Team Members</a></li>
+<li class="breadcrumb-item"><a href="{% url 'userprofile-list' %}">Users</a></li>
 <li class="breadcrumb-item active" aria-current="page">{{ profile.user.username }}</li>
 {% endblock %}
 
@@ -59,7 +59,16 @@
                 
                 <div class="row mb-3">
                     <div class="col-sm-3"><strong>Role:</strong></div>
-                    <div class="col-sm-9">{{ profile.get_role_display }}</div>
+                    <div class="col-sm-9">
+                        {# Use a for loop to iterate over the many-to-many relationship #}
+                        {% if profile.role.all %}
+                            {% for role in profile.role.all %}
+                                {{ role.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">No Role Assigned</span>
+                        {% endif %}
+                    </div>
                 </div>
                 
                 <div class="row mb-3">
@@ -76,8 +85,8 @@
                 </div>
                 
                 <div class="row mb-3">
-                    <div class="col-sm-3"><strong>Current Projects:</strong></div>
-                    <div class="col-sm-9">{{ profile.current_projects_count|default:0 }}</div>
+                    <div class="col-sm-3"><strong>Active Projects:</strong></div>
+                    <div class="col-sm-9">{{ profile.total_active_projects }}</div>
                 </div>
                 
                 <div class="row mb-3">

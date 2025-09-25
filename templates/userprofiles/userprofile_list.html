@@ -1,25 +1,25 @@
 {% extends 'base.html' %}
 
-{% block title %}Team Members - Project Tracker{% endblock %}
+{% block title %}Users  - Project Tracker{% endblock %}
 
 {% block breadcrumb %}
 <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
-<li class="breadcrumb-item active" aria-current="page">Team Members</li>
+<li class="breadcrumb-item active" aria-current="page">Users</li>
 {% endblock %}
 
-{% block page_title %}Team Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
 
 {% block content %}
 <!-- Action Bar -->
 <div class="row mb-4">
     <div class="col-md-6">
         <a href="{% url 'userprofile-create' %}" class="btn btn-primary">
-            <i class="bi bi-person-plus me-2"></i>Add Team Member
+            <i class="bi bi-person-plus me-2"></i>Add User 
         </a>
     </div>
     <div class="col-md-6">
         <form method="get" class="d-flex">
-            <input type="text" name="search" class="form-control me-2" placeholder="Search team members..." 
+            <input type="text" name="search" class="form-control me-2" placeholder="Search users ..." 
                    value="{{ request.GET.search }}">
             <button type="submit" class="btn btn-outline-primary">
                 <i class="bi bi-search"></i>
@@ -28,11 +28,11 @@
     </div>
 </div>
 
-<!-- Team Grid -->
+<!-- Users Grid -->
 <div class="card dashboard-card">
     <div class="card-header py-3 d-flex justify-content-between align-items-center">
         <h6 class="m-0 font-weight text-primary">
-            <i class="bi bi-people me-2"></i>Team Members
+            <i class="bi bi-people me-2"></i>Users 
             <span class="badge bg-secondary ms-2">{{ profiles|length }}</span>
         </h6>
         <div class="dropdown">
@@ -125,9 +125,9 @@
                         <td colspan="6" class="text-center py-5">
                             <div class="text-muted">
                                 <i class="bi bi-person-x display-6"></i>
-                                <p class="mt-2">No team members found</p>
+                                <p class="mt-2">No users members found</p>
                                 <a href="{% url 'userprofile-create' %}" class="btn btn-primary">
-                                    <i class="bi bi-person-plus me-2"></i>Add First Team Member
+                                    <i class="bi bi-person-plus me-2"></i>Add First User
                                 </a>
                             </div>
                         </td>

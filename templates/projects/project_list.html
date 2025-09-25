@@ -129,9 +129,11 @@
                                 <a href="{% url 'project-detail' project.pk %}" class="btn btn-sm btn-outline-info" title="View">
                                     <i class="bi bi-eye"></i>
                                 </a>
+                                {% if can_edit_status %}
                                 <a href="{% url 'project-update' project.pk %}" class="btn btn-sm btn-outline-warning" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
+                                {% endif %}
                                 <a href="{% url 'project-delete' project.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
                                     <i class="bi bi-trash"></i>
                                 </a>

@@ -30,8 +30,8 @@ urlpatterns = [
     # UserProfile URLs
     path('team/', UserProfileListView.as_view(), name='userprofile-list'),
     path('team/<int:pk>/', UserProfileDetailView.as_view(), name='userprofile-detail'),
-    path('team/create/', UserProfileCreateView.as_view(), name='userprofile-create'),
-    path('team/<int:pk>/update/', UserProfileUpdateView.as_view(), name='userprofile-update'),
+    path('team/create/', create_user_view, name='userprofile-create'),
+    path('team/<int:pk>/update/', update_user_view, name='userprofile-update'),
     path('team/<int:pk>/delete/', UserProfileDeleteView.as_view(), name='userprofile-delete'),
     
    # UserRole URLs 

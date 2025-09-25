@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
 
-{% block title %}{% if object %}Edit Team Member{% else %}New Team Member{% endif %} - Project Tracker{% endblock %}
+{% block title %}{% if object %}Edit User {% else %}New User {% endif %} - Project Tracker{% endblock %}
 
 {% block breadcrumb %}
 <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
-<li class="breadcrumb-item"><a href="{% url 'userprofile-list' %}">Team Members</a></li>
+<li class="breadcrumb-item"><a href="{% url 'userprofile-list' %}">User </a></li>
 <li class="breadcrumb-item active" aria-current="page">{% if object %}Edit{% else %}New{% endif %}</li>
 {% endblock %}
 
-{% block page_title %}{% if object %}Edit Team Member{% else %}Add Team Member{% endif %}{% endblock %}
+{% block page_title %}{% if object %}Edit User {% else %}Add User {% endif %}{% endblock %}
 
 {% block content %}
 <div class="row">
@@ -17,7 +17,7 @@
             <div class="card-header py-3">
                 <h6 class="m-0 font-weight text-primary">
                     <i class="bi bi-{% if object %}pencil{% else %}person-plus{% endif %} me-2"></i>
-                    Team Member Information
+                    User  Information
                 </h6>
             </div>
             <div class="card-body">

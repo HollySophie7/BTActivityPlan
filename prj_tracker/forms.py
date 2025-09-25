@@ -137,7 +137,7 @@ class UserPermissionForm(ModelForm):
         widgets = {
             'code': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'e.g., ADD_PROJECT'
+                'placeholder': 'e.g., add_project'
             }),
             'name': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -155,16 +155,15 @@ class UserPermissionForm(ModelForm):
 
     def __init__(self, *args, **kwargs):
         super(UserPermissionForm, self).__init__(*args, **kwargs)
-        # Make code uppercase automatically
+        # Make code lowercase automatically
         self.fields['code'].help_text = "Permission code (will be converted to uppercase)"
         self.fields['status'].help_text = "Check to activate this permission"
 
     def clean_code(self):
         code = self.cleaned_data.get('code')
         if code:
-            return code.upper()
+            return code.lower()
         return code
-
 
 class UserRoleForm(ModelForm):
     permissions = forms.ModelMultipleChoiceField(
@@ -201,32 +200,55 @@ class UserRoleForm(ModelForm):
         # Order permissions by name for better UX
         self.fields['permissions'].queryset = UserPermission.objects.filter(status=True).order_by('name')
 
-class UserProfileForm(ModelForm):
+AVAILABILITY_CHOICES = [
+    ('available', 'Available'),
+    ('busy', 'Busy'),
+    ('overloaded', 'Overloaded'),
+    ('on_leave', 'On Leave'),
+]
+
+class UserAndUserProfileForm(forms.Form):
+    # Fields from User model
+    username = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control'}))
+    first_name = forms.CharField(max_length=100, widget=forms.TextInput(attrs={'class': 'form-control'}))
+    last_name = forms.CharField(max_length=100, widget=forms.TextInput(attrs={'class': 'form-control'}))
+    email = forms.EmailField(widget=forms.EmailInput(attrs={'class': 'form-control'}))
+
+    # Fields from UserProfile model
     role = forms.ModelMultipleChoiceField(
         queryset=UserRole.objects.all(),
         widget=forms.SelectMultiple(attrs={'class': 'form-select'}),
         required=False
     )
-    class Meta:
-        model = UserProfile
-        fields = ["user", 'role', 'availability_status', 'specialization']
-        widgets = {
-            'user': forms.Select(attrs={'class': 'form-select'}),
-            'availability_status': forms.Select(attrs={'class': 'form-select'}),
-            'specialization': forms.TextInput(attrs={'class': 'form-control'}),
-        }
+    availability_status = forms.ChoiceField(
+        choices=AVAILABILITY_CHOICES,
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    specialization = forms.CharField(
+        max_length=100,
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control'})
+    )
 
+    # We can add username field just for the creation form
     def __init__(self, *args, **kwargs):
-        super(UserProfileForm, self).__init__(*args, **kwargs)
-        
-        # Set CSS classes for all fields
-        for field_name, field in self.fields.items():
-            if field_name == 'role':
-                field.widget.attrs["class"] = "form-select"
-            elif field_name == 'specialization':
-                field.widget.attrs["class"] = "form-control"
-            else:
-                field.widget.attrs["class"] = "form-select"
+        # Pop the 'instance' keyword argument if it's there; we'll handle it manually
+        self.instance = kwargs.pop('instance', None)
+        super().__init__(*args, **kwargs)
+
+        # If this is an update form (instance exists), we don't need username/password
+        if self.instance:
+            # Populate initial data from both user and profile
+            self.fields['first_name'].initial = self.instance.first_name
+            self.fields['last_name'].initial = self.instance.last_name
+            self.fields['email'].initial = self.instance.email
+            if hasattr(self.instance, 'userprofile'):
+                self.fields['role'].initial = self.instance.userprofile.role.all()
+                self.fields['availability_status'].initial = self.instance.userprofile.availability_status
+                self.fields['specialization'].initial = self.instance.userprofile.specialization
+        else:
+            # If this is a create form, add username and field
+            self.fields['username'] = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control'}))
 
 class ProjectProgressForm(ModelForm):
     class Meta:
@@ -239,7 +261,6 @@ class ProjectProgressForm(ModelForm):
         for field_name, field in self.fields.items():
             field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-control"
 
-
 class WeeklyProjectUpdateForm(ModelForm):
     class Meta:
         model = WeeklyProjectUpdate
@@ -250,7 +271,6 @@ class WeeklyProjectUpdateForm(ModelForm):
         self.fields['project'].queryset = Project.objects.all()
         for field_name, field in self.fields.items():
             field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-control"
-
 
 class ProjectCommentForm(ModelForm):
     class Meta:

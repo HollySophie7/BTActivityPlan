@@ -10,6 +10,7 @@ from django.views.generic import ListView, CreateView, UpdateView, DeleteView, D
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.models import User
 from .models import (
     Project, UserProfile, StrategicObjective, Division, YearlyPlan,
     Perspective, StrategicInitiative, ProjectProgress, AuditLog
@@ -33,6 +34,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from io import BytesIO
 from datetime import datetime
+
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'dashboard.html'
 
@@ -197,6 +199,25 @@ class ProjectListView(LoginRequiredMixin, ListView):
             
         return queryset
 
+    def get_context_data(self, **kwargs):
+
+        context = super().get_context_data(**kwargs)
+
+        # Determine if the user can edit project status
+
+        print("User Role:", self.request.user.userprofile.get_roles_display())
+
+        user_roles = [self.request.user.userprofile.get_roles_display()] 
+
+        context['can_edit_status'] = False
+        for role in user_roles:
+            #get the UserRole object
+            role = UserRole.objects.get(name=role)
+            # get permissions associated with the role
+            if role.permissions.filter(code='edit_project_status').exists():
+                context['can_edit_status'] = True
+        return context
+
 class ProjectDetailView(LoginRequiredMixin, DetailView):
     model = Project
     template_name = 'projects/project_detail.html'
@@ -333,22 +354,76 @@ class UserProfileDetailView(LoginRequiredMixin, DetailView):
     template_name = 'userprofiles/userprofile_detail.html'
     context_object_name = 'profile'
 
-class UserProfileCreateView(LoginRequiredMixin, CreateView):
-    model = UserProfile
-    template_name = 'userprofiles/userprofile_form.html'
-    form_class = UserProfileForm
-    success_url = reverse_lazy('userprofile-list')
+def create_user_view(request):
+    if request.method == 'POST':
+        form = UserAndUserProfileForm(request.POST)
+        if form.is_valid():
+            data = form.cleaned_data
 
-class UserProfileUpdateView(LoginRequiredMixin, UpdateView):
-    model = UserProfile
-    template_name = 'userprofiles/userprofile_form.html'
-    form_class = UserProfileForm
+            print(data)
+            
+            # 1. Create the User object
+            user, _created = User.objects.get_or_create(
+                email=data['email']
+            )
+            if not _created:
+                messages.warning(request, 'User with this username or email already exists.')
+                return redirect('userprofile-create')
+            user.first_name = data['first_name']
+            user.last_name = data['last_name']
+            user.username = data['username']
+            user.save()
+            
 
-    def form_valid(self, form):
-        messages.success(self.request, 'User profile updated successfully!')
-        return super().form_valid(form)
+            # 2. Create the UserProfile object
+            profile, created = UserProfile.objects.get_or_create(
+                user=user.id
+            )
+            # if not created:
+            #     print("+ +++++++++  We caught the Mole ++++++++++++")
+            #     messages.warning(request, 'UserProfile already exists for this user.')
+            #     return redirect('userprofile-create')
+            profile.availability_status = data['availability_status']
+            profile.specialization = data['specialization']
+            profile.save()
 
-    success_url = reverse_lazy('userprofile-list')
+            # 3. Add the ManyToMany roles
+            profile.role.set(data['role'])
+            return redirect('userprofile-list') 
+    else:
+        form = UserAndUserProfileForm()
+
+    return render(request, 'userprofiles/userprofile_form.html', {'form': form})
+
+def update_user_view(request, pk):
+    user = User.objects.get(User, pk=pk)
+    
+    if request.method == 'POST':
+        form = UserAndUserProfileForm(request.POST, instance=user)
+        if form.is_valid():
+            data = form.cleaned_data
+            
+            # 1. Update the User object
+            user.first_name = data['first_name']
+            user.last_name = data['last_name']
+            user.email = data['email']
+            user.save()
+
+            # 2. Update the UserProfile object
+            profile = user.userprofile
+            profile.availability_status = data['availability_status']
+            profile.specialization = data['specialization']
+            profile.save()
+
+            # 3. Update the ManyToMany roles
+            profile.role.set(data['role'])
+
+            return redirect('userprofile-list')
+    else:
+        # Pass instance to the form to populate initial data
+        form = UserAndUserProfileForm(instance=user)
+
+    return render(request, 'userprofiles/userprofile_form.html', {'form': form, 'object': user})
 
 class UserProfileDeleteView(LoginRequiredMixin, DeleteView):
     model = UserProfile

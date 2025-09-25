@@ -125,8 +125,8 @@
                 <div class="row mb-3">
                     <div class="col-sm-3"><strong>Team:</strong></div>
                     <div class="col-sm-9">
-                        <strong>Developer:</strong> {{ project.developer|default:"Not assigned" }}<br>
-                        <strong>System Analyst:</strong> {{ project.system_analyst|default:"Not assigned" }}<br>
+                        <strong>Developer:</strong> {{ project.get_developers_display }}<br>
+                        <strong>System Analyst:</strong> {{ project.get_system_analysts_display }}<br>
                         <strong>Responsible Person:</strong> {{ project.strategic_initiative.responsible_person|default:"Not assigned" }}
                     </div>
                 </div>
@@ -135,13 +135,6 @@
                     <div class="col-sm-3"><strong>Beneficiary Division:</strong></div>
                     <div class="col-sm-9">{{ project.beneficiary_division_section.name|default:"Not specified" }}</div>
                 </div>
-
-                {% comment %} {% if project.comments %}
-                <div class="row mb-3">
-                    <div class="col-sm-3"><strong>Comments:</strong></div>
-                    <div class="col-sm-9">{{ comment.comment|linebreaksbr }}</div>
-                </div>
-                {% endif %} {% endcomment %}
 
                 {% if project.performance_measure %}
                 <div class="row mb-3">
@@ -162,49 +155,7 @@
             </div>
         </div>
     </div>
-
-    {% comment %} <div class="col-lg-4">
-        <div class="card dashboard-card mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">
-                    <i class="bi bi-bullseye me-2"></i>Strategic Alignment
-                </h6>
-            </div>
-            <div class="card-body">
-                <div class="mb-3">
-                    <strong>Yearly Plan:</strong><br>
-                    {{ project.yearly_plan|default:"Not assigned" }}
-                </div>
-                
-                <div class="mb-3">
-                    <strong>Strategic Objective:</strong><br>
-                    {{ project.strategic_objective|default:"Not assigned" }}
-                </div>
-                
-                <div class="mb-3">
-                    <strong>Strategic Initiative:</strong><br>
-                    {{ project.strategic_initiatives_or_activities|default:"Not assigned" }}
-                </div>
-            </div>
-        </div> {% endcomment %}
-
-        {% comment %} <div class="card dashboard-card">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">
-                    <i class="bi bi-clock-history me-2"></i>Quick Actions
-                </h6>
-            </div>
-            <div class="card-body">
-                <div class="d-grid gap-2">
-                    <a href="{% url 'projectprogress-create' %}" class="btn btn-outline-primary btn-sm">
-                        <i class="bi bi-plus-circle me-1"></i>Add Progress Entry
-                    </a>
-                    <a href="{% url 'project-list' %}" class="btn btn-outline-secondary btn-sm">
-                        <i class="bi bi-arrow-left me-1"></i>Back to Projects
-                    </a>
-                </div>
-            </div>
-        </div> {% endcomment %}
+    
     </div>
 </div>
 
