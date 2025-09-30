@@ -927,6 +927,11 @@ class AuditLogListView(LoginRequiredMixin, ListView):
 
 def project_export_csv(request):
     """Export projects to CSV format"""
+    perms = get_user_permissions(request.user)
+    if 'export_project' not in perms:
+        messages.warning(request, 'You do not have permission to export project.')
+        return redirect('project-list')
+
     # Get the same filtered queryset as your main view
     projects = Project.objects.all()
     
@@ -974,6 +979,11 @@ def project_export_csv(request):
 
 def project_export_pdf(request):
     """Export projects to PDF format"""
+    perms = get_user_permissions(request.user)
+    if 'export_project' not in perms:
+        messages.warning(request, 'You do not have permission to export projects.')
+        return redirect('project-list')
+
     # Get the same filtered queryset
     projects = Project.objects.all()
     
