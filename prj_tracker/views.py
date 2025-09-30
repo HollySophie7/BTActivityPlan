@@ -410,6 +410,12 @@ class UserProfileDetailView(LoginRequiredMixin, DetailView):
     context_object_name = 'profile'
 
 def create_user_view(request):
+    perms = get_user_permissions(request.user)
+    if 'add_user' not in perms:
+        messages.warning(request, 'You do not have permission to add user.')
+        return redirect('userprofile-list')
+    user = User.objects.get(pk=pk)
+
     if request.method == 'POST':
         form = UserAndUserProfileForm(request.POST)
         if form.is_valid():
@@ -447,6 +453,10 @@ def create_user_view(request):
     return render(request, 'userprofiles/userprofile_form.html', {'form': form})
 
 def update_user_view(request, pk):
+    perms = get_user_permissions(request.user)
+    if 'edit_user' not in perms:
+        messages.warning(request, 'You do not have permission to edit user.')
+        return redirect('userprofile-list')
     user = User.objects.get(pk=pk)
     
     if request.method == 'POST':
@@ -483,6 +493,13 @@ class UserProfileDeleteView(LoginRequiredMixin, DeleteView):
     template_name = 'userprofiles/userprofile_confirm_delete.html'
     success_url = reverse_lazy('userprofile-list')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'delete_user' not in perms:
+            messages.warning(request, 'You do not have permission to delete userprofile.')
+            return redirect('userprofile-list')
+        return super().get(request, *args, **kwargs)
+
 # UserRole CRUD Views
 class UserRoleListView(LoginRequiredMixin, ListView):  
     model = UserRole
@@ -504,7 +521,14 @@ class UserRoleCreateView(LoginRequiredMixin, CreateView):
     model = UserRole
     form_class = UserRoleForm  
     template_name = 'userroles/userrole_form.html'  
-    success_url = reverse_lazy('userrole-list')  
+    success_url = reverse_lazy('userrole-list') 
+    
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'add_userrole' not in perms:
+            messages.warning(request, 'You do not have permission to add userrole.')
+            return redirect('userrole-list')
+        return super().get(request, *args, **kwargs) 
 
 class UserRoleDetailView(LoginRequiredMixin, DetailView):  
     model = UserRole
@@ -516,13 +540,27 @@ class UserRoleUpdateView(LoginRequiredMixin, UpdateView):
     form_class = UserRoleForm  
     template_name = 'userroles/userrole_update.html'
     context_object_name = 'role'  
-    success_url = reverse_lazy('userrole-list')  
+    success_url = reverse_lazy('userrole-list') 
+
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'edit_userrole' not in perms:
+            messages.warning(request, 'You do not have permission to edit userrole.')
+            return redirect('userrole-list')
+        return super().get(request, *args, **kwargs)  
 
 class UserRoleDeleteView(LoginRequiredMixin, DeleteView):  
     model = UserRole
     template_name = 'userroles/userrole_confirm_delete.html'
     context_object_name = 'role'  
     success_url = reverse_lazy('userrole-list')
+
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'delete_userrole' not in perms:
+            messages.warning(request, 'You do not have permission to delete userrole.')
+            return redirect('userrole-list')
+        return super().get(request, *args, **kwargs) 
 
 # UserPermission CRUD Views
 class UserPermissionListView(LoginRequiredMixin, ListView):  
@@ -546,7 +584,14 @@ class UserPermissionCreateView(LoginRequiredMixin, CreateView):
     model = UserPermission
     form_class = UserPermissionForm  
     template_name = 'userpermissions/userpermission_form.html'  
-    success_url = reverse_lazy('userpermission-list')  
+    success_url = reverse_lazy('userpermission-list') 
+
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'add_userrole' not in perms:
+            messages.warning(request, 'You do not have permission to add userpermission.')
+            return redirect('userpermission-list')
+        return super().get(request, *args, **kwargs)  
 
 class UserPermissionDetailView(LoginRequiredMixin, DetailView):  
     model = UserPermission
@@ -558,13 +603,27 @@ class UserPermissionUpdateView(LoginRequiredMixin, UpdateView):
     form_class = UserPermissionForm  
     template_name = 'userpermissions/userpermission_update.html'
     context_object_name = 'permission'  
-    success_url = reverse_lazy('userpermission-list')  
+    success_url = reverse_lazy('userpermission-list') 
+
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'edit_userrole' not in perms:
+            messages.warning(request, 'You do not have permission to edit userpermission.')
+            return redirect('userpermission-list')
+        return super().get(request, *args, **kwargs)  
 
 class UserPermissionDeleteView(LoginRequiredMixin, DeleteView):  
     model = UserPermission
     template_name = 'userpermissions/userpermission_confirm_delete.html'
     context_object_name = 'permission'  
-    success_url = reverse_lazy('userpermission-list')              
+    success_url = reverse_lazy('userpermission-list')    
+
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'delete_userrole' not in perms:
+            messages.warning(request, 'You do not have permission to delete userpermission.')
+            return redirect('userpermission-list')
+        return super().get(request, *args, **kwargs)           
 
 # Division CRUD Views
 class DivisionListView(LoginRequiredMixin, ListView):
@@ -589,16 +648,37 @@ class DivisionCreateView(LoginRequiredMixin, CreateView):
     form_class = DivisionForm
     success_url = reverse_lazy('division-list')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'add_division' not in perms:
+            messages.warning(request, 'You do not have permission to add division.')
+            return redirect('division-list')
+        return super().get(request, *args, **kwargs)
+
 class DivisionUpdateView(LoginRequiredMixin, UpdateView):
     model = Division
     template_name = 'divisions/division_form.html'
     form_class = DivisionForm
     success_url = reverse_lazy('division-list')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'edit_division' not in perms:
+            messages.warning(request, 'You do not have permission to edit division.')
+            return redirect('division-list')
+        return super().get(request, *args, **kwargs)
+
 class DivisionDeleteView(LoginRequiredMixin, DeleteView):
     model = Division
     template_name = 'divisions/division_confirm_delete.html'
     success_url = reverse_lazy('division-list')
+
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'delete_division' not in perms:
+            messages.warning(request, 'You do not have permission to delete division.')
+            return redirect('division-list')
+        return super().get(request, *args, **kwargs)
 
 
 #Beneficiary Division
@@ -631,6 +711,13 @@ class BeneficiaryDivisionCreateView(LoginRequiredMixin, CreateView):
     form_class = BeneficiaryDivisionSectionForm
     success_url = reverse_lazy('beneficiarydiv')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'add_beneficiarydivision' not in perms:
+            messages.warning(request, 'You do not have permission to add beneficiary division.')
+            return redirect('beneficiarydiv')
+        return super().get(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['type'] = 'beneficiary'
@@ -642,6 +729,13 @@ class BeneficiaryDivisionUpdateView(LoginRequiredMixin, UpdateView):
     form_class = BeneficiaryDivisionSectionForm
     success_url = reverse_lazy('beneficiarydiv')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'edit_beneficiarydivision' not in perms:
+            messages.warning(request, 'You do not have permission to edit beneficiary division.')
+            return redirect('beneficiarydiv')
+        return super().get(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['type'] = 'beneficiary'
@@ -651,6 +745,13 @@ class BeneficiaryDivisionDeleteView(LoginRequiredMixin, DeleteView):
     model = BeneficiaryDivisionSection
     template_name = 'divisions/division_confirm_delete.html'
     success_url = reverse_lazy('beneficiarydiv')
+
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'delete_beneficiarydivision' not in perms:
+            messages.warning(request, 'You do not have permission to delete beneficiary division.')
+            return redirect('beneficiarydiv')
+        return super().get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -675,16 +776,37 @@ class YearlyPlanCreateView(LoginRequiredMixin, CreateView):
     form_class = YearlyPlanForm
     success_url = reverse_lazy('yearlyplan-list')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'add_yearly_plan' not in perms:
+            messages.warning(request, 'You do not have permission to add yearly plan.')
+            return redirect('yearlyplan-list')
+        return super().get(request, *args, **kwargs)
+
 class YearlyPlanUpdateView(LoginRequiredMixin, UpdateView):
     model = YearlyPlan
     template_name = 'yearlyplans/yearlyplan_form.html'
     form_class = YearlyPlanForm
     success_url = reverse_lazy('yearlyplan-list')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'edit_yearly_plan' not in perms:
+            messages.warning(request, 'You do not have permission to edit yearly plan.')
+            return redirect('yearlyplan-list')
+        return super().get(request, *args, **kwargs)
+
 class YearlyPlanDeleteView(LoginRequiredMixin, DeleteView):
     model = YearlyPlan
     template_name = 'yearlyplans/yearlyplan_confirm_delete.html'
     success_url = reverse_lazy('yearlyplan-list')
+
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'delete_yearly_plan' not in perms:
+            messages.warning(request, 'You do not have permission to delete yearly plan.')
+            return redirect('yearlyplan-list')
+        return super().get(request, *args, **kwargs)
 
 
 #Perspectives Views 
@@ -705,16 +827,37 @@ class PerspectiveCreateView(LoginRequiredMixin, CreateView):
     form_class = PerspectiveForm
     success_url = reverse_lazy('perspective-list')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'add_perspective' not in perms:
+            messages.warning(request, 'You do not have permission to add perspective.')
+            return redirect('perspective-list')
+        return super().get(request, *args, **kwargs)
+
 class PerspectiveUpdateView(LoginRequiredMixin, UpdateView):
     model = Perspective
     template_name = 'perspectives/perspective_form.html'
     form_class = PerspectiveForm
     success_url = reverse_lazy('perspective-list')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'edit_perspective' not in perms:
+            messages.warning(request, 'You do not have permission to edit perspective.')
+            return redirect('perspective-list')
+        return super().get(request, *args, **kwargs)
+
 class PerspectiveDeleteView(LoginRequiredMixin, DeleteView):
     model = Perspective
     template_name = 'perspectives/perspective_confirm_delete.html'
     success_url = reverse_lazy('perspective-list')
+
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'delete_perspective' not in perms:
+            messages.warning(request, 'You do not have permission to delete perspective.')
+            return redirect('perspective-list')
+        return super().get(request, *args, **kwargs)
 
 
 # StrategicObjective CRUD Views
@@ -735,16 +878,37 @@ class StrategicObjectiveCreateView(LoginRequiredMixin, CreateView):
     form_class = StrategicObjectiveForm
     success_url = reverse_lazy('strategicobjective-list')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'add_strategic_objective' not in perms:
+            messages.warning(request, 'You do not have permission to add strategic objective.')
+            return redirect('strategicobjective-list')
+        return super().get(request, *args, **kwargs)
+
 class StrategicObjectiveUpdateView(LoginRequiredMixin, UpdateView):
     model = StrategicObjective
     template_name = 'strategicobjectives/strategicobjective_form.html'
     form_class = StrategicObjectiveForm
     success_url = reverse_lazy('strategicobjective-list')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'edit_strategic_objective' not in perms:
+            messages.warning(request, 'You do not have permission to edit strategic objective.')
+            return redirect('strategicobjective-list')
+        return super().get(request, *args, **kwargs)
+
 class StrategicObjectiveDeleteView(LoginRequiredMixin, DeleteView):
     model = StrategicObjective
     template_name = 'strategicobjectives/strategicobjective_confirm_delete.html'
     success_url = reverse_lazy('strategicobjective-list')
+
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'delete_strategic_objective' not in perms:
+            messages.warning(request, 'You do not have permission to delete strategic objective.')
+            return redirect('strategicobjective-list')
+        return super().get(request, *args, **kwargs)
 
 # StrategicInitiative CRUD Views
 class StrategicInitiativeListView(LoginRequiredMixin, ListView):
@@ -764,16 +928,37 @@ class StrategicInitiativeCreateView(LoginRequiredMixin, CreateView):
     form_class = StrategicInitiativeForm
     success_url = reverse_lazy('strategicinitiative-list')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'add_strategic_initiative' not in perms:
+            messages.warning(request, 'You do not have permission to add strategic initiative.')
+            return redirect('strategicinitiative-list')
+        return super().get(request, *args, **kwargs)
+
 class StrategicInitiativeUpdateView(LoginRequiredMixin, UpdateView):
     model = StrategicInitiative
     template_name = 'strategicinitiatives/strategicinitiative_form.html'
     form_class = StrategicInitiativeForm
     success_url = reverse_lazy('strategicinitiative-list')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'edit_strategic_initiative' not in perms:
+            messages.warning(request, 'You do not have permission to edit strategic initiative.')
+            return redirect('strategicinitiative-list')
+        return super().get(request, *args, **kwargs)
+
 class StrategicInitiativeDeleteView(LoginRequiredMixin, DeleteView):
     model = StrategicInitiative
     template_name = 'strategicinitiatives/strategicinitiative_confirm_delete.html'
     success_url = reverse_lazy('strategicinitiative-list')
+
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'delete_strategic_initiative' not in perms:
+            messages.warning(request, 'You do not have permission to delete strategic initiative.')
+            return redirect('strategicinitiative-list')
+        return super().get(request, *args, **kwargs)
 
 # ProjectProgress CRUD Views
 class ProjectProgressListView(LoginRequiredMixin, ListView):

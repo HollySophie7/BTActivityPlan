@@ -156,7 +156,7 @@ class UserPermissionForm(ModelForm):
     def __init__(self, *args, **kwargs):
         super(UserPermissionForm, self).__init__(*args, **kwargs)
         # Make code lowercase automatically
-        self.fields['code'].help_text = "Permission code (will be converted to uppercase)"
+        self.fields['code'].help_text = "Permission code (will be converted to lowercase)"
         self.fields['status'].help_text = "Check to activate this permission"
 
     def clean_code(self):
