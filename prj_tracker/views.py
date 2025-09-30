@@ -17,7 +17,7 @@ from .models import (
 )
 
 from .forms import *
-from .utils import AuditMixin
+from .utils import AuditMixin, get_user_permissions
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required
@@ -178,6 +178,16 @@ class ProjectListView(LoginRequiredMixin, ListView):
     template_name = 'projects/project_list.html'
     context_object_name = 'projects'
     paginate_by = 20
+
+
+    def get_context_data(self, **kwargs):
+
+        context = super().get_context_data(**kwargs)
+
+        user_permissions = get_user_permissions(self.request.user)
+        context['user_permissions'] = user_permissions
+
+        return context
     
     def get_queryset(self):
         queryset = Project.objects.order_by('-created_at')
@@ -199,29 +209,24 @@ class ProjectListView(LoginRequiredMixin, ListView):
             
         return queryset
 
-    def get_context_data(self, **kwargs):
-
-        context = super().get_context_data(**kwargs)
-
-        # Determine if the user can edit project status
-
-        print("User Role:", self.request.user.userprofile.get_roles_display())
-
-        user_roles = [self.request.user.userprofile.get_roles_display()] 
-
-        context['can_edit_status'] = False
-        for role in user_roles:
-            #get the UserRole object
-            role = UserRole.objects.get(name=role)
-            # get permissions associated with the role
-            if role.permissions.filter(code='edit_project_status').exists():
-                context['can_edit_status'] = True
-        return context
-
 class ProjectDetailView(LoginRequiredMixin, DetailView):
     model = Project
     template_name = 'projects/project_detail.html'
     context_object_name = 'project'
+
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'view_project_details' not in perms:
+            messages.warning(request, 'You do not have permission to view project details.')
+            return redirect('project-list')
+        return super().get(request, *args, **kwargs)
+    
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'view_project_details' not in perms:
+            messages.warning(request, 'You do not have permission to view project details.')
+            return redirect('project-list')
+        return super().get(request, *args, **kwargs)
 
 class ProjectCreateView(LoginRequiredMixin, CreateView):
     model = Project
@@ -229,6 +234,13 @@ class ProjectCreateView(LoginRequiredMixin, CreateView):
     form_class = ProjectForm
     success_url = reverse_lazy('project-list')
     
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'create_project' not in perms:
+            messages.warning(request, 'You do not have permission to create project.')
+            return redirect('project-list')
+        return super().get(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.request.POST:
@@ -251,37 +263,67 @@ class ProjectCreateView(LoginRequiredMixin, CreateView):
             else:
                 return self.render_to_response(self.get_context_data(form=form))
 
-
 class ProjectUpdateView(LoginRequiredMixin, UpdateView):
     model = Project
     template_name = 'projects/project_form.html'
     form_class = ProjectForm
     success_url = reverse_lazy('project-list')
     
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'update_project' not in perms:
+            messages.warning(request, 'You do not have permission to update project.')
+            return redirect('project-list')
+        return super().get(request, *args, **kwargs)
+    
+    def post(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'update_project' not in perms:
+            messages.warning(request, 'You do not have permission to update projects.')
+            return redirect('project-list')
+        return super().post(request, *args, **kwargs)
+    
     def get_success_url(self):
         return reverse_lazy('project-detail', kwargs={'pk': self.object.pk})
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context['user_permissions'] = get_user_permissions(self.request.user)
+        context['change_status'] = 'change_status' in context['user_permissions']
+        
         if self.request.POST:
             context['phase_formset'] = PhaseFormSet(self.request.POST, instance=self.object)
         else:
             context['phase_formset'] = PhaseFormSet(instance=self.object)
         return context
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        perms = get_user_permissions(self.request.user)
+        
+        if 'change_status' not in perms:
+            if 'status' in form.fields:
+                form.fields['status'].disabled = True
+                form.fields['status'].widget.attrs['class'] = 'form-control bg-light'
+                form.fields['status'].widget.attrs['readonly'] = 'readonly'
+                form.fields['status'].help_text = "You don't have permission to change the status"
+        
+        return form
+
     def form_valid(self, form):
+        perms = get_user_permissions(self.request.user)
+        if 'change_status' not in perms:
+            form.instance.status = self.get_object().status
+        
         context = self.get_context_data()
         phase_formset = context['phase_formset']
-
-        print("sophie")
         
         with transaction.atomic(): 
-            print (form.is_valid(), form.data)
             if form.is_valid() and phase_formset.is_valid():
                 self.object = form.save()
                 phase_formset.save()
                 messages.success(self.request, 'Project updated successfully!')
-                return redirect('project-list')
+                return redirect(self.get_success_url())
             else:
                 return self.render_to_response(self.get_context_data(form=form))
 
@@ -290,6 +332,19 @@ class ProjectDeleteView(LoginRequiredMixin, DeleteView):
     template_name = 'projects/project_confirm_delete.html'
     success_url = reverse_lazy('project-list')
     
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'delete_project' not in perms:
+            messages.warning(request, 'You do not have permission to delete project.')
+            return redirect('project-list')
+        return super().get(request, *args, **kwargs)
+    
+    def post(self, request, *args, **kwargs):  
+        perms = get_user_permissions(request.user)
+        if 'delete_project' not in perms:
+            return redirect('project-list')
+        return super().post(request, *args, **kwargs)
+
     def delete(self, request, *args, **kwargs):
         messages.success(self.request, 'Project deleted successfully!')
         return super().delete(request, *args, **kwargs)
@@ -379,10 +434,6 @@ def create_user_view(request):
             profile, created = UserProfile.objects.get_or_create(
                 user=user.id
             )
-            # if not created:
-            #     print("+ +++++++++  We caught the Mole ++++++++++++")
-            #     messages.warning(request, 'UserProfile already exists for this user.')
-            #     return redirect('userprofile-create')
             profile.availability_status = data['availability_status']
             profile.specialization = data['specialization']
             profile.save()
@@ -421,7 +472,9 @@ def update_user_view(request, pk):
             return redirect('userprofile-list')
     else:
         # Pass instance to the form to populate initial data
-        form = UserAndUserProfileForm(instance=user)
+        form = UserAndUserProfileForm(instance=user, initial={'role': user.userprofile.role.all(), 
+                                                              'availability_status': user.userprofile.availability_status,
+                                                              'specialization': user.userprofile.specialization, 'email': user.email, 'username': user.username, 'first_name': user.first_name, 'last_name': user.last_name})
 
     return render(request, 'userprofiles/userprofile_form.html', {'form': form, 'object': user})
 
@@ -548,7 +601,7 @@ class DivisionDeleteView(LoginRequiredMixin, DeleteView):
     success_url = reverse_lazy('division-list')
 
 
-#Beneficially Division
+#Beneficiary Division
 class BeneficiaryDivisionListView(LoginRequiredMixin, ListView):
     model = BeneficiaryDivisionSection
     template_name = 'divisions/division_list.html'

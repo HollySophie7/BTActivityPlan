@@ -26,7 +26,6 @@ class UserRole(models.Model):
     def __str__(self):
         return self.name
 
-
 class UserProfile(models.Model):
     
     AVAILABILITY_STATUS_CHOICES = [
@@ -83,7 +82,6 @@ class UserProfile(models.Model):
         
         return total_projects
     
-
 @receiver(post_save, sender=User)
 def create_or_update_user_profile(sender, instance, created, **kwargs):
     if created:
@@ -92,7 +90,6 @@ def create_or_update_user_profile(sender, instance, created, **kwargs):
         # Only save if profile exists (to avoid errors)
         if hasattr(instance, 'profile'):
             instance.profile.save()
-
 
 class Division(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -124,7 +121,6 @@ class BeneficiaryDivisionSection(models.Model):
     def get_leader(self):
         return self.division.leader
 
-    
 class YearlyPlan(models.Model):
     name = models.CharField(max_length=100, unique=True)  
     description = models.TextField(null=True, blank=True)
@@ -169,7 +165,6 @@ class StrategicInitiative(models.Model):
 
     def __str__(self):
         return f"{self.strategic_initiative_name}"
-
 
 class Project(models.Model):
     STATUS_CHOICES = [
@@ -305,14 +300,12 @@ class ProjectComment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-
 class WeeklyProjectUpdate(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='weekly_updates')
     date = models.DateField()
     notes = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
 
 class ProjectProgress(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='progress_tracking')
@@ -327,7 +320,6 @@ class ProjectProgress(models.Model):
     notes = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
     
 class AuditLog(models.Model):
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
