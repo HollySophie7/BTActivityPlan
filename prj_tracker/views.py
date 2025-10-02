@@ -414,7 +414,6 @@ def create_user_view(request):
     if 'add_user' not in perms:
         messages.warning(request, 'You do not have permission to add user.')
         return redirect('userprofile-list')
-    user = User.objects.get(pk=pk)
 
     if request.method == 'POST':
         form = UserAndUserProfileForm(request.POST)
@@ -978,6 +977,13 @@ class ProjectProgressCreateView(LoginRequiredMixin, CreateView, AuditMixin):
     form_class = ProjectProgressForm
     success_url = reverse_lazy('projectprogress-list')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'add_projectprogress' not in perms:
+            messages.warning(request, 'You do not have permission to add projectprogress.')
+            return redirect('projectprogress-list')
+        return super().get(request, *args, **kwargs)
+
     def form_valid(self, form):
         response = super().form_valid(form)
         
@@ -999,6 +1005,13 @@ class ProjectProgressUpdateView(LoginRequiredMixin, UpdateView, AuditMixin):
     form_class = ProjectProgressForm
     success_url = reverse_lazy('projectprogress-list')
 
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'edit_projectprogress' not in perms:
+            messages.warning(request, 'You do not have permission to edit projectprogress.')
+            return redirect('projectprogress-list')
+        return super().get(request, *args, **kwargs)
+
     def form_valid(self, form):
         # Store the original object for comparison
         original_obj = ProjectProgress.objects.get(pk=self.object.pk)
@@ -1018,6 +1031,13 @@ class ProjectProgressDeleteView(LoginRequiredMixin, DeleteView, AuditMixin):
     model = ProjectProgress
     template_name = 'projectprogress/projectprogress_confirm_delete.html'
     success_url = reverse_lazy('projectprogress-list')
+
+    def get(self, request, *args, **kwargs):
+        perms = get_user_permissions(request.user)
+        if 'delete_projectprogress' not in perms:
+            messages.warning(request, 'You do not have permission to delete projectprogress.')
+            return redirect('projectprogress-list')
+        return super().get(request, *args, **kwargs)
 
     def delete(self, request, *args, **kwargs):
         # Store object info before deletion

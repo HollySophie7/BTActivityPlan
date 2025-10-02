@@ -1,3 +1,7 @@
 {% extends 'generic_form.html' %}
 {% block title %}{% if object %}Edit Progress Entry{% else %}New Progress Entry{% endif %}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'projectprogress-list' %}">Project Progress</a></li>
+{% endblock %}
 {% block page_title %}{% if object %}Edit Progress Entry{% else %}Create Progress Entry{% endif %}{% endblock %}
