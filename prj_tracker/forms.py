@@ -64,6 +64,15 @@ class StrategicInitiativeForm(ModelForm):
             field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-select"
 
 class ProjectForm(forms.ModelForm):
+
+     # 1. ADD THE REASON FIELD (Mandatory for the view logic to work)
+    status_change_reason = forms.CharField(
+        max_length=255, 
+        required=False, 
+        widget=forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
+        label='Reason for Status Change',
+        help_text="Provide a detailed reason for the requested status change (required for System Analysts)."
+    )
     
     developer = forms.ModelMultipleChoiceField(
         queryset=User.objects.filter(userprofile__role__name='Developer'),
@@ -80,7 +89,7 @@ class ProjectForm(forms.ModelForm):
         model = Project
         fields = [
             'project_name', 'developer', 'system_analyst', 'start_date', 
-            'end_date', 'status', 'priority_rate', 'strategic_initiative',
+            'end_date', 'status', 'status_change_reason', 'priority_rate', 'strategic_initiative',
             'beneficiary_division_section', 'description'
         ]
         widgets = {
@@ -90,11 +99,56 @@ class ProjectForm(forms.ModelForm):
             'developer': forms.SelectMultiple(attrs={'class': 'form-select'}),
             'system_analyst': forms.SelectMultiple(attrs={'class': 'form-select'}),
             'status': forms.Select(attrs={'class': 'form-select'}),
+            'status_change_reason': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'priority_rate': forms.Select(attrs={'class': 'form-select'}),
             'strategic_initiative': forms.Select(attrs={'class': 'form-select'}),
             'beneficiary_division_section': forms.Select(attrs={'class': 'form-select'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
+
+        # 2. FIX: Accept custom arguments from ProjectUpdateView.get_form_kwargs
+    def __init__(self, *args, **kwargs):
+        # Pop custom arguments before calling the parent constructor to fix TypeError
+        self.user = kwargs.pop('user', None)
+        self.original_status = kwargs.pop('original_status', None)
+        
+        super().__init__(*args, **kwargs)
+
+        # Re-order fields to place the reason field right after status
+        # This is optional but improves form layout logic
+        current_fields = list(self.fields)
+        if 'status_change_reason' in self.fields:
+             current_fields.remove('status_change_reason')
+             status_index = current_fields.index('status')
+             current_fields.insert(status_index + 1, 'status_change_reason')
+             self.field_order = current_fields
+
+    def save(self, commit=True):
+        # Get the instance from the parent's save method, but don't commit yet
+        instance = super().save(commit=False)
+
+        # Perform custom actions or modify the instance here
+        # For example, setting a field based on other form data
+        if 'status' in self.cleaned_data:
+            new_status = self.cleaned_data['status']
+            if self.original_status != new_status and str(new_status) in ['completed', 'on_hold', 'delayed']:
+                reason = self.cleaned_data.get('status_change_reason', '')
+                StatusChangeRequest.objects.create(
+                    project=instance,
+                    requested_by=self.user,
+                    current_status=self.original_status,
+                    requested_status=new_status,
+                    reason=reason
+                )
+
+        # Save the instance if commit is True
+        if commit:
+            instance.save()
+            # If you have ManyToMany fields and commit=False was used initially,
+            # you'll need to save them separately after the instance is saved.
+            self.save_m2m()
+
+        return instance
 
 class PhaseForm(forms.ModelForm):
     class Meta:

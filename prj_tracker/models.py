@@ -4,6 +4,8 @@ from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
+from prj_tracker import apps
+
 class UserPermission(models.Model):
     code = models.CharField(max_length=50, unique=True)  # e.g. "ADD_PROJECT"
     name = models.CharField(max_length=100)  # e.g. "Add Project"
@@ -188,6 +190,7 @@ class Project(models.Model):
     end_date = models.DateField(null=True, blank=True)
     progress = models.DecimalField(decimal_places=2, max_digits=4, default=0.00, blank=True, null=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='incoming')
+    status_change_reason = models.TextField(blank=True, null=True)
     priority_rate = models.CharField(max_length=20, blank=True, null=True, choices=PRIORITY_RATE_CHOICES)
     strategic_initiative = models.ForeignKey('StrategicInitiative', on_delete=models.SET_NULL, null=True, blank=True)
     quarterly_status = models.JSONField(default=dict, blank=True)  # Q1, Q2, Q3, Q4 status
@@ -256,6 +259,10 @@ class Project(models.Model):
         if self.progress:
             return int(self.progress)
         return 0
+    
+    def status_display(self, _status):
+        """Return human-readable status"""
+        return dict(self.STATUS_CHOICES).get(_status, "Unknown Status")
 
     def __str__(self):
         return self.project_name
@@ -264,6 +271,45 @@ class Project(models.Model):
         verbose_name = "Project"
         verbose_name_plural = "Projects"
         ordering = ['-created_at']
+
+class StatusChangeRequest(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+    ]
+    
+    project = models.ForeignKey('Project', on_delete=models.CASCADE, related_name='status_change_requests')
+    requested_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='requested_status_changes')
+    current_status = models.CharField(max_length=50)
+    requested_status = models.CharField(max_length=50)
+    reason = models.TextField(blank=True, null=True)
+    request_status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    approved_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_status_changes')
+    approval_notes = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.project}: {self.current_status} -> {self.requested_status}"
+    
+    def get_project_status_choices(self):
+        # Access the choices defined on the Project model's class
+        # This is the correct, safe way to get the choice list.
+        return dict(self.project.__class__.STATUS_CHOICES)
+
+    def get_current_status_display(self):
+        choices = self.get_project_status_choices()
+        # Returns the display name or the status code itself as a fallback
+        return choices.get(self.current_status, self.current_status)
+
+    def get_requested_status_display(self):
+        choices = self.get_project_status_choices()
+        # Returns the display name or the status code itself as a fallback
+        return choices.get(self.requested_status, self.requested_status)
     
 class Phase(models.Model):
     STATUS_CHOICES = [

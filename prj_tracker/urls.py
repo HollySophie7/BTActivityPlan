@@ -97,6 +97,11 @@ urlpatterns = [
     path('project-progress/<int:pk>/update/', ProjectProgressUpdateView.as_view(), name='projectprogress-update'),
     path('project-progress/<int:pk>/delete/', ProjectProgressDeleteView.as_view(), name='projectprogress-delete'),
     
+    # StatusChangeRequest URLs
+    path('status-change-requests/', StatusChangeRequestListView.as_view(), name='status-change-requests'),
+    path('status-change/<int:pk>/approve/', ApproveStatusChangeView.as_view(), name='approve-status-change'),
+    path('status-change/<int:pk>/reject/', RejectStatusChangeView.as_view(), name='reject-status-change'),
+
     # AuditLog URLs (Read-only)
     path('audit-logs/', AuditLogListView.as_view(), name='auditlog-list'),
 ]

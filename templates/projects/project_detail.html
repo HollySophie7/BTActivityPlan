@@ -159,6 +159,82 @@
     </div>
 </div>
 
+<div class="card mt-3">
+    <div class="card-header">
+        <h5>Status Change History</h5>
+    </div>
+    <div class="card-body">
+        {% with status_changes=project.status_change_requests.all %}
+            {% if status_changes %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Requested By</th>
+                                <th>Approval Status</th>
+                                <th>Approved/Rejected By</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for change in status_changes %}
+                            <tr>
+                                <td>
+                                    <span class="badge
+                                        {% if change.current_status == 'completed' %}bg-success
+                                        {% elif change.current_status == 'on_hold' %}bg-secondary
+                                        {% elif change.current_status == 'delayed' %}bg-danger
+                                        {% else %}bg-primary{% endif %}">
+                                        
+                                        {{ change.get_current_status_display }}
+                                        
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="badge 
+                                        {% if change.requested_status == 'completed' %}bg-success
+                                        {% elif change.requested_status == 'on_hold' %}bg-secondary
+                                        {% elif change.requested_status == 'delayed' %}bg-danger
+                                        {% else %}bg-primary{% endif %}">
+                                        
+                                        {{ change.get_requested_status_display }}
+                                        
+                                    </span>
+                                </td>
+
+                                <td>{{ change.requested_by.get_full_name|default:change.requested_by.username }}</td>
+                                <td>
+                                    {% if change.request_status == 'pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% elif change.request_status == 'approved' %}
+                                        <span class="badge bg-success">Approved</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if change.approved_by %}
+                                        {{ change.approved_by.get_full_name|default:change.approved_by.username }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>{{ change.created_at|date:"M d, Y H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted">No status change history available.</p>
+            {% endif %}
+        {% endwith %}
+    </div>
+</div>
+
 <!-- Project Phases Section -->
 {% if object.phases.exists %}
 <div class="card mt-4">

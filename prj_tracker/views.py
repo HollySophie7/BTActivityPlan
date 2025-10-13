@@ -1,12 +1,12 @@
 import calendar
 from django.http import JsonResponse
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 from django.db.models import Avg, Count, Q
 from django.utils import timezone
 from django.db import transaction
 from datetime import datetime, timedelta
 from django.views import View
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView, TemplateView
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView, TemplateView, View
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -279,50 +279,138 @@ class ProjectUpdateView(LoginRequiredMixin, UpdateView):
     def post(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
         if 'update_project' not in perms:
-            messages.warning(request, 'You do not have permission to update projects.')
+            messages.warning(request, 'You do not have permission to update project.')
             return redirect('project-list')
         return super().post(request, *args, **kwargs)
     
     def get_success_url(self):
         return reverse_lazy('project-detail', kwargs={'pk': self.object.pk})
-
+    
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['user_permissions'] = get_user_permissions(self.request.user)
-        context['change_status'] = 'change_status' in context['user_permissions']
+        perms = get_user_permissions(self.request.user)
+        context['user_permissions'] = perms
+        context['change_status'] = 'change_status' in perms
+        context['approve_change_of_status'] = 'approve_change_of_status' in perms
+        
+        # Get pending status change requests for this project
+        context['pending_status_requests'] = StatusChangeRequest.objects.filter(
+            project=self.object,
+            request_status='pending'
+        )
         
         if self.request.POST:
             context['phase_formset'] = PhaseFormSet(self.request.POST, instance=self.object)
         else:
             context['phase_formset'] = PhaseFormSet(instance=self.object)
+        
         return context
+    
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        if self.object:
+            kwargs['original_status'] = self.object.status
+        return kwargs
 
     def get_form(self, form_class=None):
         form = super().get_form(form_class)
         perms = get_user_permissions(self.request.user)
         
-        if 'change_status' not in perms:
-            if 'status' in form.fields:
+        can_approve_status = 'approve_change_of_status' in perms    
+        can_propose_status = 'change_status' in perms
+        
+        
+        if 'status' in form.fields:
+            
+            # SCENARIO 3: User cannot change/propose/approve status (Read-Only required)
+            if not can_propose_status:
+                # 1. Change the widget to a read-only text input.
+                form.fields['status'].widget = forms.TextInput(
+                    attrs={'readonly': 'readonly', 'class': 'form-control bg-light'}
+                )
+                
+                # 2. Set the current approved status as the displayed value.
+                form.initial['status'] = self.object.status_display(self.object.status)
+
+                # 3. Disable the field to ensure it is NOT submitted in POST data.
                 form.fields['status'].disabled = True
                 form.fields['status'].widget.attrs['class'] = 'form-control bg-light'
                 form.fields['status'].widget.attrs['readonly'] = 'readonly'
                 form.fields['status'].help_text = "You don't have permission to change the status"
+                
+                # 4. Remove the reason field entirely.
+                if 'status_change_reason' in form.fields:
+                    del form.fields['status_change_reason']
+            
+            # SCENARIO 1 & 2: User can change/propose (status dropdown is necessary)
+            else:
+                # If user can APPROVE (Manager & Chief Manager), hide the reason field (Scenario 1)
+                # if can_approve_status and 'status_change_reason' in form.fields:
+                #     form.fields['status_change_reason'].required = False
+                #     form.fields['status_change_reason'].widget = forms.HiddenInput()
+                
+                # If user can only PROPOSE (System Analyst), the status dropdown and reason field are visible (Scenario 2)
+               
+                form.fields['status_change_reason'].required = False
+                form.fields['status_change_reason'].widget = forms.Textarea(attrs={'rows': 3, 'class': 'form-control'})
+                form.fields['status'].help_text = "Select the new status to request approval for."
         
         return form
-
+    
     def form_valid(self, form):
         perms = get_user_permissions(self.request.user)
-        if 'change_status' not in perms:
-            form.instance.status = self.get_object().status
+        project = self.get_object()
+        requested_status = form.cleaned_data.get('status')
+        status_change_reason = form.cleaned_data.get('status_change_reason', '')
+        
+        # Check if status has changed
+        status_changed = project.status != requested_status
+        
+        # If status changed and user doesn't have direct change permission
+        if status_changed and 'change_status' not in perms:
+            # Validate that reason is provided
+            if not status_change_reason or status_change_reason.strip() == '':
+                form.add_error('status_change_reason', 'Please provide a reason for the status change.')
+                messages.error(self.request, 'Reason is required when requesting a status change.')
+                return self.form_invalid(form)
+            
+            # Create a status change request instead
+            StatusChangeRequest.objects.create(
+                project=project,
+                requested_by=self.request.user,
+                current_status=project.status,
+                requested_status=requested_status,
+                reason=status_change_reason
+            )
+            
+            # Revert status to original
+            form.instance.status = project.status
+            
+            # Get status display names
+            from django.apps import apps
+            Project = apps.get_model('projects', 'Project')
+            status_choices = dict(Project._meta.get_field('status').choices)
+            current_display = status_choices.get(project.status, project.status)
+            requested_display = status_choices.get(requested_status, requested_status)
+            
+            messages.info(
+                self.request,
+                f'Status change request submitted for approval. '
+                f'Current: {current_display} → Requested: {requested_display}'
+            )
         
         context = self.get_context_data()
         phase_formset = context['phase_formset']
         
-        with transaction.atomic(): 
+        with transaction.atomic():
             if form.is_valid() and phase_formset.is_valid():
                 self.object = form.save()
                 phase_formset.save()
-                messages.success(self.request, 'Project updated successfully!')
+                
+                if not status_changed or 'change_status' in perms:
+                    messages.success(self.request, 'Project updated successfully!')
+                
                 return redirect(self.get_success_url())
             else:
                 return self.render_to_response(self.get_context_data(form=form))
@@ -1057,7 +1145,6 @@ class ProjectProgressDeleteView(LoginRequiredMixin, DeleteView, AuditMixin):
         return super().delete(request, *args, **kwargs)
 
 
-
 # Projects TimelineView
 class ProjectsTimelineView(LoginRequiredMixin, TemplateView):
     template_name = 'projects/projects_timeline.html'
@@ -1121,6 +1208,141 @@ class ProjectsTimelineView(LoginRequiredMixin, TemplateView):
         return render(request, 'projects/projects_timeline.html', context)
 
 
+# Status Change ApprovalView
+class StatusChangeRequestListView(LoginRequiredMixin, ListView):
+    model = StatusChangeRequest
+    template_name = 'projects/status_change_requests.html'
+    context_object_name = 'requests'
+    paginate_by = 20
+    
+    def get_queryset(self):
+        perms = get_user_permissions(self.request.user)
+        
+        if 'approve_change_of_status' not in perms:
+            messages.warning(self.request, 'You do not have permission to view status change requests.')
+            return StatusChangeRequest.objects.none()
+        
+        # Filter based on query parameters
+        queryset = StatusChangeRequest.objects.select_related(
+            'project', 'requested_by', 'approved_by'
+        ).filter(request_status='pending')
+        
+        # Optional: Filter by project
+        project_id = self.request.GET.get('project')
+        if project_id:
+            queryset = queryset.filter(project_id=project_id)
+        
+        return queryset
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['user_permissions'] = get_user_permissions(self.request.user)
+        context['pending_count'] = StatusChangeRequest.objects.filter(
+            request_status='pending'
+        ).count()
+        return context
+
+
+class ApproveStatusChangeView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        perms = get_user_permissions(request.user)
+        
+        if 'approve_change_of_status' not in perms:
+            messages.error(request, 'You do not have permission to approve status changes.')
+            return redirect('status-change-requests')
+        
+        try:
+            change_request = get_object_or_404(
+                StatusChangeRequest,
+                pk=pk,
+                request_status='pending'
+            )
+            
+            approval_notes = request.POST.get('approval_notes', '')
+            
+            with transaction.atomic():
+                # Update the project status
+                project = change_request.project
+                old_status = project.status
+                project.status = change_request.requested_status
+                project.save()
+                
+                # Update the request
+                change_request.request_status = 'approved'
+                change_request.approved_by = request.user
+                change_request.approval_notes = approval_notes
+                change_request.save()
+                
+                # Get status display names
+                # from django.apps import apps
+                # Project = apps.get_model('projects', 'Project')
+                status_choices = dict(Project._meta.get_field('status').choices)
+                old_display = status_choices.get(old_status, old_status)
+                new_display = status_choices.get(project.status, project.status)
+                
+                messages.success(
+                    request,
+                    f'✅ Status change approved for "{project.project_name}". '
+                    f'Status updated: {old_display} → {new_display}'
+                )
+                
+        except StatusChangeRequest.DoesNotExist:
+            messages.error(request, 'Status change request not found or already processed.')
+        except Exception as e:
+            messages.error(request, f'Error approving status change: {str(e)}')
+        
+        return redirect(request.POST.get('next', 'status-change-requests'))
+
+
+class RejectStatusChangeView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        perms = get_user_permissions(request.user)
+        
+        if 'approve_change_of_status' not in perms:
+            messages.error(request, 'You do not have permission to reject status changes.')
+            return redirect('status-change-requests')
+        
+        try:
+            change_request = get_object_or_404(
+                StatusChangeRequest,
+                pk=pk,
+                request_status='pending'
+            )
+            
+            rejection_notes = request.POST.get('rejection_notes', '')
+            
+            if not rejection_notes or rejection_notes.strip() == '':
+                messages.error(request, 'Please provide a reason for rejection.')
+                return redirect('status-change-requests')
+            
+            # Update the request
+            change_request.request_status = 'rejected'
+            change_request.approved_by = request.user
+            change_request.approval_notes = rejection_notes
+            change_request.save()
+            
+            # Get status display names
+            # from django.apps import apps
+            # Project = apps.get_model('projects', 'Project')
+            status_choices = dict(Project._meta.get_field('status').choices)
+            current_display = status_choices.get(change_request.current_status, change_request.current_status)
+            requested_display = status_choices.get(change_request.requested_status, change_request.requested_status)
+            
+            messages.warning(
+                request,
+                f'❌ Status change request rejected for "{change_request.project}". '
+                f'Requested change: {current_display} → {requested_display}'
+            )
+            
+        except StatusChangeRequest.DoesNotExist:
+            messages.error(request, 'Status change request not found or already processed.')
+        except Exception as e:
+            messages.error(request, f'Error rejecting status change: {str(e)}')
+        
+        return redirect(request.POST.get('next', 'status-change-requests'))
+
+
+
 # AuditLog ListView (Read-only for security)
 class AuditLogListView(LoginRequiredMixin, ListView):
     model = AuditLog
@@ -1171,7 +1393,7 @@ def project_export_csv(request):
     for project in projects:
         writer.writerow([
             project.project_name,
-            project.get_status_display(),
+            project.status_display(project.status),
             project.progress,
             project.start_date.strftime('%Y-%m-%d') if project.start_date else '',
             project.end_date.strftime('%Y-%m-%d') if project.end_date else '',
@@ -1250,7 +1472,7 @@ def project_export_pdf(request):
     for project in projects:
         data.append([
             project.project_name[:30] + ('...' if len(project.project_name) > 30 else ''),
-            project.get_status_display(),
+            project.status_display(project.status),
             f"{project.progress}%",
             project.start_date.strftime('%m/%d/%Y') if project.start_date else 'N/A',
             project.end_date.strftime('%m/%d/%Y') if project.end_date else 'N/A',
