@@ -89,7 +89,8 @@ class ProjectForm(forms.ModelForm):
         model = Project
         fields = [
             'project_name', 'developer', 'system_analyst', 'start_date', 
-            'end_date', 'status', 'status_change_reason', 'priority_rate', 'strategic_initiative',
+
+            'end_date', 'status', 'status_change_reason', 'priority_rate', 'progress', 'strategic_initiative',
             'beneficiary_division_section', 'description'
         ]
         widgets = {
@@ -101,6 +102,7 @@ class ProjectForm(forms.ModelForm):
             'status': forms.Select(attrs={'class': 'form-select'}),
             'status_change_reason': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'priority_rate': forms.Select(attrs={'class': 'form-select'}),
+            'progress': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'max': '100', 'step': '0.01'}),
             'strategic_initiative': forms.Select(attrs={'class': 'form-select'}),
             'beneficiary_division_section': forms.Select(attrs={'class': 'form-select'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),

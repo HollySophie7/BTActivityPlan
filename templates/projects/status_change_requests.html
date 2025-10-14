@@ -41,7 +41,6 @@
                         </thead>
                         <tbody>
                             {% for request in requests %}
-                            <tr>
                                 <td class="px-4 py-3">
                                     <a href="{% url 'project-detail' request.project.pk %}" 
                                        class="text-decoration-none fw-semibold text-primary">
@@ -61,27 +60,30 @@
                                 </td>
                                 <td class="px-4 py-3">
                                     <span class="badge 
-                                        {% if change.current_status == 'completed' %}bg-success
-                                        {% elif change.current_status == 'on_hold' %}bg-secondary
-                                        {% elif change.current_status == 'delayed' %}bg-danger
-                                        {% else %}bg-secondary{% endif %}">
-                                        {{ request.current_status }}
-                                    </span>
+                                    {% if request.current_status == 'completed' %}bg-success
+                                    {% elif request.current_status == 'on_hold' %}bg-secondary
+                                    {% elif request.current_status == 'delayed' %}bg-danger
+                                    {% else %}bg-primary{% endif %}">
+                                    
+                                    {{ request.get_current_status_display }}
+                                    
+                                </span>
                                 </td>
                                 <td class="px-4 py-3">
-                                    <span class=class="badge 
-                                        {% if change.requested_status == 'completed' %}bg-success
-                                        {% elif change.requested_status == 'on_hold' %}bg-secondary
-                                        {% elif change.requested_status == 'delayed' %}bg-danger
-                                        {% else %}bg-primary{% endif %}">
-                                        {{ request.requested_status }}
-                                    </span>
+                                    <span class="badge 
+                                    {% if request.requested_status == 'completed' %}bg-success
+                                    {% elif request.requested_status == 'on_hold' %}bg-secondary
+                                    {% elif request.requested_status == 'delayed' %}bg-danger
+                                    {% else %}bg-primary{% endif %}">
+                                    
+                                    {{ request.get_requested_status_display }}
+                                    
+                                </span>
                                 </td>
                                 <td class="px-4 py-3" style="max-width: 300px;">
                                     {% if request.reason %}
-                                        <span class="d-inline-block text-truncate" style="max-width: 250px;" 
-                                              title="{{ request.reason }}">
-                                            {{ request.reason }}
+                                        <span title="{{ request.reason }}">
+                                            {{ request.reason|linebreaksbr }}
                                         </span>
                                     {% else %}
                                         <span class="text-muted">—</span>
@@ -132,9 +134,23 @@
                                                     </div>
                                                     <div class="mb-2">
                                                         <strong class="d-block mb-1">Status Change:</strong>
-                                                        <span class="badge bg-secondary me-2">{{ request.current_status }}</span>
+                                                         <span class="badge me-2 
+                                                            {% if request.current_status == 'completed' %}bg-success
+                                                            {% elif request.current_status == 'on_hold' %}bg-secondary
+                                                            {% elif request.current_status == 'delayed' %}bg-danger
+                                                            {% else %}bg-primary{% endif %}">
+                                                            {{ request.get_current_status_display }}
+                                                        </span>
+                                                        
                                                         <i class="bi bi-arrow-right mx-1"></i>
-                                                        <span class="badge bg-primary">{{ request.requested_status }}</span>
+                                                        
+                                                        <span class="badge 
+                                                            {% if request.requested_status == 'completed' %}bg-success
+                                                            {% elif request.requested_status == 'on_hold' %}bg-secondary
+                                                            {% elif request.requested_status == 'delayed' %}bg-danger
+                                                            {% else %}bg-primary{% endif %}">
+                                                            {{ request.get_requested_status_display }}
+                                                        </span>
                                                     </div>
                                                     <div class="mb-2">
                                                         <strong class="d-block mb-1">Requested by:</strong>
@@ -191,9 +207,23 @@
                                                     </div>
                                                     <div class="mb-2">
                                                         <strong class="d-block mb-1">Status Change:</strong>
-                                                        <span class="badge bg-secondary me-2">{{ request.current_status }}</span>
+                                                        <span class="badge me-2 
+                                                            {% if request.current_status == 'completed' %}bg-success
+                                                            {% elif request.current_status == 'on_hold' %}bg-secondary
+                                                            {% elif request.current_status == 'delayed' %}bg-danger
+                                                            {% else %}bg-primary{% endif %}">
+                                                            {{ request.get_current_status_display }}
+                                                        </span>
+                                                        
                                                         <i class="bi bi-arrow-right mx-1"></i>
-                                                        <span class="badge bg-primary">{{ request.requested_status }}</span>
+                                                        
+                                                        <span class="badge 
+                                                            {% if request.requested_status == 'completed' %}bg-success
+                                                            {% elif request.requested_status == 'on_hold' %}bg-secondary
+                                                            {% elif request.requested_status == 'delayed' %}bg-danger
+                                                            {% else %}bg-primary{% endif %}">
+                                                            {{ request.get_requested_status_display }}
+                                                        </span>
                                                     </div>
                                                     {% if request.reason %}
                                                     <div>

@@ -34,6 +34,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from io import BytesIO
 from datetime import datetime
+from convert_to_queryset import list_to_queryset
 
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'dashboard.html'
@@ -234,7 +235,7 @@ class ProjectCreateView(LoginRequiredMixin, CreateView):
     form_class = ProjectForm
     success_url = reverse_lazy('project-list')
     
-    def get(self, request, *args, **kwargs):
+    def post(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
         if 'create_project' not in perms:
             messages.warning(request, 'You do not have permission to create project.')
@@ -271,6 +272,8 @@ class ProjectUpdateView(LoginRequiredMixin, UpdateView):
     
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
+        print("user:", request.user)
+        print("perms:", perms)
         if 'update_project' not in perms:
             messages.warning(request, 'You do not have permission to update project.')
             return redirect('project-list')
@@ -629,12 +632,12 @@ class UserRoleUpdateView(LoginRequiredMixin, UpdateView):
     context_object_name = 'role'  
     success_url = reverse_lazy('userrole-list') 
 
-    def get(self, request, *args, **kwargs):
-        perms = get_user_permissions(request.user)
-        if 'edit_userrole' not in perms:
-            messages.warning(request, 'You do not have permission to edit userrole.')
-            return redirect('userrole-list')
-        return super().get(request, *args, **kwargs)  
+    # def get(self, request, *args, **kwargs):
+    #     perms = get_user_permissions(request.user)
+    #     if 'edit_userrole' not in perms:
+    #         messages.warning(request, 'You do not have permission to edit userrole.')
+    #         return redirect('userrole-list')
+    #     return super().get(request, *args, **kwargs)  
 
 class UserRoleDeleteView(LoginRequiredMixin, DeleteView):  
     model = UserRole
@@ -673,12 +676,12 @@ class UserPermissionCreateView(LoginRequiredMixin, CreateView):
     template_name = 'userpermissions/userpermission_form.html'  
     success_url = reverse_lazy('userpermission-list') 
 
-    def get(self, request, *args, **kwargs):
-        perms = get_user_permissions(request.user)
-        if 'add_userrole' not in perms:
-            messages.warning(request, 'You do not have permission to add userpermission.')
-            return redirect('userpermission-list')
-        return super().get(request, *args, **kwargs)  
+    # def get(self, request, *args, **kwargs):
+    #     perms = get_user_permissions(request.user)
+    #     if 'add_permission' not in perms:
+    #         messages.warning(request, 'You do not have permission to add userpermission.')
+    #         return redirect('userpermission-list')
+    #     return super().get(request, *args, **kwargs)  
 
 class UserPermissionDetailView(LoginRequiredMixin, DetailView):  
     model = UserPermission
@@ -694,7 +697,7 @@ class UserPermissionUpdateView(LoginRequiredMixin, UpdateView):
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
-        if 'edit_userrole' not in perms:
+        if 'edit_permission' not in perms:
             messages.warning(request, 'You do not have permission to edit userpermission.')
             return redirect('userpermission-list')
         return super().get(request, *args, **kwargs)  
@@ -1222,8 +1225,20 @@ class StatusChangeRequestListView(LoginRequiredMixin, ListView):
             messages.warning(self.request, 'You do not have permission to view status change requests.')
             return StatusChangeRequest.objects.none()
         
+        # queryset = super().get_queryset()
+        # queryset = list(set(StatusChangeRequest.objects.order_by('-created_at')))
+        # queryset = list_to_queryset(StatusChangeRequest,queryset)
+
+        # queryset = StatusChangeRequest.objects.all().order_by('-id').distinct()
+        # queryset = StatusChangeRequest.objects.distinct('project').order_by('-project')
+        # queryset = StatusChangeRequest.objects.distinct('project__id').all()
+        queryset = StatusChangeRequest.objects.order_by('project_id', '-created_at').distinct('project_id')
+
+ 
+        print('queryset----->',queryset)
+
         # Filter based on query parameters
-        queryset = StatusChangeRequest.objects.select_related(
+        queryset = queryset.select_related(
             'project', 'requested_by', 'approved_by'
         ).filter(request_status='pending')
         

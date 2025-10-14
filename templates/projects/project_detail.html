@@ -181,28 +181,27 @@
                         <tbody>
                             {% for change in status_changes %}
                             <tr>
-                                <td>
-                                    <span class="badge
-                                        {% if change.current_status == 'completed' %}bg-success
-                                        {% elif change.current_status == 'on_hold' %}bg-secondary
-                                        {% elif change.current_status == 'delayed' %}bg-danger
-                                        {% else %}bg-primary{% endif %}">
-                                        
-                                        {{ change.get_current_status_display }}
-                                        
-                                    </span>
-                                </td>
-
-                                <td>
+                                <td class="px-4 py-3">
                                     <span class="badge 
-                                        {% if change.requested_status == 'completed' %}bg-success
-                                        {% elif change.requested_status == 'on_hold' %}bg-secondary
-                                        {% elif change.requested_status == 'delayed' %}bg-danger
-                                        {% else %}bg-primary{% endif %}">
-                                        
-                                        {{ change.get_requested_status_display }}
-                                        
-                                    </span>
+                                    {% if change.current_status == 'completed' %}bg-success
+                                    {% elif change.current_status == 'on_hold' %}bg-secondary
+                                    {% elif change.current_status == 'delayed' %}bg-danger
+                                    {% else %}bg-primary{% endif %}">
+                                    
+                                    {{ change.get_current_status_display }}
+                                    
+                                </span>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span class="badge 
+                                    {% if change.requested_status == 'completed' %}bg-success
+                                    {% elif change.requested_status == 'on_hold' %}bg-secondary
+                                    {% elif change.requested_status == 'delayed' %}bg-danger
+                                    {% else %}bg-primary{% endif %}">
+                                    
+                                    {{ change.get_requested_status_display }}
+                                    
+                                </span>
                                 </td>
 
                                 <td>{{ change.requested_by.get_full_name|default:change.requested_by.username }}</td>

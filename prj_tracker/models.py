@@ -168,7 +168,7 @@ class StrategicInitiative(models.Model):
     def __str__(self):
         return f"{self.strategic_initiative_name}"
 
-class Project(models.Model):
+class Project(  models.Model):
     STATUS_CHOICES = [
         ('incoming', 'Incoming'),
         ('in_progress', 'In Progress'), 
@@ -295,21 +295,15 @@ class StatusChangeRequest(models.Model):
     
     def __str__(self):
         return f"{self.project}: {self.current_status} -> {self.requested_status}"
-    
-    def get_project_status_choices(self):
-        # Access the choices defined on the Project model's class
-        # This is the correct, safe way to get the choice list.
-        return dict(self.project.__class__.STATUS_CHOICES)
 
     def get_current_status_display(self):
-        choices = self.get_project_status_choices()
-        # Returns the display name or the status code itself as a fallback
-        return choices.get(self.current_status, self.current_status)
+        """Returns the display name by delegating to the related Project's method."""
+        # Use the status_display method defined on the Project instance
+        return self.project.status_display(self.current_status)
 
     def get_requested_status_display(self):
-        choices = self.get_project_status_choices()
-        # Returns the display name or the status code itself as a fallback
-        return choices.get(self.requested_status, self.requested_status)
+        """Returns the display name by delegating to the related Project's method."""
+        return self.project.status_display(self.requested_status)
     
 class Phase(models.Model):
     STATUS_CHOICES = [
