@@ -1366,7 +1366,7 @@ class AuditLogListView(LoginRequiredMixin, ListView):
     paginate_by = 50
     ordering = ['-timestamp']
 
-
+# Export Projects to CSV and PDF
 def project_export_csv(request):
     """Export projects to CSV format"""
     perms = get_user_permissions(request.user)
@@ -1531,6 +1531,236 @@ def project_export_pdf(request):
     
     return response
 
+
+# Export Users to CSV and PDF
+def user_export_csv(request):
+    """Export users to CSV format"""
+    perms = get_user_permissions(request.user)
+    if 'export_user' not in perms:
+        messages.warning(request, 'You do not have permission to export users.')
+        return redirect('userprofile-list')
+
+    users = User.objects.all()
+    
+    # Create HTTP response with CSV content type
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = f'attachment; filename="users_export_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv"'
+    
+    writer = csv.writer(response)
+    
+    # Write CSV header
+    writer.writerow([
+        'Username',
+        'Full Name',
+        'Email',
+        'Is Staff',
+        'Is Active',
+        'Date Joined'
+    ])
+    
+    # Write user data
+    for user in users:
+        writer.writerow([
+            user.username,
+            user.get_full_name(),
+            user.email,
+            'Yes' if user.is_staff else 'No',
+            'Yes' if user.is_active else 'No',
+            user.date_joined.strftime('%Y-%m-%d %H:%M')
+        ])
+    
+    return response
+
+def user_export_pdf(request):
+    """Export users to PDF format"""
+    perms = get_user_permissions(request.user)
+    if 'export_user' not in perms:
+        messages.warning(request, 'You do not have permission to export users.')
+        return redirect('userprofile-list')
+
+    users = User.objects.all()
+    
+    # Create HTTP response with PDF content type
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="users_report_{datetime.now().strftime("%Y%m%d_%H%M%S")}.pdf"'
+    
+    # Create PDF buffer
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=0.5*inch)
+    
+    # Container for PDF elements
+    elements = []
+    
+    # Get styles
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle(
+        'CustomTitle',
+        parent=styles['Heading1'],
+        fontSize=18,
+        spaceAfter=30,
+        alignment=TA_CENTER
+    )
+    
+    # Add title
+    title = Paragraph("User Management Report", title_style)
+    elements.append(title)
+    
+    # Add generation date
+    date_style = ParagraphStyle('DateStyle', parent=styles['Normal'], alignment=TA_CENTER)
+    date_text = Paragraph(f"Generated on: {datetime.now().strftime('%B %d, %Y at %H:%M')}", date_style)
+    elements.append(date_text)
+    elements.append(Spacer(1, 20))
+    
+    # Prepare table data
+    data = [['Username', 'Full Name', 'Email', 'Is Staff', 'Is Active', 'Date Joined']]
+    
+    for user in users:
+        data.append([
+            user.username,
+            user.get_full_name()[:25] + ('...' if len(user.get_full_name()) > 25 else ''),
+            user.email,
+            'Yes' if user.is_staff else 'No',
+            'Yes' if user.is_active else 'No',
+            user.date_joined.strftime('%Y-%m-%d %H:%M')
+        ])
+    
+    # Create table
+    table = Table(data, colWidths=[1.2*inch, 1.8*inch, 2.2*inch, 0.8*inch, 0.8*inch, 1.2*inch])
+    
+    # Style the table
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 1), (-1, -1), 8),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+    ]))
+    elements.append(table)
+    doc.build(elements) 
+    buffer.seek(0) 
+    response.write(buffer.read()) 
+    return response 
+
+# Export AuditLogs to CSV and PDF  
+def auditlog_export_csv(request):
+    """Export audit logs to CSV format"""
+    perms = get_user_permissions(request.user)
+    if 'export_audit_log' not in perms:
+        messages.warning(request, 'You do not have permission to export audit logs.')
+        return redirect('auditlog-list')
+
+    logs = AuditLog.objects.all().select_related('user')
+    
+    # Create HTTP response with CSV content type
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = f'attachment; filename="auditlogs_export_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv"'
+    
+    writer = csv.writer(response)
+    
+    # Write CSV header
+    writer.writerow([
+        'Timestamp',
+        'User',
+        'Action',
+        'Object Type',
+        'Object ID',
+        'Changes'
+    ])
+    
+    # Write audit log data
+    for log in logs:
+        writer.writerow([
+            log.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
+            str(log.user) if log.user else 'System',
+            log.action,
+            log.object_type,
+            log.object_id,
+            log.changes
+        ])
+    
+    return response
+
+def auditlog_export_pdf(request):  
+    """Export audit logs to PDF format"""
+    perms = get_user_permissions(request.user)
+    if 'export_audit_log' not in perms:
+        messages.warning(request, 'You do not have permission to export audit logs.')
+        return redirect('auditlog-list')
+
+    logs = AuditLog.objects.all().select_related('user')
+    
+    # Create HTTP response with PDF content type
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="auditlogs_report_{datetime.now().strftime("%Y%m%d_%H%M%S")}.pdf"'
+    
+    # Create PDF buffer
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=0.5*inch)
+    
+    # Container for PDF elements
+    elements = []
+    
+    # Get styles
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle(
+        'CustomTitle',
+        parent=styles['Heading1'],
+        fontSize=18,
+        spaceAfter=30,
+        alignment=TA_CENTER
+    )
+    
+    # Add title
+    title = Paragraph("Audit Log Report", title_style)
+    elements.append(title)
+    
+    # Add generation date
+    date_style = ParagraphStyle('DateStyle', parent=styles['Normal'], alignment=TA_CENTER)
+    date_text = Paragraph(f"Generated on: {datetime.now().strftime('%B %d, %Y at %H:%M')}", date_style)
+    elements.append(date_text)
+    elements.append(Spacer(1, 20))
+    
+    # Prepare table data
+    data = [['Timestamp', 'User', 'Action', 'Object Type', 'Object ID', 'Changes']]
+    
+    for log in logs:
+        data.append([
+            log.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
+            str(log.user) if log.user else 'System',
+            log.action,
+            log.object_type,
+            str(log.object_id),
+            (log.changes[:30] + '...') if len(log.changes) > 30 else log.changes
+        ])
+    
+    # Create table
+    table = Table(data, colWidths=[1.2*inch, 1.2*inch, 0.8*inch, 1.2*inch, 0.8*inch, 2.8*inch])
+    
+    # Style the table
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 1), (-1,   -1), 8),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+    ]))
+    elements.append(table)
+    doc.build(elements) 
+    buffer.seek(0) 
+    response.write(buffer.read()) 
+    return response                   
 
 # Alternative Class-Based Views (if you prefer CBVs)
 from django.views.generic import View

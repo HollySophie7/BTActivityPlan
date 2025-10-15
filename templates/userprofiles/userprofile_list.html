@@ -40,8 +40,8 @@
                 <i class="bi bi-three-dots"></i>
             </button>
             <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-download me-2"></i>Export CSV</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-file-pdf me-2"></i>Export PDF</a></li>
+                <li><a class="dropdown-item" href="{% url 'user-export-csv' %}?{{ request.GET.urlencode }}"><i class="bi bi-download me-2"></i>Export CSV</a></li>
+                <li><a class="dropdown-item" href="{% url 'user-export-pdf' %}?{{ request.GET.urlencode }}"><i class="bi bi-file-pdf me-2"></i>Export PDF</a></li>
             </ul>
         </div>
     </div>

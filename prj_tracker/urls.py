@@ -16,6 +16,14 @@ urlpatterns = [
     # Projects Export URLs
     path('projects/export/csv/', project_export_csv, name='project-export-csv'),
     path('projects/export/pdf/', project_export_pdf, name='project-export-pdf'),
+
+    #User Export URLs
+    path('users/export/csv/', user_export_csv, name='user-export-csv'),
+    path('users/export/pdf/', user_export_pdf, name='user-export-pdf'),
+
+    #AuditLog Export URLs
+    path('audit-logs/export/csv/', auditlog_export_csv, name='auditlog-export-csv'),
+    path('audit-logs/export/pdf/', auditlog_export_pdf, name='auditlog-export-pdf'),
     
     # Projects Timeline URL
     path('projects/timeline/', ProjectsTimelineView.as_view(), name='projects-timeline'),
