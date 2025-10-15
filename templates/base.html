@@ -63,12 +63,12 @@
                     <span class="nav-text">Projects Timeline</span>
                 </a>
             </div>  
-            <div class="nav-item">
+            {% comment %} <div class="nav-item">
                 <a href="{% url 'projectprogress-list' %}" class="nav-link {% if 'projectprogress' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Progress Tracking">
                     <i class="bi bi-graph-up"></i>
                     <span class="nav-text">Progress Tracking</span>
                 </a>
-            </div> 
+            </div>  {% endcomment %}
 
                <!-- Status Chnage Requests  -->
             <div class="nav-section-divider"></div>
