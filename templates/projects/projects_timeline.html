@@ -263,9 +263,9 @@
                                              data-bs-placement="top"
                                              data-bs-html="true"
                                              title="<strong>{{ project.name }}</strong><br/>
-                                                    Developer: {{ project.developer|default:'N/A' }}<br/>
-                                                    System Analyst: {{ project.system_analyst|default:'N/A' }}<br/>
-                                                    Status: {{ project.status|default:'N/A' }}<br/>
+                                                    Developer: {{ project.get_developers_display|default:'N/A' }}<br/>
+                                                    System Analyst: {{ project.get_system_analysts_display|default:'N/A' }}<br/>
+                                                    Status: {{ project.get_status_display|default:'N/A' }}<br/>
                                                     Start: {{ project.start_date|default:'N/A' }}<br/>
                                                     End: {{ project.end_date|default:'N/A' }}<br/>
                                                     Beneficiary Division: {{ project.beneficiary_division_section.name|default:'N/A' }}">
