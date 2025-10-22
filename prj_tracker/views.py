@@ -1248,6 +1248,7 @@ class StatusChangeRequestListView(LoginRequiredMixin, ListView):
             queryset = queryset.filter(project_id=project_id)
         
         return queryset
+        # return StatusChangeRequest.objects.filter(request_status='pending')
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

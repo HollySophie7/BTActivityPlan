@@ -116,7 +116,13 @@
                     <div class="col-sm-9">
                         <div class="d-flex align-items-center">
                             <div class="progress me-3" style="width: 200px; height: 20px;">
-                                <div class="progress-bar" style="width: {{ project.progress }}%">{{ project.progress }}%</div>
+                                <div class="progress-bar 
+                                        {% if project.progress >= 75 %}bg-success
+                                        {% elif project.progress >= 50 %}bg-info
+                                        {% elif project.progress >= 25 %}bg-warning
+                                        {% else %}bg-danger{% endif %}" 
+                                        style="width: {{ project.progress }}%">{{ project.progress }}%
+                                </div>
                             </div>
                         </div>
                     </div>

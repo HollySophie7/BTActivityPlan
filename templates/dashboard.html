@@ -249,11 +249,14 @@
                         </td>
                         <td>
                             <div class="d-flex align-items-center">
-                                <div class="progress me-2" style="height: 6px; width: 50px;">
-                                    <div class="progress-bar bg-success" role="progressbar" 
-                                         style="width: {{ project.progress }}%" 
-                                         aria-valuenow="{{ project.progress }}" 
-                                         aria-valuemin="0" aria-valuemax="100"></div>
+                                <div class="progress me-2" style="height: 10px; width: 100px;">
+                                    <div class="progress-bar 
+                                        {% if project.progress >= 75 %}bg-success
+                                        {% elif project.progress >= 50 %}bg-info
+                                        {% elif project.progress >= 25 %}bg-warning
+                                        {% else %}bg-danger{% endif %}" 
+                                        style="width: {{ project.progress }}%">
+                                    </div>
                                 </div>
                                 <small class="text-muted">{{ project.progress }}%</small>
                             </div>
