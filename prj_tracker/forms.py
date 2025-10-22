@@ -94,18 +94,18 @@ class ProjectForm(forms.ModelForm):
             'beneficiary_division_section', 'description'
         ]
         widgets = {
-            'start_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
-            'end_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
-            'project_name': forms.TextInput(attrs={'class': 'form-control'}),
-            'developer': forms.SelectMultiple(attrs={'class': 'form-select'}),
-            'system_analyst': forms.SelectMultiple(attrs={'class': 'form-select'}),
-            'status': forms.Select(attrs={'class': 'form-select'}),
-            'status_change_reason': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'priority_rate': forms.Select(attrs={'class': 'form-select'}),
-            'progress': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'max': '100', 'step': '0.01'}),
-            'strategic_initiative': forms.Select(attrs={'class': 'form-select'}),
-            'beneficiary_division_section': forms.Select(attrs={'class': 'form-select'}),
-            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'start_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-lg'}),
+            'end_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-lg'}),
+            'project_name': forms.TextInput(attrs={'class': 'form-control form-control-lg'}),
+            'developer': forms.SelectMultiple(attrs={'class': 'form-select form-select-lg'}),
+            'system_analyst': forms.SelectMultiple(attrs={'class': 'form-select form-select-lg'}),
+            'status': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+            'status_change_reason': forms.Textarea(attrs={'class': 'form-control form-control-lg', 'rows': 3}),
+            'priority_rate': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+            'progress': forms.NumberInput(attrs={'class': 'form-control form-control-lg', 'min': '0', 'max': '100', 'step': '0.01'}),
+            'strategic_initiative': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+            'beneficiary_division_section': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+            'description': forms.Textarea(attrs={'class': 'form-control form-control-lg', 'rows': 3}),
         }
 
         # 2. FIX: Accept custom arguments from ProjectUpdateView.get_form_kwargs
@@ -157,12 +157,12 @@ class PhaseForm(forms.ModelForm):
         model = Phase
         fields = ['phase_name', 'phase_status', 'start_date', 'end_date', 'progress', 'description']
         widgets = {
-            'phase_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Phase name'}),
-            'phase_status': forms.Select(attrs={'class': 'form-select'}),
-            'start_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
-            'end_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
-            'progress': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'max': '100', 'step': '0.01'}),
-            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            'phase_name': forms.TextInput(attrs={'class': 'form-control form-control-lg', 'placeholder': 'Phase name'}),
+            'phase_status': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+            'start_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-lg'}),
+            'end_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-lg'}),
+            'progress': forms.NumberInput(attrs={'class': 'form-control form-control-lg', 'min': '0', 'max': '100', 'step': '0.01'}),
+            'description': forms.Textarea(attrs={'class': 'form-control form-control-lg', 'rows': 2}),
         }
 
 # Create the formset for managing phases
