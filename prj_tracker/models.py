@@ -79,7 +79,7 @@ class UserProfile(models.Model):
         # Return total (avoiding double counting if user has multiple roles in same project)
         total_projects = Project.objects.filter(
             models.Q(developer=self.user) | models.Q(system_analyst=self.user),
-            status__in=['incoming', 'in_progress']
+            status__in=['incoming', 'in_progress', 'on_hold', 'delayed', 'outgoing']
         ).distinct().count()
         
         return total_projects
