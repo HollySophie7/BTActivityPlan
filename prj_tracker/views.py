@@ -240,7 +240,7 @@ class ProjectCreateView(LoginRequiredMixin, CreateView):
         if 'create_project' not in perms:
             messages.warning(request, 'You do not have permission to create project.')
             return redirect('project-list')
-        return super().get(request, *args, **kwargs)
+        return super().post(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
