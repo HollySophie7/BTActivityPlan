@@ -63,6 +63,9 @@
                                     {% if request.current_status == 'completed' %}bg-success
                                     {% elif request.current_status == 'on_hold' %}bg-secondary
                                     {% elif request.current_status == 'delayed' %}bg-danger
+                                    {% elif request.current_status == 'incoming' %}bg-info
+                                    {% elif request.current_status == 'outgoing' %}bg-warning
+                                    {% elif request.current_status == 'in_progress' %}bg-primary
                                     {% else %}bg-primary{% endif %}">
                                     
                                     {{ request.get_current_status_display }}
