@@ -272,8 +272,6 @@ class ProjectUpdateView(LoginRequiredMixin, UpdateView):
     
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
-        print("user:", request.user)
-        print("perms:", perms)
         if 'update_project' not in perms:
             messages.warning(request, 'You do not have permission to update project.')
             return redirect('project-list')
@@ -510,8 +508,6 @@ def create_user_view(request):
         form = UserAndUserProfileForm(request.POST)
         if form.is_valid():
             data = form.cleaned_data
-
-            print(data)
             
             # 1. Create the User object
             user, _created = User.objects.get_or_create(
@@ -1197,7 +1193,6 @@ class ProjectsTimelineView(LoginRequiredMixin, TemplateView):
 
         final_projects = []
         if perspective_id != None or objective_id != None or initiative_id != None:
-            print(f'-------XX------>{perspective_id}, {objective_id}, {initiative_id}')
             final_projects = projects
 
         context = {
@@ -1233,9 +1228,6 @@ class StatusChangeRequestListView(LoginRequiredMixin, ListView):
         # queryset = StatusChangeRequest.objects.distinct('project').order_by('-project')
         # queryset = StatusChangeRequest.objects.distinct('project__id').all()
         queryset = StatusChangeRequest.objects.order_by('project_id', '-created_at').distinct('project_id')
-
- 
-        print('queryset----->',queryset)
 
         # Filter based on query parameters
         queryset = queryset.select_related(
