@@ -8,6 +8,9 @@ class YearlyPlanForm(ModelForm):
         model = YearlyPlan
         fields = ['name', 'description', 'weightage', 'division']
         widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control form-control-lg'}),
+            'description': forms.Textarea(attrs={'class': 'form-control form-control-lg', 'rows': 3}),
+            'weightage': forms.NumberInput(attrs={'class': 'form-control form-control-lg', 'step': '0.01'}),
             'division': forms.Select(attrs={'class': 'form-select'})
         }
 
@@ -16,38 +19,53 @@ class YearlyPlanForm(ModelForm):
         self.fields['division'].queryset = Division.objects.all()
 
         for field_name, field in self.fields.items():
-            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-select"
+            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-control"
 
 class DivisionForm(ModelForm):
     class Meta:
         model = Division
         fields = ['name', 'leader']
 
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control form-control-lg'}),
+            'leader': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+        }
+
 
     def __init__(self, *args, **kwargs):
         super(DivisionForm, self).__init__(*args, **kwargs)
         for field_name, field in self.fields.items():
-            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-select"
+            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-control"
 
 class PerspectiveForm(ModelForm):
     class Meta:
         model = Perspective
         fields = ['name', 'yearly_plan']
 
+        widget = {
+            'name': forms.TextInput(attrs={'class': 'form-control form-control-lg'}),
+            'yearly_plan': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+        }
+
     def __init__(self, *args, **kwargs):
         super(PerspectiveForm, self).__init__(*args, **kwargs)
         for field_name, field in self.fields.items():
-            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-select"
+            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-control"
 
 class StrategicObjectiveForm(ModelForm):
     class Meta:
         model = StrategicObjective
         fields = ['strategic_objective_name', 'perspective']
 
+        widgets = {
+            'strategic_objective_name': forms.TextInput(attrs={'class': 'form-control form-control-lg'}),
+            'perspective': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+        }
+
     def __init__(self, *args, **kwargs):
         super(StrategicObjectiveForm, self).__init__(*args, **kwargs)
         for field_name, field in self.fields.items():
-            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-select"
+            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-control"
 
 class StrategicInitiativeForm(ModelForm):
     class Meta:
@@ -56,12 +74,22 @@ class StrategicInitiativeForm(ModelForm):
             "strategic_objective", "strategic_initiative_name", "perspective", "responsible_person", "start_date", "end_date", "performance_measure"
         ]
 
+        widgets = {
+            'strategic_objective': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+            'strategic_initiative_name': forms.TextInput(attrs={'class': 'form-control form-control-lg'}),
+            'perspective': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+            'responsible_person': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+            'start_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-lg'}),
+            'end_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-lg'}),
+            'performance_measure': forms.Textarea(attrs={'class': 'form-control form-control-lg', 'rows': 3}),
+        }
+
     def __init__(self, *args, **kwargs):
         super(StrategicInitiativeForm, self).__init__(*args, **kwargs)
         self.fields['strategic_objective'].queryset = StrategicObjective.objects.all()
 
         for field_name, field in self.fields.items():
-            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-select"
+            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-control"
 
 class ProjectForm(forms.ModelForm):
 
@@ -181,10 +209,15 @@ class BeneficiaryDivisionSectionForm(ModelForm):
         model = BeneficiaryDivisionSection
         fields = ['name', 'division']
 
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control form-control-lg'}),
+            'division': forms.Select(attrs={'class': 'form-select form-select-lg'}),
+        }
+
     def __init__(self, *args, **kwargs):
         super(BeneficiaryDivisionSectionForm, self).__init__(*args, **kwargs)
         for field_name, field in self.fields.items():
-            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-select"
+            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-control"
 
 class UserPermissionForm(ModelForm):
     class Meta:

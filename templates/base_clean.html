@@ -42,7 +42,7 @@
                 <span class="nav-text">PROJECT MANAGEMENT</span>
             </div>
             <div class="nav-item">
-                <a href="{% url 'project-list' %}" class="nav-link {% if 'project' in request.resolver_match.url_name and 'projectprogress' not in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Projects">
+                <a href="{% url 'project-list' %}" class="nav-link {% if 'project-' in request.resolver_match.url_name and 'projectprogress' not in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Projects">
                     <i class="bi bi-kanban"></i>
                     <span class="nav-text">Projects</span>
                 </a>
@@ -53,12 +53,6 @@
                     <span class="nav-text">Projects Timeline</span>
                 </a>
             </div>
-            {% comment %} <div class="nav-item">
-                <a href="{% url 'projectprogress-list' %}" class="nav-link {% if 'projectprogress' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Projects Timeline">
-                    <i class="bi bi-graph-up"></i>
-                    <span class="nav-text">Progress Tracking</span>
-                </a>
-            </div> {% endcomment %}
 
                <!-- Status Chnage Requests  -->
             <div class="nav-section-divider"></div>
@@ -66,7 +60,7 @@
                 <span class="nav-text">- STATUS CHANGE APPROVAL</span>
             </div>
             <div class="nav-item">
-                <a href="{% url 'status-change-requests' %}" class="nav-link {% if 'status_change_requests' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Status Change Requests">
+                <a href="{% url 'status-change-requests' %}" class="nav-link {% if 'status-' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Status Change Requests">
                     <i class="bi-arrow-repeat"></i>
                     <span class="nav-text">Status Change Requests</span>
                 </a>
@@ -114,9 +108,9 @@
                 </a>
             </div>
             <div class="nav-item">
-                <a href="#" class="nav-link" data-tooltip="Division Sections">
+                <a href="{% url 'beneficiarydiv-list' %}" class="nav-link {% if 'beneficiarydiv' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Departments">
                     <i class="bi bi-diagram-3"></i>
-                    <span class="nav-text">Division Sections</span>
+                    <span class="nav-text">Departments</span>
                 </a>
             </div>
             

@@ -51,22 +51,6 @@
                         <div class="col-sm-3"><strong>Strategic Initiative:</strong></div>
                         <div class="col-sm-9">{{ project.strategic_initiative.strategic_initiative_name|default:"Not specified" }}</div>
                     </div>
-
-                   
-
-                {% comment %} <div class="row mb-3">
-                    <div class="col-sm-3"><strong>Color Status:</strong></div>
-                    <div class="col-sm-9">
-                        <span class="badge" style="background-color: 
-                            {% if project.color_status == 'green' %}#198754
-                            {% elif project.color_status == 'amber' %}#ffc107
-                            {% elif project.color_status == 'brown' %}#795548
-                            {% elif project.color_status == 'red' %}#dc3545
-                            {% else %}#6c757d{% endif %};">
-                            {{ project.get_color_status_display }}
-                        </span>
-                    </div>
-                </div> {% endcomment %}
                  
 
                 <div class="row mb-3">
@@ -192,6 +176,9 @@
                                     {% if change.current_status == 'completed' %}bg-success
                                     {% elif change.current_status == 'on_hold' %}bg-secondary
                                     {% elif change.current_status == 'delayed' %}bg-danger
+                                    {% elif change.current_status == 'in_progress' %}bg-primary
+                                    {% elif change.current_status == 'incoming' %}bg-info
+                                    {% elif change.current_status == 'outgoing' %}bg-warning
                                     {% else %}bg-primary{% endif %}">
                                     
                                     {{ change.get_current_status_display }}
@@ -203,6 +190,9 @@
                                     {% if change.requested_status == 'completed' %}bg-success
                                     {% elif change.requested_status == 'on_hold' %}bg-secondary
                                     {% elif change.requested_status == 'delayed' %}bg-danger
+                                    {% elif change.requested_status == 'in_progress' %}bg-primary
+                                    {% elif change.requested_status == 'incoming' %}bg-info
+                                    {% elif change.requested_status == 'outgoing' %}bg-warning
                                     {% else %}bg-primary{% endif %}">
                                     
                                     {{ change.get_requested_status_display }}

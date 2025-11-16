@@ -7,11 +7,11 @@
 {% if type == 'division' %}
 <li class="breadcrumb-item"><a href="{% url 'division-list' %}">Divisions</a></li>
 {% elif type == 'beneficiary' %}
-<li class="breadcrumb-item"><a href="{% url 'beneficiarydiv' %}">Beneficiary Divisions</a></li>
+<li class="breadcrumb-item"><a href="{% url 'beneficiarydiv' %}">Departments</a></li>
 {% endif %}
 {% endblock %}
 
-{% block page_title %}Division Management{% endblock %}
+{% block page_title %}Team Management{% endblock %}
 
 {% block content %}
 <div class="row mb-4">
@@ -22,7 +22,7 @@
         </a>
         {% elif type == 'beneficiary' %}
         <a href="{% url 'beneficiarydiv-create' %}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-2"></i> New Beneficiary Division
+            <i class="bi bi-plus-circle me-2"></i> New Department
         </a>
         {% endif %}
     </div>
@@ -31,7 +31,7 @@
 <div class="card dashboard-card">
     <div class="card-header py-3">
         <h6 class="m-0 font-weight text-primary">
-            <i class="bi bi-building me-2"></i>{% if type == 'division' %} All Divisions{% elif type == 'beneficiary' %}All Beneficiary Divisions{% endif %}
+            <i class="bi bi-building me-2"></i>{% if type == 'division' %} All Divisions{% elif type == 'beneficiary' %}All Departments{% endif %}
             <span class="badge bg-secondary ms-2">{{ divisions|length }}</span>
         </h6>
     </div>
@@ -40,11 +40,10 @@
             <table class="table table-hover mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th> Name</th>
+                        <th>Department Name</th>
                         {% if type == 'beneficiary' %}
                         <th>Division</th>
                         {% endif %}
-                        <th>Leader</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -65,8 +64,6 @@
                         {% if type == 'beneficiary' %}
                         <td>{{ division.division|default:"Not assigned" }}</td>
                         {% endif %}
-
-                        <td>{{ division.get_leader|default:"Not assigned" }}</td>
                         <td>
                             <div class="btn-group" role="group">
                                 {% if type == 'division' %}

@@ -346,13 +346,7 @@ class ProjectUpdateView(LoginRequiredMixin, UpdateView):
             
             # SCENARIO 1 & 2: User can change/propose (status dropdown is necessary)
             else:
-                # If user can APPROVE (Manager & Chief Manager), hide the reason field (Scenario 1)
-                # if can_approve_status and 'status_change_reason' in form.fields:
-                #     form.fields['status_change_reason'].required = False
-                #     form.fields['status_change_reason'].widget = forms.HiddenInput()
-                
                 # If user can only PROPOSE (System Analyst), the status dropdown and reason field are visible (Scenario 2)
-               
                 form.fields['status_change_reason'].required = False
                 form.fields['status_change_reason'].widget = forms.Textarea(attrs={'rows': 3, 'class': 'form-control'})
                 form.fields['status'].help_text = "Select the new status to request approval for."
@@ -628,13 +622,6 @@ class UserRoleUpdateView(LoginRequiredMixin, UpdateView):
     context_object_name = 'role'  
     success_url = reverse_lazy('userrole-list') 
 
-    # def get(self, request, *args, **kwargs):
-    #     perms = get_user_permissions(request.user)
-    #     if 'edit_userrole' not in perms:
-    #         messages.warning(request, 'You do not have permission to edit userrole.')
-    #         return redirect('userrole-list')
-    #     return super().get(request, *args, **kwargs)  
-
 class UserRoleDeleteView(LoginRequiredMixin, DeleteView):  
     model = UserRole
     template_name = 'userroles/userrole_confirm_delete.html'
@@ -671,13 +658,6 @@ class UserPermissionCreateView(LoginRequiredMixin, CreateView):
     form_class = UserPermissionForm  
     template_name = 'userpermissions/userpermission_form.html'  
     success_url = reverse_lazy('userpermission-list') 
-
-    # def get(self, request, *args, **kwargs):
-    #     perms = get_user_permissions(request.user)
-    #     if 'add_permission' not in perms:
-    #         messages.warning(request, 'You do not have permission to add userpermission.')
-    #         return redirect('userpermission-list')
-    #     return super().get(request, *args, **kwargs)  
 
 class UserPermissionDetailView(LoginRequiredMixin, DetailView):  
     model = UserPermission
@@ -1219,14 +1199,6 @@ class StatusChangeRequestListView(LoginRequiredMixin, ListView):
         if 'approve_change_of_status' not in perms:
             messages.warning(self.request, 'You do not have permission to view status change requests.')
             return StatusChangeRequest.objects.none()
-        
-        # queryset = super().get_queryset()
-        # queryset = list(set(StatusChangeRequest.objects.order_by('-created_at')))
-        # queryset = list_to_queryset(StatusChangeRequest,queryset)
-
-        # queryset = StatusChangeRequest.objects.all().order_by('-id').distinct()
-        # queryset = StatusChangeRequest.objects.distinct('project').order_by('-project')
-        # queryset = StatusChangeRequest.objects.distinct('project__id').all()
         queryset = StatusChangeRequest.objects.order_by('project_id', '-created_at').distinct('project_id')
 
         # Filter based on query parameters
@@ -1240,7 +1212,6 @@ class StatusChangeRequestListView(LoginRequiredMixin, ListView):
             queryset = queryset.filter(project_id=project_id)
         
         return queryset
-        # return StatusChangeRequest.objects.filter(request_status='pending')
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -1282,8 +1253,6 @@ class ApproveStatusChangeView(LoginRequiredMixin, View):
                 change_request.save()
                 
                 # Get status display names
-                # from django.apps import apps
-                # Project = apps.get_model('projects', 'Project')
                 status_choices = dict(Project._meta.get_field('status').choices)
                 old_display = status_choices.get(old_status, old_status)
                 new_display = status_choices.get(project.status, project.status)
@@ -1330,8 +1299,6 @@ class RejectStatusChangeView(LoginRequiredMixin, View):
             change_request.save()
             
             # Get status display names
-            # from django.apps import apps
-            # Project = apps.get_model('projects', 'Project')
             status_choices = dict(Project._meta.get_field('status').choices)
             current_display = status_choices.get(change_request.current_status, change_request.current_status)
             requested_display = status_choices.get(change_request.requested_status, change_request.requested_status)

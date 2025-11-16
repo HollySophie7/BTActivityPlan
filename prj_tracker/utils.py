@@ -111,12 +111,4 @@ def get_user_permissions(user):
     
     # Get all permissions from all roles in one query
     permissions = user_profile.role.values_list('permissions__code', flat=True)
-    return list(set(permissions))  # Remove duplicates
-
-
-# def get_user_permissions(user): 
-#     user = UserProfile.objects.filter(user__id=user.id).first()
-#     if not user or not user.role:
-#          return []
-#     perms = [_role.permissions.all().values_list('code') for _role in user.role.all()] 
-#     return list(itertools.chain(*list(perms[0])))
+    return list(set(permissions)) 
