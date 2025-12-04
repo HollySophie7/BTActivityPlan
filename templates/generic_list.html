@@ -60,10 +60,10 @@
                                 <a href="{{ item.get_absolute_url }}" class="btn btn-sm btn-outline-info" title="View">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{% url update_url_name item.pk %}" class="btn btn-sm btn-outline-warning" title="Edit">
+                                <a href="{% url update_url_name item.reference %}" class="btn btn-sm btn-outline-warning" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="{% url delete_url_name item.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <a href="{% url delete_url_name item.reference %}" class="btn btn-sm btn-outline-danger" title="Delete">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>

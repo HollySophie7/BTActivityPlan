@@ -1,0 +1,473 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item active" aria-current="page">Reports Dashboard</li>
+{% endblock %}
+{% block title %}Reports & Analytics - {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .reports-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 3rem 0;
+        margin: -1rem -1rem 2rem -1rem;
+        border-radius: 0 0 30px 30px;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+        border-left: 4px solid #667eea;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        color: #6c757d;
+        font-weight: 500;
+        margin-top: 0.5rem;
+    }
+    
+    .chart-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+    
+    .export-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 0.75rem 2rem;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .export-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        color: white;
+    }
+    
+    .filter-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+    
+    .progress-ring {
+        width: 120px;
+        height: 120px;
+    }
+    
+    .export-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    
+    .export-option {
+        background: white;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .export-option:hover {
+        border-color: #667eea;
+        transform: translateY(-3px);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+    }
+    
+    .export-option i {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .preview-table {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .preview-table th {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-weight: 600;
+        padding: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="reports-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-4 fw-bold mb-3">
+                    <i class="bi bi-bar-chart-line me-3"></i>
+                    Reports & Analytics
+                </h1>
+                {% comment %} <p class="lead mb-0">Comprehensive insights into your project portfolio</p> {% endcomment %}
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="d-flex flex-column gap-2">
+                    {% comment %} <button class="btn export-btn" onclick="exportActivityPlan()">
+                        <i class="bi bi-download me-2"></i>
+                        Export Activity Plan
+                    </button> {% endcomment %}
+                    <button class="btn btn-outline" data-bs-toggle="modal" data-bs-target="#exportModal">
+                        <i class="bi bi-download me-2"></i>
+                        Export Options
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <!-- Filters -->
+    <div class="filter-card">
+        <form method="GET" id="filterForm">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-calendar me-2"></i>Year
+                    </label>
+                    <select name="year" class="form-select" onchange="this.form.submit()">
+                        {% for year in available_years %}
+                        <option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>
+                            {{ year }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-eye me-2"></i>Perspective
+                    </label>
+                    <select name="perspective" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Perspectives</option>
+                        {% for perspective in perspectives %}
+                        <option value="{{ perspective.id }}">{{ perspective.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-bullseye me-2"></i>Strategic Objective
+                    </label>
+                    <select name="objective" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Objectives</option>
+                        {% for objective in objectives %}
+                        <option value="{{ objective.id }}">{{ objective.strategic_objective_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-1 d-flex align-items-end">
+                    <a href="{% url 'reports-dashboard' %}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-number">{{ total_projects }}</div>
+                        <div class="stat-label">Total Projects</div>
+                    </div>
+                    <i class="bi bi-folder2-open text-primary" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stat-card" style="border-left-color: #28a745;">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-number" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            {{ completed_projects }}
+                        </div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <i class="bi bi-check-circle text-success" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stat-card" style="border-left-color: #007bff;">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-number" style="background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            {{ in_progress_projects }}
+                        </div>
+                        <div class="stat-label">In Progress</div>
+                    </div>
+                    <i class="bi bi-arrow-repeat text-primary" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stat-card" style="border-left-color: #dc3545;">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-number" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            {{ delayed_projects }}
+                        </div>
+                        <div class="stat-label">Delayed</div>
+                    </div>
+                    <i class="bi bi-exclamation-triangle text-danger" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts Row -->
+    <div class="row">
+        <!-- Completion Rate -->
+        <div class="col-lg-4 mb-4">
+            <div class="chart-card text-center">
+                <h5 class="mb-4">Completion Rate</h5>
+                <div class="d-flex justify-content-center mb-3">
+                    <svg class="progress-ring" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="#e9ecef" stroke-width="12"/>
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="url(#gradient)" stroke-width="12"
+                                stroke-dasharray="{{ completion_rate|floatformat:0 }} 100"
+                                stroke-dashoffset="25" stroke-linecap="round"
+                                transform="rotate(-90 60 60)"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#667eea"/>
+                                <stop offset="100%" style="stop-color:#764ba2"/>
+                            </linearGradient>
+                        </defs>
+                        <text x="60" y="65" text-anchor="middle" font-size="24" font-weight="bold" fill="#667eea">
+                            {{ completion_rate|floatformat:0 }}%
+                        </text>
+                    </svg>
+                </div>
+                <p class="text-muted mb-0">of projects completed</p>
+            </div>
+        </div>
+        
+        <!-- Monthly Distribution -->
+        <div class="col-lg-8 mb-4">
+            <div class="chart-card">
+                <h5 class="mb-4">Monthly Project Distribution</h5>
+                <canvas id="monthlyChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Projects by Perspective -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="chart-card">
+                <h5 class="mb-4">Projects by Perspective</h5>
+                <canvas id="perspectiveChart" height="200"></canvas>
+            </div>
+        </div>
+        
+        <!-- Top Objectives -->
+        <div class="col-lg-6 mb-4">
+            <div class="chart-card">
+                <h5 class="mb-4">Top 10 Strategic Objectives</h5>
+                <canvas id="objectiveChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Preview Table -->
+    <div class="preview-table">
+        <h5 class="p-3 mb-0 bg-light">
+            <i class="bi bi-table me-2"></i>
+            Projects Preview
+        </h5>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Project</th>
+                        <th>Perspective</th>
+                        <th>Objective</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                        <th>Beneficiary</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in projects %}
+                    <tr>
+                        <td><a href="{% url 'project-detail' project.id %}" class="text-decoration-none">{{ project.project_name|truncatechars:30 }}</a></td>
+                        <td>{{ project.strategic_initiative.strategic_objective.perspective.name|truncatechars:20 }}</td>
+                        <td>{{ project.strategic_initiative.strategic_objective.strategic_objective_name|truncatechars:30 }}</td>
+                        <td>{{ project.start_date|date:"M d, Y" }}</td>
+                        <td>{{ project.end_date|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if project.status == 'completed' %}bg-success
+                                {% elif project.status == 'in_progress' %}bg-primary
+                                {% elif project.status == 'delayed' %}bg-danger
+                                {% else %}bg-secondary{% endif %}">
+                                {{ project.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ project.beneficiary_division_section.name|default:"N/A"|truncatechars:20 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">No projects found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Export Options Modal -->
+<div class="modal fade" id="exportModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-download me-2"></i>
+                    Export Options
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="export-options">
+                    <div class="export-option" onclick="exportActivityPlan()">
+                        <i class="bi bi-file-earmark-excel text-success"></i>
+                        <h6>Activity Plan</h6>
+                        <p class="text-muted small mb-0">Full Excel report with timeline</p>
+                    </div>
+                    
+                    <div class="export-option" onclick="exportCSV()">
+                        <i class="bi bi-filetype-csv text-primary"></i>
+                        <h6>CSV Export</h6>
+                        <p class="text-muted small mb-0">Simple data export</p>
+                    </div>
+                    
+                    <div class="export-option" onclick="window.print()">
+                        <i class="bi bi-printer text-info"></i>
+                        <h6>Print Report</h6>
+                        <p class="text-muted small mb-0">Print current view</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+function exportActivityPlan() {
+    const year = document.querySelector('[name="year"]').value;
+    const perspective = document.querySelector('[name="perspective"]').value;
+    let url = `{% url 'export-activity-plan' %}?year=${year}`;
+    if (perspective) url += `&perspective=${perspective}`;
+    window.location.href = url;
+}
+
+function exportCSV() {
+    window.location.href = `{% url 'export-csv' %}`;
+}
+
+// Monthly Chart
+const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+new Chart(monthlyCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ monthly_data|safe|default:"[]" }}.map(d => d.month),
+        datasets: [{
+            label: 'Projects',
+            data: {{ monthly_data|safe|default:"[]" }}.map(d => d.count),
+            backgroundColor: 'rgba(102, 126, 234, 0.8)',
+            borderColor: 'rgba(102, 126, 234, 1)',
+            borderWidth: 2,
+            borderRadius: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false }
+        }
+    }
+});
+
+// Perspective Chart
+const perspectiveCtx = document.getElementById('perspectiveChart').getContext('2d');
+new Chart(perspectiveCtx, {
+    type: 'doughnut',
+    data: {
+        labels: [{% for stat in perspective_stats %}'{{ stat.strategic_initiative__strategic_objective__perspective__name }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for stat in perspective_stats %}{{ stat.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b']
+        }]
+    }
+});
+
+// Objective Chart
+const objectiveCtx = document.getElementById('objectiveChart').getContext('2d');
+new Chart(objectiveCtx, {
+    type: 'horizontalBar',
+    data: {
+        labels: [{% for stat in objective_stats %}'{{ stat.strategic_initiative__strategic_objective__strategic_objective_name|truncatechars:25 }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            label: 'Projects',
+            data: [{% for stat in objective_stats %}{{ stat.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            backgroundColor: 'rgba(118, 75, 162, 0.8)'
+        }]
+    }
+});
+</script>
+{% endblock %}

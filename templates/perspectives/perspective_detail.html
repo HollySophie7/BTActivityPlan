@@ -12,8 +12,8 @@
     <div class="card-header py-3 d-flex justify-content-between">
         <h6 class="m-0 font-weight-bold text-primary">{{ perspective.name }}</h6>
         <div>
-            <a href="{% url 'perspective-update' perspective.pk %}" class="btn btn-sm btn-warning">Edit</a>
-            <a href="{% url 'perspective-delete' perspective.pk %}" class="btn btn-sm btn-danger">Delete</a>
+            <a href="{% url 'perspective-update' perspective.reference %}" class="btn btn-sm btn-warning">Edit</a>
+            <a href="{% url 'perspective-delete' perspective.reference %}" class="btn btn-sm btn-danger">Delete</a>
         </div>
     </div>
     <div class="card-body">

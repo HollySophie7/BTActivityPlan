@@ -1,7 +1,7 @@
 import calendar
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render, redirect
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Count, Q, Min, Max
 from django.utils import timezone
 from django.db import transaction
 from datetime import datetime, timedelta
@@ -12,7 +12,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
 from .models import (
-    Project, UserProfile, StrategicObjective, Division, YearlyPlan,
+    Project, ProjectChangeRequest, UserProfile, StrategicObjective, Division, YearlyPlan,
     Perspective, StrategicInitiative, ProjectProgress, AuditLog
 )
 
@@ -35,9 +35,16 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from io import BytesIO
 from datetime import datetime
 from convert_to_queryset import list_to_queryset
+import pandas as pd
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.utils import get_column_letter
 
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'dashboard.html'
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -215,21 +222,18 @@ class ProjectDetailView(LoginRequiredMixin, DetailView):
     template_name = 'projects/project_detail.html'
     context_object_name = 'project'
 
-    def get(self, request, *args, **kwargs):
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+
+    def get(self, request, reference, *args, **kwargs):
         perms = get_user_permissions(request.user)
         if 'view_project_details' not in perms:
             messages.warning(request, 'You do not have permission to view project details.')
             return redirect('project-list')
-        return super().get(request, *args, **kwargs)
-    
-    def get(self, request, *args, **kwargs):
-        perms = get_user_permissions(request.user)
-        if 'view_project_details' not in perms:
-            messages.warning(request, 'You do not have permission to view project details.')
-            return redirect('project-list')
+        
         return super().get(request, *args, **kwargs)
 
-class ProjectCreateView(LoginRequiredMixin, CreateView):
+class ProjectCreateView(LoginRequiredMixin, AuditMixin, CreateView):
     model = Project
     template_name = 'projects/project_form.html'
     form_class = ProjectForm
@@ -259,16 +263,23 @@ class ProjectCreateView(LoginRequiredMixin, CreateView):
                 self.object = form.save()
                 phase_formset.instance = self.object
                 phase_formset.save()
+                
+                # AuditMixin's method to log creation
+                self.create_audit_log(action="CREATED")
+
                 messages.success(self.request, 'Project created successfully!')
                 return redirect('project-list')
             else:
                 return self.render_to_response(self.get_context_data(form=form))
 
-class ProjectUpdateView(LoginRequiredMixin, UpdateView):
+class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
     model = Project
     template_name = 'projects/project_form.html'
     form_class = ProjectForm
     success_url = reverse_lazy('project-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
     
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -285,7 +296,7 @@ class ProjectUpdateView(LoginRequiredMixin, UpdateView):
         return super().post(request, *args, **kwargs)
     
     def get_success_url(self):
-        return reverse_lazy('project-detail', kwargs={'pk': self.object.pk})
+        return reverse_lazy('project-detail', kwargs={'reference': self.object.reference})
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -293,9 +304,10 @@ class ProjectUpdateView(LoginRequiredMixin, UpdateView):
         context['user_permissions'] = perms
         context['change_status'] = 'change_status' in perms
         context['approve_change_of_status'] = 'approve_change_of_status' in perms
+        context['adjust_end_date'] = 'adjust_end_date' in perms
         
-        # Get pending status change requests for this project
-        context['pending_status_requests'] = StatusChangeRequest.objects.filter(
+        # Get pending change requests for this project
+        context['pending_change_requests'] = ProjectChangeRequest.objects.filter(
             project=self.object,
             request_status='pending'
         )
@@ -312,108 +324,237 @@ class ProjectUpdateView(LoginRequiredMixin, UpdateView):
         kwargs['user'] = self.request.user
         if self.object:
             kwargs['original_status'] = self.object.status
+            kwargs['original_end_date'] = self.object.end_date
         return kwargs
 
     def get_form(self, form_class=None):
         form = super().get_form(form_class)
         perms = get_user_permissions(self.request.user)
         
-        can_approve_status = 'approve_change_of_status' in perms    
+        can_approve_status = 'approve_change_of_status' in perms
         can_propose_status = 'change_status' in perms
+        can_approve_end_date = 'approve_end_date_change' in perms
+        can_adjust_end_date = 'adjust_end_date' in perms
         
-        
+        # Handle Status Field
         if 'status' in form.fields:
-            
-            # SCENARIO 3: User cannot change/propose/approve status (Read-Only required)
-            if not can_propose_status:
-                # 1. Change the widget to a read-only text input.
+            if not can_propose_status and not can_approve_status:
+                # Read-only for users with no permissions
                 form.fields['status'].widget = forms.TextInput(
                     attrs={'readonly': 'readonly', 'class': 'form-control bg-light'}
                 )
-                
-                # 2. Set the current approved status as the displayed value.
                 form.initial['status'] = self.object.status_display(self.object.status)
-
-                # 3. Disable the field to ensure it is NOT submitted in POST data.
                 form.fields['status'].disabled = True
-                form.fields['status'].widget.attrs['class'] = 'form-control bg-light'
-                form.fields['status'].widget.attrs['readonly'] = 'readonly'
                 form.fields['status'].help_text = "You don't have permission to change the status"
                 
-                # 4. Remove the reason field entirely.
                 if 'status_change_reason' in form.fields:
                     del form.fields['status_change_reason']
-            
-            # SCENARIO 1 & 2: User can change/propose (status dropdown is necessary)
             else:
-                # If user can only PROPOSE (System Analyst), the status dropdown and reason field are visible (Scenario 2)
-                form.fields['status_change_reason'].required = False
-                form.fields['status_change_reason'].widget = forms.Textarea(attrs={'rows': 3, 'class': 'form-control'})
-                form.fields['status'].help_text = "Select the new status to request approval for."
+                # Make sure the reason field exists
+                if 'status_change_reason' in form.fields:
+                    form.fields['status_change_reason'].required = False
+                    form.fields['status_change_reason'].widget = forms.Textarea(
+                        attrs={'rows': 3, 'class': 'form-control'}
+                    )
+                
+                if can_approve_status:
+                    form.fields['status'].help_text = "You can directly change the status (no approval needed)."
+                else:
+                    form.fields['status'].help_text = "Select the new status to request approval for."
+        
+        # Handle End Date Field
+        if 'end_date' in form.fields:
+            if not can_adjust_end_date and not can_approve_end_date:
+                # Read-only for users with no permissions
+                form.fields['end_date'].widget = forms.DateInput(
+                    attrs={'readonly': 'readonly', 'class': 'form-control bg-light', 'type': 'date'}
+                )
+                form.fields['end_date'].disabled = True
+                form.fields['end_date'].help_text = "You don't have permission to adjust the end date"
+                
+                if 'end_date_change_reason' in form.fields:
+                    del form.fields['end_date_change_reason']
+            else:
+                # Make sure the reason field exists
+                if 'end_date_change_reason' in form.fields:
+                    form.fields['end_date_change_reason'].required = False
+                    form.fields['end_date_change_reason'].widget = forms.Textarea(
+                        attrs={'rows': 3, 'class': 'form-control'}
+                    )
+                
+                if can_approve_end_date:
+                    form.fields['end_date'].help_text = "You can directly change the end date (no approval needed)."
+                else:
+                    form.fields['end_date'].help_text = "Select the new end date to request approval."
         
         return form
     
     def form_valid(self, form):
+        """
+        CRITICAL: This method handles both direct updates AND change request creation
+        """
+        # Get permissions
         perms = get_user_permissions(self.request.user)
+        
+        # Get the original project from database
         project = self.get_object()
+        
+        # Store ORIGINAL values from database
+        original_status = project.status
+        original_end_date = project.end_date
+        
+        # Get REQUESTED values from form
         requested_status = form.cleaned_data.get('status')
+        requested_end_date = form.cleaned_data.get('end_date')
         status_change_reason = form.cleaned_data.get('status_change_reason', '')
+        end_date_change_reason = form.cleaned_data.get('end_date_change_reason', '')
         
-        # Check if status has changed
-        status_changed = project.status != requested_status
+        # Detect changes
+        status_changed = requested_status and original_status != requested_status
+        end_date_changed = requested_end_date and original_end_date != requested_end_date
         
-        # If status changed and user doesn't have direct change permission
-        if status_changed and 'change_status' not in perms:
-            # Validate that reason is provided
-            if not status_change_reason or status_change_reason.strip() == '':
-                form.add_error('status_change_reason', 'Please provide a reason for the status change.')
-                messages.error(self.request, 'Reason is required when requesting a status change.')
-                return self.form_invalid(form)
+        # ===== HANDLE STATUS CHANGE =====
+        if status_changed:
+            can_approve = 'approve_change_of_status' in perms
+            can_propose = 'change_status' in perms
             
-            # Create a status change request instead
-            StatusChangeRequest.objects.create(
-                project=project,
-                requested_by=self.request.user,
-                current_status=project.status,
-                requested_status=requested_status,
-                reason=status_change_reason
-            )
+            if can_approve:
+                # User can directly change - allow it
+                # Don't do anything - let form.save() handle it
+                pass
+                
+            elif can_propose:
+                # User can only propose - create change request
+                
+                # Validate reason
+                if not status_change_reason or status_change_reason.strip() == '':
+                    form.add_error('status_change_reason', 'Please provide a reason for the status change.')
+                    messages.error(self.request, 'Reason is required when requesting a status change.')
+                    context = self.get_context_data()
+                    context['form'] = form
+                    return self.render_to_response(context)
+                
+                # Create the change request
+                try:
+                    change_request = ProjectChangeRequest.objects.create(
+                        project=project,
+                        change_type='status',
+                        requested_by=self.request.user,
+                        current_status=original_status,
+                        requested_status=requested_status,
+                        reason=status_change_reason
+                    )
+                    
+                    # CRITICAL: Revert the status back to original
+                    form.instance.status = original_status
+                    
+                    messages.info(
+                        self.request,
+                        f'Status change request submitted for approval: '
+                        f'{original_status} → {requested_status}'
+                    )
+                except Exception as e:
+                    messages.error(self.request, f'Error creating change request: {str(e)}')
+                    
+            else:
+                messages.error(self.request, 'You do not have permission to change the status.')
+                context = self.get_context_data()
+                context['form'] = form
+                return self.render_to_response(context)
+        # ===== HANDLE END DATE CHANGE =====
+        if end_date_changed:
+            can_approve = 'approve_end_date_change' in perms
+            can_adjust = 'adjust_end_date' in perms
             
-            # Revert status to original
-            form.instance.status = project.status
-            
-            # Get status display names
-            from django.apps import apps
-            Project = apps.get_model('projects', 'Project')
-            status_choices = dict(Project._meta.get_field('status').choices)
-            current_display = status_choices.get(project.status, project.status)
-            requested_display = status_choices.get(requested_status, requested_status)
-            
-            messages.info(
-                self.request,
-                f'Status change request submitted for approval. '
-                f'Current: {current_display} → Requested: {requested_display}'
-            )
+            if can_approve:
+                # User can directly change - allow it
+                # Don't do anything - let form.save() handle it
+                pass
+                
+            elif can_adjust:
+                # User can only adjust - create change request
+                
+                # Validation
+                errors = []
+                if requested_end_date and requested_end_date < project.start_date:
+                    errors.append(f"End date cannot be before start date ({project.start_date})")
+                
+                if original_end_date:
+                    days_extended = (requested_end_date - original_end_date).days
+                    if days_extended > 30 and len(end_date_change_reason.strip()) < 10:
+                        errors.append("A detailed reason (minimum 10 characters) is required for extensions beyond 30 days")
+                
+                if errors:
+                    for error in errors:
+                        form.add_error('end_date', error)
+                    messages.error(self.request, 'Please fix the errors with the end date change.')
+                    context = self.get_context_data()
+                    context['form'] = form
+                    return self.render_to_response(context)
+                
+                # Create the change request
+                try:
+                    change_request = ProjectChangeRequest.objects.create(
+                        project=project,
+                        change_type='end_date',
+                        requested_by=self.request.user,
+                        current_end_date=original_end_date,
+                        requested_end_date=requested_end_date,
+                        reason=end_date_change_reason or 'End date adjustment'
+                    )
+                    
+                    # CRITICAL: Revert the end date back to original
+                    form.instance.end_date = original_end_date
+                    
+                    messages.info(
+                        self.request,
+                        f'End date change request submitted for approval: '
+                        f'{original_end_date} → {requested_end_date}'
+                    )
+                except Exception as e:
+                    messages.error(self.request, f'Error creating change request: {str(e)}')
+                    
+            else:
+                messages.error(self.request, 'You do not have permission to adjust the end date.')
+                context = self.get_context_data()
+                context['form'] = form
+                return self.render_to_response(context)
         
+        # ===== SAVE THE FORM =====
         context = self.get_context_data()
         phase_formset = context['phase_formset']
         
         with transaction.atomic():
-            if form.is_valid() and phase_formset.is_valid():
+            if phase_formset.is_valid():
+                # Save the project
                 self.object = form.save()
+                
+                # Save formset
+                phase_formset.instance = self.object
                 phase_formset.save()
                 
-                if not status_changed or 'change_status' in perms:
+                # AuditMixin's method to log creation
+                self.create_audit_log(action="UPDATED")
+
+                # Show appropriate success message
+                if not status_changed and not end_date_changed:
+                    messages.success(self.request, 'Project updated successfully!')
+                elif (status_changed and 'approve_change_of_status' in perms) or \
+                     (end_date_changed and 'approve_end_date_change' in perms):
                     messages.success(self.request, 'Project updated successfully!')
                 
                 return redirect(self.get_success_url())
             else:
+                messages.error(self.request, 'Please fix the errors in the form.')
                 return self.render_to_response(self.get_context_data(form=form))
 
 class ProjectDeleteView(LoginRequiredMixin, DeleteView):
     model = Project
     template_name = 'projects/project_confirm_delete.html'
     success_url = reverse_lazy('project-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
     
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -434,6 +575,8 @@ class ProjectDeleteView(LoginRequiredMixin, DeleteView):
     
 class ProjectStatisticsView(LoginRequiredMixin, View):
     """API view to get project statistics for charts"""
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
     
     def get(self, request):
         current_year = datetime.now().year
@@ -443,7 +586,6 @@ class ProjectStatisticsView(LoginRequiredMixin, View):
         incoming_monthly = []
         in_progress_monthly = []
         on_hold_monthly = []
-        # average_progress_monthly = []
         
         for month in range(1, 13):
             # Count incoming projects for this month
@@ -462,7 +604,7 @@ class ProjectStatisticsView(LoginRequiredMixin, View):
             ).count()
             in_progress_monthly.append(in_progress_count)
             
-            # Count outgoing projects for this month
+            # Count on_hold projects for this month
             on_hold_count = Project.objects.filter(
                 status='on_hold',
                 created_at__year=current_year,
@@ -478,7 +620,113 @@ class ProjectStatisticsView(LoginRequiredMixin, View):
             'on_hold_monthly': on_hold_monthly,
             'total_projects': Project.objects.count(),
             'current_year': current_year,
-        })    
+        })
+
+
+# Function-based view for projects timeline
+def projects_timeline(request):
+    """
+    View to display projects timeline with dynamic year selection and filters
+    """
+    # Get filter parameters
+    perspective_id = request.GET.get('perspective')
+    objective_id = request.GET.get('objective')
+    initiative_id = request.GET.get('initiative')
+    start_date = request.GET.get('start_date')
+    end_date = request.GET.get('end_date')
+    selected_year = request.GET.get('year')
+
+    current_year = datetime.now().year
+    available_years = list(range(2020, 2031)) 
+    
+    # Get all available years from projects
+    year_range = Project.objects.aggregate(
+        min_year=Min('start_date__year'),
+        max_year=Max('end_date__year')
+    )
+    
+    # Create list of available years with fallback to a reasonable range
+    current_year = datetime.now().year
+    
+    # If no projects exist yet, provide a default range
+    if year_range['min_year'] is None or year_range['max_year'] is None:
+        min_year = current_year - 2  # Include 2 years back
+        max_year = current_year + 5   # Include 5 years forward
+        
+    else:
+        min_year = min(year_range['min_year'], current_year - 2)  # At least 2 years back
+        max_year = max(year_range['max_year'], current_year + 5)   # At least 5 years forward
+       
+    
+    available_years = list(range(min_year, max_year + 1))
+    
+    # Default to current year if no year selected
+    if not selected_year:
+        selected_year = datetime.now().year
+    else:
+        selected_year = int(selected_year)
+  
+    
+    # Build query
+    projects = Project.objects.all()
+    
+    # Apply filters
+    if perspective_id:
+        projects = projects.filter(
+            strategic_initiative__strategic_objective__perspective_id=perspective_id
+        )
+    
+    if objective_id:
+        projects = projects.filter(
+            strategic_initiative__strategic_objective_id=objective_id
+        )
+    
+    if initiative_id:
+        projects = projects.filter(strategic_initiative_id=initiative_id)
+    
+    # Date range filter
+    if start_date and end_date:
+        projects = projects.filter(
+            Q(start_date__lte=end_date) & Q(end_date__gte=start_date)
+        )
+    elif start_date:
+        projects = projects.filter(end_date__gte=start_date)
+    elif end_date:
+        projects = projects.filter(start_date__lte=end_date)
+    
+    # Year filter - show projects that overlap with the selected year
+    year_start = datetime(selected_year, 1, 1).date()
+    year_end = datetime(selected_year, 12, 31).date()
+    projects = projects.filter(
+        Q(start_date__lte=year_end) & Q(end_date__gte=year_start)
+    )
+    
+    # Get filter options
+    perspectives = Perspective.objects.all()
+    objectives = StrategicObjective.objects.all()
+    initiatives = StrategicInitiative.objects.all()
+    
+    # Apply cascading filters for dropdowns
+    if perspective_id:
+        objectives = objectives.filter(perspective_id=perspective_id)
+        initiatives = initiatives.filter(strategic_objective__perspective_id=perspective_id)
+    
+    if objective_id:
+        initiatives = initiatives.filter(strategic_objective_id=objective_id)
+    
+    context = {
+        'projects': projects.select_related(
+            'strategic_initiative__strategic_objective__perspective',
+            'beneficiary_division_section'
+        ),
+        'perspectives': perspectives,
+        'objectives': objectives,
+        'initiatives': initiatives,
+        'selected_year': selected_year,
+        'available_years': available_years,
+    }
+    return render(request, 'projects/projects_timeline.html', context)
+
 
 # UserProfile CRUD Views
 class UserProfileListView(LoginRequiredMixin, ListView):
@@ -491,6 +739,9 @@ class UserProfileDetailView(LoginRequiredMixin, DetailView):
     model = UserProfile
     template_name = 'userprofiles/userprofile_detail.html'
     context_object_name = 'profile'
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
 def create_user_view(request):
     perms = get_user_permissions(request.user)
@@ -532,25 +783,33 @@ def create_user_view(request):
 
     return render(request, 'userprofiles/userprofile_form.html', {'form': form})
 
-def update_user_view(request, pk):
+def update_user_view(request, reference):
     perms = get_user_permissions(request.user)
     if 'edit_user' not in perms:
         messages.warning(request, 'You do not have permission to edit user.')
         return redirect('userprofile-list')
-    user = User.objects.get(pk=pk)
     
+    # Get userprofile using uuid
+    try:
+        profile = UserProfile.objects.get(reference=reference)
+        user = profile.user
+    except User.DoesNotExist:
+        messages.error(request, 'User not found.')
+        return redirect('userprofile-list')
+
     if request.method == 'POST':
         form = UserAndUserProfileForm(request.POST, instance=user)
         if form.is_valid():
             data = form.cleaned_data
             
-            # 1. Update the User object
+            # 1. Update the User object fields
+            user.username = data['username']
             user.first_name = data['first_name']
             user.last_name = data['last_name']
             user.email = data['email']
             user.save()
 
-            # 2. Update the UserProfile object
+            # 2. Update the UserProfile object fileds
             profile = user.userprofile
             profile.availability_status = data['availability_status']
             profile.specialization = data['specialization']
@@ -560,18 +819,29 @@ def update_user_view(request, pk):
             profile.role.set(data['role'])
 
             return redirect('userprofile-list')
+        else:
+            form = UserAndUserProfileForm(request.POST, instance=user)
+            
     else:
-        # Pass instance to the form to populate initial data
-        form = UserAndUserProfileForm(instance=user, initial={'role': user.userprofile.role.all(), 
-                                                              'availability_status': user.userprofile.availability_status,
-                                                              'specialization': user.userprofile.specialization, 'email': user.email, 'username': user.username, 'first_name': user.first_name, 'last_name': user.last_name})
+        form = UserAndUserProfileForm(instance=user)
 
-    return render(request, 'userprofiles/userprofile_form.html', {'form': form, 'object': user})
+        # Manually set profile fields
+        form.fields['username'].initial = user.username
+        form.fields['first_name'].initial = user.first_name
+        form.fields['last_name'].initial = user.last_name
+        form.fields['email'].initial = user.email
+        form.fields['role'].initial = profile.role.all()
+        form.fields['availability_status'].initial = profile.availability_status
+        form.fields['specialization'].initial = profile.specialization
+        return render(request, 'userprofiles/userprofile_form.html', {'form': form, 'object': user})
 
 class UserProfileDeleteView(LoginRequiredMixin, DeleteView):
     model = UserProfile
     template_name = 'userprofiles/userprofile_confirm_delete.html'
     success_url = reverse_lazy('userprofile-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -597,36 +867,64 @@ class UserRoleListView(LoginRequiredMixin, ListView):
             )
         return queryset
 
-class UserRoleCreateView(LoginRequiredMixin, CreateView):  
+class UserRoleCreateView(LoginRequiredMixin, AuditMixin, CreateView):  
     model = UserRole
     form_class = UserRoleForm  
     template_name = 'userroles/userrole_form.html'  
     success_url = reverse_lazy('userrole-list') 
     
-    def get(self, request, *args, **kwargs):
+    def post(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
         if 'add_userrole' not in perms:
             messages.warning(request, 'You do not have permission to add userrole.')
             return redirect('userrole-list')
-        return super().get(request, *args, **kwargs) 
+        return super().post(request, *args, **kwargs) 
+    
+
+    def form_valid(self, form):
+        self.object = form.save()
+
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="CREATED")
+
+        messages.success(self.request, 'User Role  created successfully!')
+        return redirect(self.get_success_url())
 
 class UserRoleDetailView(LoginRequiredMixin, DetailView):  
     model = UserRole
     template_name = 'userroles/userrole_detail.html'
     context_object_name = 'role'  
 
-class UserRoleUpdateView(LoginRequiredMixin, UpdateView):  
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+
+class UserRoleUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):  
     model = UserRole
     form_class = UserRoleForm  
     template_name = 'userroles/userrole_update.html'
     context_object_name = 'role'  
     success_url = reverse_lazy('userrole-list') 
 
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+
+    def form_valid(self, form):
+        self.object = form.save()
+
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="UPDATED")
+
+        messages.success(self.request, 'User Role updated successfully!')
+        return redirect(self.get_success_url())
+
 class UserRoleDeleteView(LoginRequiredMixin, DeleteView):  
     model = UserRole
     template_name = 'userroles/userrole_confirm_delete.html'
     context_object_name = 'role'  
     success_url = reverse_lazy('userrole-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -653,23 +951,47 @@ class UserPermissionListView(LoginRequiredMixin, ListView):
             )
         return queryset
 
-class UserPermissionCreateView(LoginRequiredMixin, CreateView):  
+class UserPermissionCreateView(LoginRequiredMixin, AuditMixin, CreateView):  
     model = UserPermission
     form_class = UserPermissionForm  
     template_name = 'userpermissions/userpermission_form.html'  
     success_url = reverse_lazy('userpermission-list') 
+
+    def form_valid(self, form):
+        self.object = form.save()
+
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="CREATED")
+
+        messages.success(self.request, 'User Permission created successfully!')
+        return redirect(self.get_success_url())
 
 class UserPermissionDetailView(LoginRequiredMixin, DetailView):  
     model = UserPermission
     template_name = 'userpermissions/userpermission_detail.html'
     context_object_name = 'permission'  
 
-class UserPermissionUpdateView(LoginRequiredMixin, UpdateView):  
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+
+class UserPermissionUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):  
     model = UserPermission
     form_class = UserPermissionForm  
     template_name = 'userpermissions/userpermission_update.html'
     context_object_name = 'permission'  
     success_url = reverse_lazy('userpermission-list') 
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+
+    def form_valid(self, form):
+        self.object = form.save()
+
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="UPDATED")
+
+        messages.success(self.request, 'User Permission updated successfully!')
+        return redirect(self.get_success_url())
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -682,11 +1004,14 @@ class UserPermissionDeleteView(LoginRequiredMixin, DeleteView):
     model = UserPermission
     template_name = 'userpermissions/userpermission_confirm_delete.html'
     context_object_name = 'permission'  
-    success_url = reverse_lazy('userpermission-list')    
+    success_url = reverse_lazy('userpermission-list')  
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'  
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
-        if 'delete_userrole' not in perms:
+        if 'delete_permission' not in perms:
             messages.warning(request, 'You do not have permission to delete userpermission.')
             return redirect('userpermission-list')
         return super().get(request, *args, **kwargs)           
@@ -708,24 +1033,39 @@ class DivisionDetailView(LoginRequiredMixin, DetailView):
     template_name = 'divisions/division_detail.html'
     context_object_name = 'division'
 
-class DivisionCreateView(LoginRequiredMixin, CreateView):
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+
+class DivisionCreateView(LoginRequiredMixin, AuditMixin, CreateView):
     model = Division
     template_name = 'divisions/division_form.html'
     form_class = DivisionForm
     success_url = reverse_lazy('division-list')
 
-    def get(self, request, *args, **kwargs):
+    def post(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
         if 'add_division' not in perms:
             messages.warning(request, 'You do not have permission to add division.')
             return redirect('division-list')
-        return super().get(request, *args, **kwargs)
+        return super().post(request, *args, **kwargs)
+    
+    def form_valid(self, form):
+        self.object = form.save()
 
-class DivisionUpdateView(LoginRequiredMixin, UpdateView):
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="CREATED")
+
+        messages.success(self.request, 'Division  created successfully!')
+        return redirect(self.get_success_url())
+
+class DivisionUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
     model = Division
     template_name = 'divisions/division_form.html'
     form_class = DivisionForm
     success_url = reverse_lazy('division-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -733,11 +1073,23 @@ class DivisionUpdateView(LoginRequiredMixin, UpdateView):
             messages.warning(request, 'You do not have permission to edit division.')
             return redirect('division-list')
         return super().get(request, *args, **kwargs)
+    
+    def form_valid(self, form):
+        self.object = form.save()
+
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="UPDATED")
+
+        messages.success(self.request, 'Division plan updated successfully!')
+        return redirect(self.get_success_url())
 
 class DivisionDeleteView(LoginRequiredMixin, DeleteView):
     model = Division
     template_name = 'divisions/division_confirm_delete.html'
     success_url = reverse_lazy('division-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -766,34 +1118,49 @@ class BeneficiaryDivisionDetailView(LoginRequiredMixin, DetailView):
     context_object_name = 'division'
     success_url = reverse_lazy('beneficiarydiv')
 
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['type'] = 'beneficiary'
         return context
 
-class BeneficiaryDivisionCreateView(LoginRequiredMixin, CreateView):
+class BeneficiaryDivisionCreateView(LoginRequiredMixin, AuditMixin, CreateView):
     model = BeneficiaryDivisionSection
     template_name = 'divisions/division_form.html'
     form_class = BeneficiaryDivisionSectionForm
     success_url = reverse_lazy('beneficiarydiv')
 
-    def get(self, request, *args, **kwargs):
+    def post(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
         if 'add_beneficiarydivision' not in perms:
             messages.warning(request, 'You do not have permission to add beneficiary division.')
             return redirect('beneficiarydiv')
-        return super().get(request, *args, **kwargs)
+        return super().post(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['type'] = 'beneficiary'
         return context
+    
+    def form_valid(self, form):
+        self.object = form.save()
 
-class BeneficiaryDivisionUpdateView(LoginRequiredMixin, UpdateView):
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="CREATED")
+
+        messages.success(self.request, 'Department created successfully!')
+        return redirect(self.get_success_url())
+
+class BeneficiaryDivisionUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
     model = BeneficiaryDivisionSection
     template_name = 'divisions/division_form.html'
     form_class = BeneficiaryDivisionSectionForm
     success_url = reverse_lazy('beneficiarydiv')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -807,10 +1174,22 @@ class BeneficiaryDivisionUpdateView(LoginRequiredMixin, UpdateView):
         context['type'] = 'beneficiary'
         return context
 
+    def form_valid(self, form):
+        self.object = form.save()
+
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="UPDATED")
+
+        messages.success(self.request, 'Department updated successfully!')
+        return redirect(self.get_success_url())    
+
 class BeneficiaryDivisionDeleteView(LoginRequiredMixin, DeleteView):
     model = BeneficiaryDivisionSection
     template_name = 'divisions/division_confirm_delete.html'
     success_url = reverse_lazy('beneficiarydiv')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -836,24 +1215,39 @@ class YearlyPlanDetailView(LoginRequiredMixin, DetailView):
     template_name = 'yearlyplans/yearlyplan_detail.html'
     context_object_name = 'plan'
 
-class YearlyPlanCreateView(LoginRequiredMixin, CreateView):
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+
+class YearlyPlanCreateView(LoginRequiredMixin, AuditMixin, CreateView):
     model = YearlyPlan
     template_name = 'yearlyplans/yearlyplan_form.html'
     form_class = YearlyPlanForm
     success_url = reverse_lazy('yearlyplan-list')
 
-    def get(self, request, *args, **kwargs):
+    def post(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
         if 'add_yearly_plan' not in perms:
             messages.warning(request, 'You do not have permission to add yearly plan.')
             return redirect('yearlyplan-list')
-        return super().get(request, *args, **kwargs)
+        return super().post(request, *args, **kwargs)
+    
+    def form_valid(self, form):
+        self.object = form.save()
 
-class YearlyPlanUpdateView(LoginRequiredMixin, UpdateView):
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="CREATED")
+
+        messages.success(self.request, 'Yearly plan created successfully!')
+        return redirect(self.get_success_url())
+    
+class YearlyPlanUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
     model = YearlyPlan
     template_name = 'yearlyplans/yearlyplan_form.html'
     form_class = YearlyPlanForm
     success_url = reverse_lazy('yearlyplan-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -861,11 +1255,23 @@ class YearlyPlanUpdateView(LoginRequiredMixin, UpdateView):
             messages.warning(request, 'You do not have permission to edit yearly plan.')
             return redirect('yearlyplan-list')
         return super().get(request, *args, **kwargs)
+    
+    def form_valid(self, form):
+        self.object = form.save()
+
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="UPDATED")
+
+        messages.success(self.request, 'Yearly plan updated successfully!')
+        return redirect(self.get_success_url())
 
 class YearlyPlanDeleteView(LoginRequiredMixin, DeleteView):
     model = YearlyPlan
     template_name = 'yearlyplans/yearlyplan_confirm_delete.html'
     success_url = reverse_lazy('yearlyplan-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -887,24 +1293,39 @@ class PerspectiveDetailView(LoginRequiredMixin, DetailView):
     template_name = 'perspectives/perspective_detail.html'
     context_object_name = 'perspective'
 
-class PerspectiveCreateView(LoginRequiredMixin, CreateView):
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+
+class PerspectiveCreateView(LoginRequiredMixin, AuditMixin, CreateView):
     model = Perspective
     template_name = 'perspectives/perspective_form.html'
     form_class = PerspectiveForm
     success_url = reverse_lazy('perspective-list')
 
-    def get(self, request, *args, **kwargs):
+    def post(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
         if 'add_perspective' not in perms:
             messages.warning(request, 'You do not have permission to add perspective.')
             return redirect('perspective-list')
-        return super().get(request, *args, **kwargs)
+        return super().post(request, *args, **kwargs)
+    
+    def form_valid(self, form):
+        self.object = form.save()
 
-class PerspectiveUpdateView(LoginRequiredMixin, UpdateView):
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="CREATED")
+
+        messages.success(self.request, 'Perspective created successfully!')
+        return redirect(self.get_success_url())
+
+class PerspectiveUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
     model = Perspective
     template_name = 'perspectives/perspective_form.html'
     form_class = PerspectiveForm
     success_url = reverse_lazy('perspective-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -912,11 +1333,23 @@ class PerspectiveUpdateView(LoginRequiredMixin, UpdateView):
             messages.warning(request, 'You do not have permission to edit perspective.')
             return redirect('perspective-list')
         return super().get(request, *args, **kwargs)
+    
+    def form_valid(self, form):
+        self.object = form.save()
+
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="UPDATED")
+
+        messages.success(self.request, 'Perspective  updated successfully!')
+        return redirect(self.get_success_url())
 
 class PerspectiveDeleteView(LoginRequiredMixin, DeleteView):
     model = Perspective
     template_name = 'perspectives/perspective_confirm_delete.html'
     success_url = reverse_lazy('perspective-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -938,24 +1371,39 @@ class StrategicObjectiveDetailView(LoginRequiredMixin, DetailView):
     template_name = 'strategicobjectives/strategicobjective_detail.html'
     context_object_name = 'objective'
 
-class StrategicObjectiveCreateView(LoginRequiredMixin, CreateView):
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+
+class StrategicObjectiveCreateView(LoginRequiredMixin, AuditMixin, CreateView):
     model = StrategicObjective
     template_name = 'strategicobjectives/strategicobjective_form.html'
     form_class = StrategicObjectiveForm
     success_url = reverse_lazy('strategicobjective-list')
 
-    def get(self, request, *args, **kwargs):
+    def post(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
         if 'add_strategic_objective' not in perms:
             messages.warning(request, 'You do not have permission to add strategic objective.')
             return redirect('strategicobjective-list')
-        return super().get(request, *args, **kwargs)
+        return super().post(request, *args, **kwargs)
+    
+    def form_valid(self, form):
+        self.object = form.save()
 
-class StrategicObjectiveUpdateView(LoginRequiredMixin, UpdateView):
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="CREATED")
+
+        messages.success(self.request, 'Strategic Objective  created successfully!')
+        return redirect(self.get_success_url())
+
+class StrategicObjectiveUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
     model = StrategicObjective
     template_name = 'strategicobjectives/strategicobjective_form.html'
     form_class = StrategicObjectiveForm
     success_url = reverse_lazy('strategicobjective-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -963,11 +1411,23 @@ class StrategicObjectiveUpdateView(LoginRequiredMixin, UpdateView):
             messages.warning(request, 'You do not have permission to edit strategic objective.')
             return redirect('strategicobjective-list')
         return super().get(request, *args, **kwargs)
+    
+    def form_valid(self, form):
+        self.object = form.save()
+
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="UPDATED")
+
+        messages.success(self.request, 'Strategic Objective updated successfully!')
+        return redirect(self.get_success_url())
 
 class StrategicObjectiveDeleteView(LoginRequiredMixin, DeleteView):
     model = StrategicObjective
     template_name = 'strategicobjectives/strategicobjective_confirm_delete.html'
     success_url = reverse_lazy('strategicobjective-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -988,24 +1448,39 @@ class StrategicInitiativeDetailView(LoginRequiredMixin, DetailView):
     template_name = 'strategicinitiatives/strategicinitiative_detail.html'
     context_object_name = 'initiative'
 
-class StrategicInitiativeCreateView(LoginRequiredMixin, CreateView):
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+
+class StrategicInitiativeCreateView(LoginRequiredMixin, AuditMixin, CreateView):
     model = StrategicInitiative
     template_name = 'strategicinitiatives/strategicinitiative_form.html'
     form_class = StrategicInitiativeForm
     success_url = reverse_lazy('strategicinitiative-list')
 
-    def get(self, request, *args, **kwargs):
+    def post(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
         if 'add_strategic_initiative' not in perms:
             messages.warning(request, 'You do not have permission to add strategic initiative.')
             return redirect('strategicinitiative-list')
-        return super().get(request, *args, **kwargs)
+        return super().post(request, *args, **kwargs)
 
-class StrategicInitiativeUpdateView(LoginRequiredMixin, UpdateView):
+    def form_valid(self, form):
+        self.object = form.save()
+
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="CREATED")
+
+        messages.success(self.request, 'Strategic Initiative created successfully!')
+        return redirect(self.get_success_url())    
+
+class StrategicInitiativeUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
     model = StrategicInitiative
     template_name = 'strategicinitiatives/strategicinitiative_form.html'
     form_class = StrategicInitiativeForm
     success_url = reverse_lazy('strategicinitiative-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -1013,11 +1488,23 @@ class StrategicInitiativeUpdateView(LoginRequiredMixin, UpdateView):
             messages.warning(request, 'You do not have permission to edit strategic initiative.')
             return redirect('strategicinitiative-list')
         return super().get(request, *args, **kwargs)
+    
+    def form_valid(self, form):
+        self.object = form.save()
+
+        # AuditMixin's method to log creation
+        self.create_audit_log(action="CREATED")
+
+        messages.success(self.request, 'Strategic Initiative updated successfully!')
+        return redirect(self.get_success_url())
 
 class StrategicInitiativeDeleteView(LoginRequiredMixin, DeleteView):
     model = StrategicInitiative
     template_name = 'strategicinitiatives/strategicinitiative_confirm_delete.html'
     success_url = reverse_lazy('strategicinitiative-list')
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
 
     def get(self, request, *args, **kwargs):
         perms = get_user_permissions(request.user)
@@ -1025,103 +1512,6 @@ class StrategicInitiativeDeleteView(LoginRequiredMixin, DeleteView):
             messages.warning(request, 'You do not have permission to delete strategic initiative.')
             return redirect('strategicinitiative-list')
         return super().get(request, *args, **kwargs)
-
-# ProjectProgress CRUD Views
-class ProjectProgressListView(LoginRequiredMixin, ListView):
-    model = ProjectProgress
-    template_name = 'projectprogress/projectprogress_list.html'
-    context_object_name = 'progress_entries'
-    paginate_by = 20
-
-class ProjectProgressDetailView(LoginRequiredMixin, DetailView):
-    model = ProjectProgress
-    template_name = 'projectprogress/projectprogress_detail.html'
-    context_object_name = 'progress'
-
-class ProjectProgressCreateView(LoginRequiredMixin, CreateView, AuditMixin):
-    model = ProjectProgress
-    template_name = 'projectprogress/projectprogress_form.html'
-    form_class = ProjectProgressForm
-    success_url = reverse_lazy('projectprogress-list')
-
-    def get(self, request, *args, **kwargs):
-        perms = get_user_permissions(request.user)
-        if 'add_projectprogress' not in perms:
-            messages.warning(request, 'You do not have permission to add projectprogress.')
-            return redirect('projectprogress-list')
-        return super().get(request, *args, **kwargs)
-
-    def form_valid(self, form):
-        response = super().form_valid(form)
-        
-        # Create audit log
-        details = []
-        if hasattr(self.object, 'project'):
-            details.append(f"Project: {self.object.project}")
-        if hasattr(self.object, 'progress_percentage'):
-            details.append(f"Progress: {self.object.progress_percentage}%")
-        
-        changes = f"Created project progress: {'; '.join(details) if details else 'New progress entry'}"
-        self.create_audit_log('CREATE', changes)
-        
-        return response
-
-class ProjectProgressUpdateView(LoginRequiredMixin, UpdateView, AuditMixin):
-    model = ProjectProgress
-    template_name = 'projectprogress/projectprogress_form.html'
-    form_class = ProjectProgressForm
-    success_url = reverse_lazy('projectprogress-list')
-
-    def get(self, request, *args, **kwargs):
-        perms = get_user_permissions(request.user)
-        if 'edit_projectprogress' not in perms:
-            messages.warning(request, 'You do not have permission to edit projectprogress.')
-            return redirect('projectprogress-list')
-        return super().get(request, *args, **kwargs)
-
-    def form_valid(self, form):
-        # Store the original object for comparison
-        original_obj = ProjectProgress.objects.get(pk=self.object.pk)
-        
-        # Save the form first
-        response = super().form_valid(form)
-        
-        # Create audit log for the update
-        fields_to_track = ['progress_percentage', 'status', 'description', 'milestone']
-        changes = self.get_field_changes(original_obj, form.instance, fields_to_track)
-        
-        self.create_audit_log('UPDATE', f"Updated project progress: {changes}")
-        
-        return response
-
-class ProjectProgressDeleteView(LoginRequiredMixin, DeleteView, AuditMixin):
-    model = ProjectProgress
-    template_name = 'projectprogress/projectprogress_confirm_delete.html'
-    success_url = reverse_lazy('projectprogress-list')
-
-    def get(self, request, *args, **kwargs):
-        perms = get_user_permissions(request.user)
-        if 'delete_projectprogress' not in perms:
-            messages.warning(request, 'You do not have permission to delete projectprogress.')
-            return redirect('projectprogress-list')
-        return super().get(request, *args, **kwargs)
-
-    def delete(self, request, *args, **kwargs):
-        # Store object info before deletion
-        obj = self.get_object()
-        self.object = obj  # Set for the mixin
-        
-        # Create audit log before deletion
-        object_info = f"Progress ID: {obj.pk}"
-        if hasattr(obj, 'project'):
-            object_info += f", Project: {obj.project}"
-        if hasattr(obj, 'progress_percentage'):
-            object_info += f", Progress: {obj.progress_percentage}%"
-        
-        self.create_audit_log('DELETE', f"Deleted project progress: {object_info}")
-        
-        # Proceed with deletion
-        return super().delete(request, *args, **kwargs)
 
 
 # Projects TimelineView
@@ -1136,14 +1526,65 @@ class ProjectsTimelineView(LoginRequiredMixin, TemplateView):
         perspectives = Perspective.objects.all()
         objectives = StrategicObjective.objects.all()
         initiatives = StrategicInitiative.objects.all()
+        start_date = Project.objects.all()
+        end_date = Project.objects.all()
 
         # Get filter values from GET parameters
         perspective_id = request.GET.get('perspective')
         objective_id = request.GET.get('objective')
         initiative_id = request.GET.get('initiative')
+        start_date = request.GET.get('start_date')
+        end_date = request.GET.get('end_date')
+        selected_year = request.GET.get('year')
 
+        current_year = datetime.now().year
+        available_years = list(range(2020, 2031))
 
-        # Filter initiatives and objectives first
+        # Get all available years from projects
+        year_range = Project.objects.aggregate(
+            min_year=Min('start_date__year'),
+            max_year=Max('end_date__year')
+        )
+
+        # Create list of available years with fallback to a reasonable range
+        current_year = datetime.now().year
+        if year_range['min_year'] is None or year_range['max_year'] is None:
+            min_year = current_year - 2 
+            max_year = current_year + 5   
+        else:
+            min_year = min(year_range['min_year'], current_year - 2)  
+            max_year = max(year_range['max_year'], current_year + 5)   
+        available_years = list(range(min_year, max_year + 1))
+
+        # Default to current year if no year selected
+        if not selected_year:
+            selected_year = datetime.now().year
+        else:
+            selected_year = int(selected_year)
+
+        # Build query with filters
+        projects = Project.objects.all()    
+
+        # Date range filter
+        if start_date and end_date:
+            projects = projects.filter(
+                Q(start_date__lte=end_date) & Q(end_date__gte=start_date)
+            )
+        elif start_date:
+            projects = projects.filter(end_date__gte=start_date)
+        elif end_date:
+            projects = projects.filter(start_date__lte=end_date)
+
+        # Year filter - show projects that overlap with the selected year
+        year_start = datetime(selected_year, 1, 1).date()
+        year_end = datetime(selected_year, 12, 31).date()
+
+        projects = projects.filter(
+            Q(start_date__lte=year_end) & Q(end_date__gte=year_start)
+        )    
+        # projects = projects.filter(Q(start_date__lte=year_end) & Q(end_date__gte=year_start))
+
+        # Filter initiatives and objectives 
         if perspective_id:
             objectives = objectives.filter(perspective_id=perspective_id)
             initiatives = initiatives.filter(strategic_objective__perspective_id=perspective_id)
@@ -1172,117 +1613,193 @@ class ProjectsTimelineView(LoginRequiredMixin, TemplateView):
         }
 
         final_projects = []
-        if perspective_id != None or objective_id != None or initiative_id != None:
+        if start_date != None or end_date != None or perspective_id != None or objective_id != None or initiative_id != None:
             final_projects = projects
-
+ 
         context = {
             'projects': final_projects,
+            'start_date': start_date,
+            'end_date': end_date,
             'perspectives': perspectives,
             'objectives': objectives,
             'initiatives': initiatives,
             'stats': stats,
+            'selected_year': selected_year,
+            'available_years': available_years,
         }
 
         return render(request, 'projects/projects_timeline.html', context)
 
-
-# Status Change ApprovalView
-class StatusChangeRequestListView(LoginRequiredMixin, ListView):
-    model = StatusChangeRequest
-    template_name = 'projects/status_change_requests.html'
+class ProjectChangeRequestListView(LoginRequiredMixin, ListView):
+    """
+    Unified view for all pending change requests (status and end date)
+    """
+    model = ProjectChangeRequest
+    template_name = 'projects/change_requests.html'
     context_object_name = 'requests'
     paginate_by = 20
+
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
     
     def get_queryset(self):
-        perms = get_user_permissions(self.request.user)
-        
-        if 'approve_change_of_status' not in perms:
-            messages.warning(self.request, 'You do not have permission to view status change requests.')
-            return StatusChangeRequest.objects.none()
-        queryset = StatusChangeRequest.objects.order_by('project_id', '-created_at').distinct('project_id')
+        change_type = self.request.GET.get('type')
 
-        # Filter based on query parameters
-        queryset = queryset.select_related(
-            'project', 'requested_by', 'approved_by'
-        ).filter(request_status='pending')
-        
-        # Optional: Filter by project
-        project_id = self.request.GET.get('project')
-        if project_id:
-            queryset = queryset.filter(project_id=project_id)
-        
+        queryset = (
+            ProjectChangeRequest.objects.filter(request_status='pending')
+            .select_related('project', 'requested_by', 'approved_by')
+            .order_by('project_id', '-created_at')
+            .distinct('project_id')
+        )
+
+        if change_type in ['status', 'end_date']:
+            queryset = queryset.filter(change_type=change_type)
+
         return queryset
+
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['user_permissions'] = get_user_permissions(self.request.user)
-        context['pending_count'] = StatusChangeRequest.objects.filter(
-            request_status='pending'
-        ).count()
+        perms = get_user_permissions(self.request.user)
+        context['user_permissions'] = perms
+        context['can_approve'] = 'approve_change_of_status' in perms  
+        
+        # Add counts by type
+        context['status_change_count'] = ( ProjectChangeRequest.objects.filter(
+            request_status='pending',
+            change_type='status'
+        )
+        .order_by('project_id', '-created_at')
+        .distinct('project_id')
+        .count()
+        )
+
+        context['end_date_change_count'] = ( ProjectChangeRequest.objects.filter(
+            request_status='pending',
+            change_type='end_date'
+        )
+        .order_by('project_id', '-created_at')
+        .distinct('project_id')
+        .count()
+        )
+
+        # Calculate days extended for each end_date change request
+        requests = context['requests']
+        for req in requests:
+         if req.change_type == 'end_date' and req.current_end_date and req.requested_end_date:
+            req.days_extended = (req.requested_end_date - req.current_end_date).days
+        
         return context
 
 
-class ApproveStatusChangeView(LoginRequiredMixin, View):
-    def post(self, request, pk):
+class ApproveChangeRequestView(LoginRequiredMixin, View):
+    """
+    Unified view to approve any type of change request
+    """
+    
+    def post(self, request, reference):
         perms = get_user_permissions(request.user)
         
+        # Check permission
         if 'approve_change_of_status' not in perms:
-            messages.error(request, 'You do not have permission to approve status changes.')
-            return redirect('status-change-requests')
+            messages.error(request, 'You do not have permission to approve change requests.')
+            return redirect('change-requests')
         
-        try:
-            change_request = get_object_or_404(
-                StatusChangeRequest,
-                pk=pk,
-                request_status='pending'
-            )
+        change_request = get_object_or_404(ProjectChangeRequest, reference=reference)
+        
+        # Check if already processed
+        if change_request.request_status != 'pending':
+            messages.warning(request, 'This request has already been processed.')
+            return redirect('change-requests')
+        
+        approval_notes = request.POST.get('approval_notes', '')
+        
+        with transaction.atomic():
+            # Apply the change based on type
+            project = change_request.project
             
-            approval_notes = request.POST.get('approval_notes', '')
-            
-            with transaction.atomic():
-                # Update the project status
-                project = change_request.project
+            if change_request.change_type == 'status':
+                # Update project status
                 old_status = project.status
                 project.status = change_request.requested_status
-                project.save()
-                
-                # Update the request
-                change_request.request_status = 'approved'
-                change_request.approved_by = request.user
-                change_request.approval_notes = approval_notes
-                change_request.save()
-                
-                # Get status display names
-                status_choices = dict(Project._meta.get_field('status').choices)
-                old_display = status_choices.get(old_status, old_status)
-                new_display = status_choices.get(project.status, project.status)
+                project.save(update_fields=['status'])
                 
                 messages.success(
                     request,
-                    f'✅ Status change approved for "{project.project_name}". '
-                    f'Status updated: {old_display} → {new_display}'
+                    f'Status change approved: {change_request.get_current_status_display()} → '
+                    f'{change_request.get_requested_status_display()}'
                 )
+            
+            elif change_request.change_type == 'end_date':
+                # Update project end date
+                old_end_date = project.end_date
+                project.end_date = change_request.requested_end_date
+                project.save(update_fields=['end_date'])
                 
-        except StatusChangeRequest.DoesNotExist:
-            messages.error(request, 'Status change request not found or already processed.')
-        except Exception as e:
-            messages.error(request, f'Error approving status change: {str(e)}')
+                messages.success(
+                    request,
+                    f'End date change approved: {old_end_date} → {change_request.requested_end_date}'
+                )
+            
+            # Update the request
+            change_request.request_status = 'approved'
+            change_request.approved_by = request.user
+            change_request.approval_notes = approval_notes
+            change_request.save()
         
-        return redirect(request.POST.get('next', 'status-change-requests'))
+        return redirect('change-requests')
+
+
+class RejectChangeRequestView(LoginRequiredMixin, View):
+    """
+    Unified view to reject any type of change request
+    """
+    
+    def post(self, request, reference):
+        perms = get_user_permissions(request.user)
+        
+        # Check permission
+        if 'approve_change_of_status' not in perms:
+            messages.error(request, 'You do not have permission to reject change requests.')
+            return redirect('change-requests')
+        
+        change_request = get_object_or_404(ProjectChangeRequest, reference=reference)
+        
+        # Check if already processed
+        if change_request.request_status != 'pending':
+            messages.warning(request, 'This request has already been processed.')
+            return redirect('change-requests')
+        
+        rejection_notes = request.POST.get('rejection_notes', '')
+        
+        if not rejection_notes:
+            messages.error(request, 'Please provide a reason for rejection.')
+            return redirect('change-requests')
+        
+        with transaction.atomic():
+            change_request.request_status = 'rejected'
+            change_request.approved_by = request.user
+            change_request.approval_notes = rejection_notes
+            change_request.save()
+        
+        change_type_display = change_request.get_change_type_display()
+        messages.success(request, f'{change_type_display} request has been rejected.')
+        
+        return redirect('change-requests')
 
 
 class RejectStatusChangeView(LoginRequiredMixin, View):
-    def post(self, request, pk):
+    def post(self, request, reference):
         perms = get_user_permissions(request.user)
         
         if 'approve_change_of_status' not in perms:
             messages.error(request, 'You do not have permission to reject status changes.')
-            return redirect('status-change-requests')
+            return redirect('change-requests')
         
         try:
             change_request = get_object_or_404(
-                StatusChangeRequest,
-                pk=pk,
+                ProjectChangeRequest,
+                reference=reference,
                 request_status='pending'
             )
             
@@ -1290,7 +1807,7 @@ class RejectStatusChangeView(LoginRequiredMixin, View):
             
             if not rejection_notes or rejection_notes.strip() == '':
                 messages.error(request, 'Please provide a reason for rejection.')
-                return redirect('status-change-requests')
+                return redirect('change-requests')
             
             # Update the request
             change_request.request_status = 'rejected'
@@ -1309,12 +1826,12 @@ class RejectStatusChangeView(LoginRequiredMixin, View):
                 f'Requested change: {current_display} → {requested_display}'
             )
             
-        except StatusChangeRequest.DoesNotExist:
+        except ProjectChangeRequest.DoesNotExist:
             messages.error(request, 'Status change request not found or already processed.')
         except Exception as e:
             messages.error(request, f'Error rejecting status change: {str(e)}')
         
-        return redirect(request.POST.get('next', 'status-change-requests'))
+        return redirect(request.POST.get('next', 'change-requests'))
 
 
 
@@ -1606,6 +2123,319 @@ def user_export_pdf(request):
     buffer.seek(0) 
     response.write(buffer.read()) 
     return response 
+
+# Reports excel exporting
+@login_required
+def reports_dashboard(request):
+    """
+    Main reports dashboard - interactive view
+    """
+    # Get filter parameters
+    year = request.GET.get('year', datetime.now().year)
+    perspective_id = request.GET.get('perspective')
+    objective_id = request.GET.get('objective')
+    
+    # Base queryset
+    projects = Project.objects.select_related(
+        'strategic_initiative__strategic_objective__perspective',
+        'beneficiary_division_section'
+    )
+    
+    # Apply filters
+    if year:
+        year_start = datetime(int(year), 1, 1).date()
+        year_end = datetime(int(year), 12, 31).date()
+        projects = projects.filter(
+            Q(start_date__lte=year_end) & Q(end_date__gte=year_start)
+        )
+    
+    if perspective_id:
+        projects = projects.filter(
+            strategic_initiative__strategic_objective__perspective_id=perspective_id
+        )
+    
+    if objective_id:
+        projects = projects.filter(
+            strategic_initiative__strategic_objective_id=objective_id
+        )
+    
+    # Calculate statistics
+    total_projects = projects.count()
+    completed_projects = projects.filter(status='completed').count()
+    in_progress_projects = projects.filter(status='in_progress').count()
+    delayed_projects = projects.filter(status='delayed').count()
+    on_hold_projects = projects.filter(status='on_hold').count()
+    
+    # Completion rate
+    completion_rate = (completed_projects / total_projects * 100) if total_projects > 0 else 0
+    
+    # Projects by perspective
+    perspective_stats = projects.values(
+        'strategic_initiative__strategic_objective__perspective__name'
+    ).annotate(
+        count=Count('id')
+    ).order_by('-count')
+    
+    # Projects by objective
+    objective_stats = projects.values(
+        'strategic_initiative__strategic_objective__strategic_objective_name'
+    ).annotate(
+        count=Count('id')
+    ).order_by('-count')[:10]
+    
+    # Monthly progress
+    monthly_data = []
+    for month in range(1, 13):
+        month_start = datetime(int(year), month, 1).date()
+        if month == 12:
+            month_end = datetime(int(year), 12, 31).date()
+        else:
+            month_end = datetime(int(year), month + 1, 1).date() - timedelta(days=1)
+        
+        month_projects = projects.filter(
+            Q(start_date__lte=month_end) & Q(end_date__gte=month_start)
+        ).count()
+        
+        monthly_data.append({
+            'month': datetime(int(year), month, 1).strftime('%b'),
+            'count': month_projects
+        })
+    
+    # Get filter options
+    perspectives = Perspective.objects.all()
+    objectives = StrategicObjective.objects.all()
+    available_years = list(range(2020, datetime.now().year + 11))
+    
+    context = {
+        'total_projects': total_projects,
+        'completed_projects': completed_projects,
+        'in_progress_projects': in_progress_projects,
+        'delayed_projects': delayed_projects,
+        'on_hold_projects': on_hold_projects,
+        'completion_rate': round(completion_rate, 1),
+        'perspective_stats': perspective_stats,
+        'objective_stats': objective_stats,
+        'monthly_data': monthly_data,
+        'perspectives': perspectives,
+        'objectives': objectives,
+        'available_years': available_years,
+        'selected_year': int(year),
+        'projects': projects[:10],  # Show first 10 for preview
+    }
+    
+    return render(request, 'reports/reports_dashboard.html', context)
+
+
+@login_required
+def export_activity_plan_excel(request):
+    """
+    Export comprehensive activity plan matching your Excel format
+    """
+    # Get filter parameters
+    year = int(request.GET.get('year', datetime.now().year))
+    perspective_id = request.GET.get('perspective')
+    
+    # Get projects
+    projects = Project.objects.select_related(
+        'strategic_initiative__strategic_objective__perspective',
+        'beneficiary_division_section'
+    ).filter(
+        Q(start_date__year=year) | Q(end_date__year=year)
+    )
+    
+    if perspective_id:
+        projects = projects.filter(
+            strategic_initiative__strategic_objective__perspective_id=perspective_id
+        )
+    
+    # Create workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.title = f"Activity Plan {year}"
+    
+    # Define styles
+    header_fill = PatternFill(start_color="366092", end_color="366092", fill_type="solid")
+    header_font = Font(bold=True, color="FFFFFF", size=11)
+    perspective_fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
+    objective_fill = PatternFill(start_color="5B9BD5", end_color="5B9BD5", fill_type="solid")
+    
+    # Status colors
+    status_colors = {
+        'completed': 'green',
+        'in_progress': 'blue',
+        'delayed': 'red',
+        'on_hold': 'gray',
+        'incoming': 'orange',
+        'outgoing': 'yellow'
+    }
+    
+    border = Border(
+        left=Side(style='thin'),
+        right=Side(style='thin'),
+        top=Side(style='thin'),
+        bottom=Side(style='thin')
+    )
+    
+    # Title
+    ws.merge_cells('A1:P1')
+    title_cell = ws['A1']
+    title_cell.value = f"D & D ANNUAL ACTIVITY PLAN - {year}"
+    title_cell.font = Font(bold=True, size=16)
+    title_cell.alignment = Alignment(horizontal='center')
+    
+    # Headers
+    headers = [
+        'Perspective', 'Strategic Objective', 'Strategic Initiative', 
+        'Project', 'Start Date', 'End Date', 'Status', 
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Beneficiary'
+    ]
+    
+    for col_num, header in enumerate(headers, 1):
+        cell = ws.cell(row=3, column=col_num)
+        cell.value = header
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+        cell.border = border
+    
+    # Data rows
+    row_num = 4
+    current_perspective = None
+    current_objective = None
+    
+    for project in projects.order_by(
+        'strategic_initiative__strategic_objective__perspective__name',
+        'strategic_initiative__strategic_objective__strategic_objective_name'
+    ):
+        # Add perspective row if changed
+        if current_perspective != project.strategic_initiative.strategic_objective.perspective.name:
+            ws.merge_cells(f'A{row_num}:T{row_num}')
+            persp_cell = ws.cell(row=row_num, column=1)
+            persp_cell.value = project.strategic_initiative.strategic_objective.perspective.name
+            persp_cell.fill = perspective_fill
+            persp_cell.font = Font(bold=True, color="FFFFFF")
+            persp_cell.alignment = Alignment(horizontal='left', vertical='center')
+            row_num += 1
+            current_perspective = project.strategic_initiative.strategic_objective.perspective.name
+        
+        # Add objective row if changed
+        if current_objective != project.strategic_initiative.strategic_objective.strategic_objective_name:
+            ws.merge_cells(f'B{row_num}:T{row_num}')
+            obj_cell = ws.cell(row=row_num, column=2)
+            obj_cell.value = project.strategic_initiative.strategic_objective.strategic_objective_name
+            obj_cell.fill = objective_fill
+            obj_cell.font = Font(bold=True, color="FFFFFF", size=10)
+            obj_cell.alignment = Alignment(horizontal='left', vertical='center')
+            row_num += 1
+            current_objective = project.strategic_initiative.strategic_objective.strategic_objective_name
+        
+        # Project row
+        col = 1
+        ws.cell(row=row_num, column=col).value = ""  # Perspective (already shown)
+        ws.cell(row=row_num, column=col+1).value = ""  # Objective (already shown)
+        ws.cell(row=row_num, column=col+2).value = project.strategic_initiative.strategic_initiative_name
+        ws.cell(row=row_num, column=col+3).value = project.project_name
+        ws.cell(row=row_num, column=col+4).value = project.start_date.strftime('%Y-%m-%d') if project.start_date else ""
+        ws.cell(row=row_num, column=col+5).value = project.end_date.strftime('%Y-%m-%d') if project.end_date else ""
+        ws.cell(row=row_num, column=col+6).value = project.get_status_display()
+        
+        # Month columns (7-18)
+        for month in range(1, 13):
+            month_col = col + 6 + month
+            cell = ws.cell(row=row_num, column=month_col)
+            
+            # Check if project is active in this month
+            month_start = datetime(year, month, 1).date()
+            if month == 12:
+                month_end = datetime(year, 12, 31).date()
+            else:
+                from calendar import monthrange
+                last_day = monthrange(year, month)[1]
+                month_end = datetime(year, month, last_day).date()
+            
+            if project.start_date <= month_end and project.end_date >= month_start:
+                # Color based on status
+                status_color_map = {
+                    'completed': '28a745',
+                    'in_progress': '007bff',
+                    'delayed': 'dc3545',
+                    'on_hold': '6c757d',
+                    'incoming': 'fd7e14',
+                    'outgoing': 'ffc107'
+                }
+                color = status_color_map.get(project.status, 'cccccc')
+                cell.fill = PatternFill(start_color=color, end_color=color, fill_type="solid")
+            
+            cell.border = border
+        
+        # Beneficiary
+        ws.cell(row=row_num, column=19).value = project.beneficiary_division_section.name if project.beneficiary_division_section else ""
+        
+        # Apply borders to all cells
+        for col in range(1, 20):
+            ws.cell(row=row_num, column=col).border = border
+            ws.cell(row=row_num, column=col).alignment = Alignment(wrap_text=True, vertical='top')
+        
+        row_num += 1
+    
+    # Adjust column widths
+    column_widths = [20, 30, 30, 35, 12, 12, 15, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 25]
+    for i, width in enumerate(column_widths, 1):
+        ws.column_dimensions[get_column_letter(i)].width = width
+    
+    # Set row heights
+    ws.row_dimensions[3].height = 40
+    
+    # Create response
+    output = BytesIO()
+    wb.save(output)
+    output.seek(0)
+    
+    response = HttpResponse(
+        output.read(),
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    filename = f'Activity_Plan_{year}_{datetime.now().strftime("%Y%m%d_%H%M%S")}.xlsx'
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    
+    return response
+
+
+@login_required
+def export_projects_dataframe(request):
+    """
+    Export using pandas for quick CSV export
+    """
+    projects = Project.objects.select_related(
+        'strategic_initiative__strategic_objective__perspective',
+        'beneficiary_division_section'
+    ).all()
+    
+    # Create DataFrame
+    data = []
+    for project in projects:
+        data.append({
+            'Project Name': project.project_name,
+            'Perspective': project.strategic_initiative.strategic_objective.perspective.name if project.strategic_initiative else '',
+            'Objective': project.strategic_initiative.strategic_objective.strategic_objective_name if project.strategic_initiative else '',
+            'Initiative': project.strategic_initiative.strategic_initiative_name if project.strategic_initiative else '',
+            'Start Date': project.start_date,
+            'End Date': project.end_date,
+            'Status': project.get_status_display(),
+            'Priority': project.priority_rate if hasattr(project, 'priority_rate') else '',
+            'Beneficiary': project.beneficiary_division_section.name if project.beneficiary_division_section else '',
+        })
+    
+    df = pd.DataFrame(data)
+    
+    # Create response
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = f'attachment; filename="projects_{datetime.now().strftime("%Y%m%d")}.csv"'
+    df.to_csv(response, index=False)
+    
+    return response
+
 
 # Export AuditLogs to CSV and PDF  
 def auditlog_export_csv(request):

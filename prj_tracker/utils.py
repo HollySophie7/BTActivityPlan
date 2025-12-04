@@ -84,7 +84,7 @@ class AuditMixin:
             user=self.request.user,
             action=action,
             model_name=self.model.__name__,
-            object_id=self.object.pk,
+            object_id=self.object.reference,
             changes=changes,
             request=self.request
         )

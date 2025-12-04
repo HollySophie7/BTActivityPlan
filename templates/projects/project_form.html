@@ -47,7 +47,7 @@
                         </ul>
                         {% if approve_status_change %}
                         <div class="mt-3">
-                            <a href="{% url 'status-change-requests' %}" class="btn btn-sm btn-warning">
+                            <a href="{% url 'change-requests' %}" class="btn btn-sm btn-warning">
                                 <i class="bi bi-arrow-right-circle me-1"></i> Review Requests
                             </a>
                         </div>
@@ -235,16 +235,6 @@
                         {{ form.status }}
                     </div>
 
-                    {% if form.status_change_reason %}
-                    <div class="col-12 mb-3">
-                        <label for="{{ form.status_change_reason.id_for_label }}" class="form-label">Reason for Status Change {% if form.status_change_reason.field.required %}<span class="text-danger">*</span>{% endif %}</label>
-                        {{ form.status_change_reason }}
-                        {% if form.status_change_reason.errors %}
-                            <div class="text-danger small">{{ form.status_change_reason.errors.0 }}</div>
-                        {% endif %}
-                    </div>
-                    {% endif %}
-
                     <div class="col-md-6 mb-3">
                         <label for="{{ form.developer.id_for_label }}" class="form-label">Developer</label>
                         {{ form.developer }}
@@ -281,7 +271,7 @@
                     </div>
                     
                     <div class="col-md-6 mb-3">
-                        <label for="{{ form.beneficiary_division_section.id_for_label }}" class="form-label">Beneficiary Division</label>
+                        <label for="{{ form.beneficiary_division_section.id_for_label }}" class="form-label">Department</label>
                         {{ form.beneficiary_division_section }}
                     </div>
                     
@@ -290,6 +280,16 @@
                         {{ form.description }}
                     </div>
                 </div>
+
+                {% if form.status_change_reason %}
+                    <div class="col-12 mb-3">
+                        <label for="{{ form.status_change_reason.id_for_label }}" class="form-label">Reason for Change {% if form.status_change_reason.field.required %}<span class="text-danger">*</span>{% endif %}</label>
+                        {{ form.status_change_reason }}
+                        {% if form.status_change_reason.errors %}
+                            <div class="text-danger small">{{ form.status_change_reason.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                {% endif %}
 
                     <!-- Project Phases -->
                     <div class="row mb-4">
@@ -343,7 +343,7 @@
                                                 </div>
                                                 
                                                 <div class="col-12 text-end">
-                                                    {% if form.instance.pk %}
+                                                    {% if form.instance.reference %}
                                                         {{ form.DELETE }}
                                                         <label for="{{ form.DELETE.id_for_label }}" class="btn btn-sm btn-outline-danger">
                                                             <i class="bi bi-trash"></i> Delete Phase

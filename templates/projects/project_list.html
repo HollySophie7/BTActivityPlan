@@ -79,7 +79,7 @@
                                             background-color: {% if project.color_status == 'green' %}#198754{% elif project.color_status == 'amber' %}#ffc107{% elif project.color_status == 'brown' %}#795548{% elif project.color_status == 'red' %}#dc3545{% else %}#6c757d{% endif %};"></div>
                                 <div>
                                     <div class="fw">
-                                        <a href="{% url 'project-detail' project.pk %}" class="text-decoration-none">
+                                        <a href="{% url 'project-detail' project.reference %}" class="text-decoration-none">
                                             {{ project.project_name }}
                                         </a>
                                     </div>
@@ -126,13 +126,13 @@
                         </td>
                         <td>
                             <div class="btn-group" role="group">
-                                <a href="{% url 'project-detail' project.pk %}" class="btn btn-sm btn-outline-info" title="View">
+                                <a href="{% url 'project-detail' project.reference %}" class="btn btn-sm btn-outline-info" title="View">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{% url 'project-update' project.pk %}" class="btn btn-sm btn-outline-warning" title="Edit">
+                                <a href="{% url 'project-update' project.reference %}" class="btn btn-sm btn-outline-warning" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="{% url 'project-delete' project.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <a href="{% url 'project-delete' project.reference %}" class="btn btn-sm btn-outline-danger" title="Delete">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>

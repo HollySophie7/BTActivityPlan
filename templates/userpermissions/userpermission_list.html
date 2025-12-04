@@ -62,7 +62,7 @@
                     <tr>
                         <!-- Permission Name -->
                         <td>
-                            <a href="{% url 'userpermission-detail' permission.pk %}" class="text-decoration-none">
+                            <a href="{% url 'userpermission-detail' permission.reference %}" class="text-decoration-none">
                                 {{ permission.name }}
                             </a>
                         </td>
@@ -99,13 +99,13 @@
                         <!-- Actions -->
                         <td>
                             <div class="btn-group" role="group">
-                                <a href="{% url 'userpermission-detail' permission.pk %}" class="btn btn-sm btn-outline-info" title="View">
+                                <a href="{% url 'userpermission-detail' permission.reference %}" class="btn btn-sm btn-outline-info" title="View">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{% url 'userpermission-update' permission.pk %}" class="btn btn-sm btn-outline-warning" title="Edit">
+                                <a href="{% url 'userpermission-update' permission.reference %}" class="btn btn-sm btn-outline-warning" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="{% url 'userpermission-delete' permission.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <a href="{% url 'userpermission-delete' permission.reference %}" class="btn btn-sm btn-outline-danger" title="Delete">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>

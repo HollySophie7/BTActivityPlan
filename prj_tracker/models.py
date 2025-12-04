@@ -43,6 +43,7 @@ class UserProfile(models.Model):
     current_projects_count = models.IntegerField(default=0)
     specialization = models.CharField(max_length=100, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, null=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
 
     def __str__(self):
         return f'{self.user.username} - {[_role.name for _role in self.role.all()] if self.role else "No Role"}'
@@ -98,6 +99,7 @@ class Division(models.Model):
     leader = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
 
     def __str__(self):
         return self.name
@@ -113,6 +115,7 @@ class BeneficiaryDivisionSection(models.Model):
     division = models.ForeignKey(Division, on_delete=models.CASCADE, related_name='beneficiary_division_sections')
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
 
     def __str__(self):
         return self.name
@@ -130,6 +133,7 @@ class YearlyPlan(models.Model):
     division = models.ForeignKey(Division, on_delete=models.CASCADE, related_name='yearly_plans', null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     
 
     def __str__(self):
@@ -140,6 +144,7 @@ class Perspective(models.Model):
     yearly_plan = models.ForeignKey(YearlyPlan, on_delete=models.CASCADE, related_name='perspectives')
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
 
     def __str__(self):
         return f"{self.name}"
@@ -149,6 +154,7 @@ class StrategicObjective(models.Model):
     perspective = models.ForeignKey(Perspective, on_delete=models.CASCADE, related_name='strategic_objective', null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     
     def __str__(self):
         return f"{self.strategic_objective_name}"
@@ -163,12 +169,13 @@ class StrategicInitiative(models.Model):
     performance_measure = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     
 
     def __str__(self):
         return f"{self.strategic_initiative_name}"
 
-class Project(  models.Model):
+class Project( models.Model):
     STATUS_CHOICES = [
         ('incoming', 'Incoming'),
         ('in_progress', 'In Progress'), 
@@ -199,6 +206,7 @@ class Project(  models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     description = models.TextField(null=True, blank=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
 
    
     # Display methods for ManyToMany fields
@@ -272,38 +280,84 @@ class Project(  models.Model):
         verbose_name_plural = "Projects"
         ordering = ['-created_at']
 
-class StatusChangeRequest(models.Model):
-    STATUS_CHOICES = [
+class ProjectChangeRequest(models.Model):
+    """
+    Unified model for tracking all project change requests (status, end date, etc.)
+    """
+    CHANGE_TYPE_CHOICES = [
+        ('status', 'Status Change'),
+        ('end_date', 'End Date Adjustment'),
+    ]
+    
+    REQUEST_STATUS_CHOICES = [
         ('pending', 'Pending'),
         ('approved', 'Approved'),
         ('rejected', 'Rejected'),
     ]
     
-    project = models.ForeignKey('Project', on_delete=models.CASCADE, related_name='status_change_requests')
-    requested_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='requested_status_changes')
-    current_status = models.CharField(max_length=50)
-    requested_status = models.CharField(max_length=50)
-    reason = models.TextField(blank=True, null=True)
-    request_status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
-    approved_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_status_changes')
+    # Core fields
+    project = models.ForeignKey('Project', on_delete=models.CASCADE, related_name='change_requests')
+    change_type = models.CharField(max_length=20, choices=CHANGE_TYPE_CHOICES)
+    requested_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='requested_changes')
+    reason = models.TextField(help_text="Reason for this change request")
+    request_status = models.CharField(max_length=20, choices=REQUEST_STATUS_CHOICES, default='pending')
+    
+    # Status change specific fields
+    current_status = models.CharField(max_length=50, blank=True, null=True)
+    requested_status = models.CharField(max_length=50, blank=True, null=True)
+    
+    # End date change specific fields
+    current_end_date = models.DateField(blank=True, null=True)
+    requested_end_date = models.DateField(blank=True, null=True)
+    
+    # Approval fields
+    approved_by = models.ForeignKey(
+        User, 
+        on_delete=models.SET_NULL, 
+        null=True, 
+        blank=True, 
+        related_name='approved_changes'
+    )
     approval_notes = models.TextField(blank=True, null=True)
+    
+    # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     
     class Meta:
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['project', 'request_status']),
+            models.Index(fields=['change_type', 'request_status']),
+        ]
     
     def __str__(self):
-        return f"{self.project}: {self.current_status} -> {self.requested_status}"
-
+        if self.change_type == 'status':
+            return f"{self.project}: Status {self.current_status} → {self.requested_status}"
+        elif self.change_type == 'end_date':
+            return f"{self.project}: End Date {self.current_end_date} → {self.requested_end_date}"
+        return f"{self.project}: {self.get_change_type_display()}"
+    
     def get_current_status_display(self):
-        """Returns the display name by delegating to the related Project's method."""
-        # Use the status_display method defined on the Project instance
-        return self.project.status_display(self.current_status)
-
+        """Returns the display name for current status"""
+        if self.change_type == 'status' and self.current_status:
+            return self.project.status_display(self.current_status)
+        return None
+    
     def get_requested_status_display(self):
-        """Returns the display name by delegating to the related Project's method."""
-        return self.project.status_display(self.requested_status)
+        """Returns the display name for requested status"""
+        if self.change_type == 'status' and self.requested_status:
+            return self.project.status_display(self.requested_status)
+        return None
+    
+    def get_change_summary(self):
+        """Returns a human-readable summary of the change"""
+        if self.change_type == 'status':
+            return f"{self.get_current_status_display()} → {self.get_requested_status_display()}"
+        elif self.change_type == 'end_date':
+            return f"{self.current_end_date} → {self.requested_end_date}"
+        return "Unknown change"
     
 class Phase(models.Model):
     STATUS_CHOICES = [
@@ -324,6 +378,7 @@ class Phase(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     description = models.TextField(blank=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
 
     def __str__(self):
         return f"{self.project.project_name} - {self.phase_name}"    
@@ -339,6 +394,7 @@ class ProjectComment(models.Model):
     status = models.CharField(max_length=20, choices=status_choices, default='open')   
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
 
 class WeeklyProjectUpdate(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='weekly_updates')
@@ -346,6 +402,7 @@ class WeeklyProjectUpdate(models.Model):
     notes = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
 
 class ProjectProgress(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='progress_tracking')
@@ -360,6 +417,7 @@ class ProjectProgress(models.Model):
     notes = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     
 class AuditLog(models.Model):
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
@@ -376,6 +434,7 @@ class AuditLog(models.Model):
     ip_address = models.GenericIPAddressField(max_length=100,null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True)
+    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
 
     def __str__(self):
         return f'{self.user} performed {self.action} on {self.model_name}'

@@ -5,7 +5,7 @@
 {% block breadcrumb %}
 <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
 <li class="breadcrumb-item"><a href="{% url 'userrole-list' %}">Roles</a></li>
-<li class="breadcrumb-item"><a href="{% url 'userrole-detail' role.pk %}">{{ role.name }}</a></li>
+<li class="breadcrumb-item"><a href="{% url 'userrole-detail' role.reference %}">{{ role.name }}</a></li>
 <li class="breadcrumb-item active" aria-current="page">Delete</li>
 {% endblock %}
 
@@ -69,7 +69,7 @@
 
                 <form method="post" class="d-flex justify-content-between">
                     {% csrf_token %}
-                    <a href="{% url 'userrole-detail' role.pk %}" class="btn btn-secondary">
+                    <a href="{% url 'userrole-detail' role.reference %}" class="btn btn-secondary">
                         <i class="bi bi-arrow-left me-2"></i>Cancel
                     </a>
                     <button type="submit" class="btn btn-danger">

@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Change Requests - Project Tracker{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item active" aria-current="page">Change Requests</li>
+{% endblock %}
+
+{% block page_title %}Project Change Requests{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Filter Tabs -->
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item">
+            <a class="nav-link {% if not request.GET.type %}active text-white{% endif %}" 
+               href="{% url 'change-requests' %}">
+                All Requests 
+                <span class="badge bg-primary ms-1">{{ requests|length }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.GET.type == 'status' %}active text-white{% endif %}" 
+               href="?type=status">
+                Status Changes 
+                <span class="badge bg-info ms-1">{{ status_change_count }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.GET.type == 'end_date' %}active text-white{% endif %}" 
+               href="?type=end_date">
+                End Date Adjustments 
+                <span class="badge bg-warning ms-1">{{ end_date_change_count }}</span>
+            </a>
+        </li>
+    </ul>
+
+    <!-- Requests Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold">Pending Approval Requests</h5>
+                <button class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            {% if requests %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="px-4 py-3 border-0">Type</th>
+                                <th class="px-4 py-3 border-0">Project</th>
+                                <th class="px-4 py-3 border-0">Requested By</th>
+                                <th class="px-4 py-3 border-0">Current Value</th>
+                                <th class="px-4 py-3 border-0">Requested Value</th>
+                                <th class="px-4 py-3 border-0">Reason</th>
+                                <th class="px-4 py-3 border-0">Date</th>
+                                <th class="px-4 py-3 border-0 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for request in requests %}
+                            <tr>
+                                <td class="px-4 py-3">
+                                    <span
+                                        {% if request.change_type == 'status' %}bg-info
+                                        {% elif request.change_type == 'end_date' %}bg-warning
+                                        {% endif %}>
+                                        {{ request.get_change_type_display }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <a href="{% url 'project-detail' request.project.reference %}" 
+                                       class="text-decoration-none fw-semibold text-primary">
+                                        {{ request.project.project_name }}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center" 
+                                             style="width: 32px; height: 32px;">
+                                            <span class="text-white fw-semibold" style="font-size: 0.875rem;">
+                                                {{ request.requested_by.get_full_name|first|default:request.requested_by.username|first }}
+                                            </span>
+                                        </div>
+                                        <span>{{ request.requested_by.get_full_name|default:request.requested_by.username }}</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    {% if request.change_type == 'status' %}
+                                        {% with status=request.current_status %}
+                                            <span class="badge 
+                                            {% if status == 'completed' %}bg-success
+                                            {% elif status == 'on_hold' %}bg-secondary
+                                            {% elif status == 'delayed' %}bg-danger
+                                            {% elif status == 'in_progress' %}bg-primary
+                                            {% elif status == 'incoming' %}bg-info
+                                            {% elif status == 'outgoing' %}bg-warning
+                                            {% else %}bg-secondary{% endif %}">
+                                                <!-- Display the formatted name -->
+                                                {% if status == 'in_progress' %}In Progress
+                                                {% elif status == 'on_hold' %}On Hold
+                                                {% else %}{{ status|title }}
+                                                {% endif %}
+                                            </span>
+                                        {% endwith %}
+                                    {% elif request.change_type == 'end_date' %}
+                                        <span class="text-muted">{{ request.current_end_date|date:"M d, Y" }}</span>
+                                    {% endif %}
+                                </td>
+
+                                <td class="px-4 py-3">
+                                    {% if request.change_type == 'status' %}
+                                        {% with status=request.requested_status %}
+                                            <span class="badge 
+                                            {% if status == 'completed' %}bg-success
+                                            {% elif status == 'on_hold' %}bg-secondary
+                                            {% elif status == 'delayed' %}bg-danger
+                                            {% elif status == 'in_progress' %}bg-primary
+                                            {% elif status == 'incoming' %}bg-info
+                                            {% elif status == 'outgoing' %}bg-warning
+                                            {% else %}bg-secondary{% endif %}">
+                                                <!-- Display the formatted name -->
+                                                {% if status == 'in_progress' %}In Progress
+                                                {% elif status == 'on_hold' %}On Hold
+                                                {% else %}{{ status|title }}
+                                                {% endif %}
+                                            </span>
+                                        {% endwith %}
+                                    {% elif request.change_type == 'end_date' %}
+                                        <span class="fw-semibold">{{ request.requested_end_date|date:"M d, Y" }}</span>
+                                        {% if request.days_extended %}
+                                            <small class="text-muted d-block">(+{{ request.days_extended }} days)</small>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-3" style="max-width: 300px;">
+                                    <span title="{{ request.reason }}">
+                                        {{ request.reason|truncatewords:15 }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-muted">
+                                    <small>{{ request.created_at|date:"M d, Y" }}</small><br>
+                                    <small>{{ request.created_at|date:"h:i A" }}</small>
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    {% if can_approve %}
+                                    <div class="btn-group" role="group">
+                                        <button type="button" 
+                                                class="btn btn-sm btn-success" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#approveModal{{ request.reference }}">
+                                            <i class="bi bi-check-circle me-1"></i>Approve
+                                        </button>
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline-danger" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#rejectModal{{ request.reference }}">
+                                            <i class="bi bi-x-circle me-1"></i>Reject
+                                        </button>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted">No permission</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            
+                            <!-- Approve Modal -->
+                            <div class="modal fade" id="approveModal{{ request.reference }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow">
+                                        <div class="modal-header border-0">
+                                            <h5 class="modal-title">
+                                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                                Approve {{ request.get_change_type_display }}
+                                            </h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <form method="post" action="{% url 'approve-change' request.reference %}">
+                                            {% csrf_token %}
+                                            <div class="modal-body">
+                                                <div class="alert alert-light border mb-3">
+                                                    <strong>Project:</strong> {{ request.project.project_name }}<br>
+                                                    <strong>Change:</strong> {{ request.get_change_summary }}<br>
+                                                    <strong>Requested by:</strong> {{ request.requested_by.get_full_name|default:request.requested_by.username }}<br>
+                                                    {% if request.reason %}
+                                                    <strong>Reason:</strong> {{ request.reason }}
+                                                    {% endif %}
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Approval Notes <span class="text-muted">(Optional)</span></label>
+                                                    <textarea class="form-control" name="approval_notes" rows="3"></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer border-0">
+                                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-success">
+                                                    <i class="bi bi-check-circle me-1"></i> Approve
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Reject Modal -->
+                            <div class="modal fade" id="rejectModal{{ request.reference }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow">
+                                        <div class="modal-header border-0">
+                                            <h5 class="modal-title">
+                                                <i class="bi bi-x-circle-fill text-danger me-2"></i>
+                                                Reject {{ request.get_change_type_display }}
+                                            </h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <form method="post" action="{% url 'reject-change' request.reference %}">
+                                            {% csrf_token %}
+                                            <div class="modal-body">
+                                                <div class="alert alert-light border mb-3">
+                                                    <strong>Project:</strong> {{ request.project.project_name }}<br>
+                                                    <strong>Change:</strong> {{ request.get_change_summary }}<br>
+                                                    {% if request.reason %}
+                                                    <strong>Request Reason:</strong> {{ request.reason }}
+                                                    {% endif %}
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Rejection Reason <span class="text-danger">*</span></label>
+                                                    <textarea class="form-control" name="rejection_notes" rows="3" required></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer border-0">
+                                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-danger">
+                                                    <i class="bi bi-x-circle me-1"></i> Reject
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-check-circle text-success" style="font-size: 3rem;"></i>
+                    <h5 class="text-muted mt-3">No Pending Requests</h5>
+                    <p class="text-muted">All change requests have been processed.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

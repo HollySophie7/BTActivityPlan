@@ -40,7 +40,7 @@
                     {% for perspective in perspectives %}
                     <tr>
                         <td>
-                            <a href="{% url 'perspective-detail' perspective.pk %}" class="text-decoration-none fw">
+                            <a href="{% url 'perspective-detail' perspective.reference %}" class="text-decoration-none fw">
                                 {{ perspective.name }}
                             </a>
                         </td>
@@ -49,13 +49,13 @@
                         <td>{{ perspective.created_at|date:"M d, Y" }}</td>
                         <td>
                             <div class="btn-group" role="group">
-                                <a href="{% url 'perspective-detail' perspective.pk %}" class="btn btn-sm btn-outline-info">
+                                <a href="{% url 'perspective-detail' perspective.reference %}" class="btn btn-sm btn-outline-info">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{% url 'perspective-update' perspective.pk %}" class="btn btn-sm btn-outline-warning">
+                                <a href="{% url 'perspective-update' perspective.reference %}" class="btn btn-sm btn-outline-warning">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="{% url 'perspective-delete' perspective.pk %}" class="btn btn-sm btn-outline-danger">
+                                <a href="{% url 'perspective-delete' perspective.reference %}" class="btn btn-sm btn-outline-danger">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>

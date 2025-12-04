@@ -16,13 +16,28 @@
     <div class="col-12">
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">
-                    <i class="bi bi-filter me-2"></i>
-                    Project Filter
-                </h5>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-filter me-2"></i>
+                        Project Filter
+                    </h5>
+                    <!-- YEAR NAVIGATION -->
+                    <div class="d-flex align-items-center gap-3">
+                        <button type="button" class="btn btn-light btn-sm" onclick="changeYear(-1)">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <span class="fw-bold">Year: {{ selected_year }}</span>
+                        <button type="button" class="btn btn-light btn-sm" onclick="changeYear(1)">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
             </div>
             <div class="card-body">
                 <form id="filterForm" method="GET">
+                    <!-- Hidden year input -->
+                    <input type="hidden" name="year" id="yearInput" value="{{ selected_year }}">
+                    
                     <div class="row">
                         <!-- Perspective -->
                         <div class="col-md-3 mb-3">
@@ -80,7 +95,7 @@
                             <button type="submit" class="btn btn-primary flex-grow-1">
                                 <i class="bi bi-search me-2"></i>Apply Filter
                             </button>
-                            <a href="{% url 'projects-timeline' %}" class="btn btn-outline-secondary">
+                            <a href="{% url 'projects-timeline' %}?year={{ selected_year }}" class="btn btn-outline-secondary">
                                 <i class="bi bi-arrow-clockwise"></i>
                             </a>
                         </div>
@@ -114,6 +129,10 @@
                         <span class="legend-color status-delayed"></span>
                         <span>Out of Schedule</span>
                     </div>
+                    <div class="legend-item">
+                        <span class="legend-color status-on-hold"></span>
+                        <span>On Hold</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -127,7 +146,7 @@
             <div class="card-header bg-primary text-white">
                 <h5 class="mb-0">
                     <i class="bi bi-calendar-month me-2"></i>
-                    Projects Timeline - 2025
+                    Projects Timeline - {{ selected_year }}
                     <span class="badge bg-light text-primary ms-2">{{ projects|length }} projects</span>
                 </h5>
             </div>
@@ -158,34 +177,30 @@
                                 {% for project in projects %}
                                 <div class="project-row" data-project-id="{{ project.id }}">
                                     <div class="project-name-cell">
-                                        <div class="project-name">{{ project.name }}</div>
+                                        <div class="project-name">{{ project.project_name|truncatewords:5 }}</div>
                                         <div class="project-details">
-                                            <a type="button" href="" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#ProjectDetailsModal-{{ project.id }}">
-                                                <small class="text-muted">
-                                                {{ project.project_name|default:"N/A" }} 
-                                                </small>
-                                            </a>
+                                            <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#ProjectDetailsModal-{{ project.id }}"></a>
                                         </div>
                                     </div>
 
                                     <!-- Project Details Modal -->
-                                    <div class="modal fade" id="ProjectDetailsModal-{{ project.id }}" tabindex="-1" aria-labelledby="ProjectDetailsModal-{{ project.id }}" aria-hidden="true">
+                                    <div class="modal fade" id="ProjectDetailsModal-{{ project.id }}" tabindex="-1" aria-labelledby="ProjectDetailsModalLabel-{{ project.id }}" aria-hidden="true">
                                         <div class="modal-dialog modal-lg modal-dialog-centered">
                                             <div class="modal-content">
                                                 <div class="modal-header">
-                                                    <h5 class="modal-title" id="ProjectDetailsModal-{{ project.id }}">Project Details - {{ project.project_name }}</h5>
+                                                    <h5 class="modal-title" id="ProjectDetailsModalLabel-{{ project.id }}">Project Details</h5>
                                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                 </div>
                                                 <div class="modal-body">
                                                     <table class="table table-bordered">
                                                         <tbody>
                                                             <tr>
-                                                                <th scope="row">Project Name</th>
+                                                                <th scope="row" style="width: 30%;">Project Name</th>
                                                                 <td>{{ project.project_name|default:"N/A" }}</td>
                                                             </tr>
                                                             <tr>
                                                                 <th scope="row">Perspective</th>
-                                                                <td>{{ project.strategic_initiative.perspective.name|default:"N/A" }}</td>
+                                                                <td>{{ project.strategic_initiative.strategic_objective.perspective.name|default:"N/A" }}</td>
                                                             </tr>
                                                             <tr>
                                                                 <th scope="row">Strategic Objective</th>
@@ -203,22 +218,21 @@
                                                                 <th scope="row">End Date</th>
                                                                 <td>{{ project.end_date|date:"M d, Y"|default:"N/A" }}</td>
                                                             </tr>
-
-                                                             <tr>
-                                                                    <th scope="row">Status</th>
-                                                                    <td>
-                                                                        <span class="badge 
-                                                                            {% if project.status == 'completed' %}bg-success
-                                                                            {% elif project.status == 'in_progress' %}bg-primary
-                                                                            {% elif project.status == 'incoming' %}bg-info
-                                                                            {% elif project.status == 'outgoing' %}bg-warning
-                                                                            {% elif project.status == 'delayed' %}bg-danger
-                                                                            {% else %}bg-secondary{% endif %}">
-                                                                            {{ project.get_status_display }}
-                                                                        </span>
-                                                                    </td>
+                                                            <tr>
+                                                                <th scope="row">Status</th>
+                                                                <td>
+                                                                    <span class="badge 
+                                                                        {% if project.status == 'completed' %}bg-success
+                                                                        {% elif project.status == 'in_progress' %}bg-primary
+                                                                        {% elif project.status == 'incoming' %}bg-info
+                                                                        {% elif project.status == 'outgoing' %}bg-warning
+                                                                        {% elif project.status == 'delayed' %}bg-danger
+                                                                        {% elif project.status == 'on_hold' %}bg-secondary
+                                                                        {% else %}bg-secondary{% endif %}">
+                                                                        {{ project.get_status_display }}
+                                                                    </span>
+                                                                </td>
                                                             </tr>
-
                                                             <tr>
                                                                 <th scope="row">Priority Rate</th>
                                                                 <td>
@@ -228,11 +242,7 @@
                                                                             {% elif project.priority_rate == 'medium' %}bg-warning
                                                                             {% elif project.priority_rate == 'low' %}bg-success
                                                                             {% else %}bg-secondary{% endif %}">
-                                                                            {% if project.priority_rate == 'high' %}High
-                                                                            {% elif project.priority_rate == 'medium' %}Medium
-                                                                            {% elif project.priority_rate == 'low' %}Low
-                                                                            {% else %}{{ project.priority_rate|title }}
-                                                                            {% endif %}
+                                                                            {{ project.get_priority_rate_display|default:project.priority_rate|title }}
                                                                         </span>
                                                                     {% else %}
                                                                         <span class="text-muted">N/A</span>
@@ -245,7 +255,6 @@
                                                             </tr>
                                                         </tbody>
                                                     </table>
-                                                
                                                 </div>
                                                 <div class="modal-footer">
                                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -254,24 +263,22 @@
                                         </div>   
                                     </div>
                                     
-                                    <!-- Month cells -->
+                                    <!-- Month cells with proper tooltip -->
                                     {% for month_num in "123456789012"|make_list %}
-                                    <div class="month-cell" data-month="{{ month_num }}">
-                                        {% if project|is_active_in_month:month_num %}
-                                        <div class="project-bar status-{{ project.status|lower|slugify }}" 
-                                             data-bs-toggle="tooltip"
-                                             data-bs-placement="top"
-                                             data-bs-html="true"
-                                             title="<strong>{{ project.name }}</strong><br/>
-                                                    Developer: {{ project.get_developers_display|default:'N/A' }}<br/>
-                                                    System Analyst: {{ project.get_system_analysts_display|default:'N/A' }}<br/>
-                                                    Status: {{ project.get_status_display|default:'N/A' }}<br/>
-                                                    Start: {{ project.start_date|default:'N/A' }}<br/>
-                                                    End: {{ project.end_date|default:'N/A' }}<br/>
-                                                    Beneficiary Division: {{ project.beneficiary_division_section.name|default:'N/A' }}">
+                                        {% is_active_in_month project forloop.counter as is_active %}
+                                        <div class="month-cell" data-month="{{ forloop.counter }}">
+                                            {% if is_active %}
+                                                <div class="project-bar status-{{ project.status|lower|slugify }}" 
+                                                    data-bs-toggle="tooltip"
+                                                    data-bs-placement="top"
+                                                    data-bs-html="true"
+                                                    title="<strong>{{ project.name }}</strong><br/>
+                                                            Status: {{ project.get_status_display|default:'N/A' }}<br/>
+                                                            Start: {{ project.start_date|default:'N/A' }}<br/>
+                                                            End: {{ project.end_date|default:'N/A' }}">
+                                                </div>
+                                            {% endif %}
                                         </div>
-                                        {% endif %}
-                                    </div>
                                     {% endfor %}
                                 </div>
                                 {% endfor %}
@@ -285,7 +292,7 @@
                         <i class="bi bi-info-circle me-2"></i>
                         <h5>No projects found</h5>
                         <p class="mb-2">Try adjusting your filter criteria or clear all filters to see all projects.</p>
-                        <a href="{% url 'projects-timeline' %}" class="btn btn-primary btn-sm">
+                        <a href="{% url 'projects-timeline' %}?year={{ selected_year }}" class="btn btn-primary btn-sm">
                             Clear Filters
                         </a>
                     </div>
@@ -297,32 +304,56 @@
 </div>
 
 <script>
-    // Pass Django URLs to JavaScript
-    const AJAX_URLS = {
-        objectives: "{% url 'get-objectives-ajax' %}",
-        initiatives: "{% url 'get-initiatives-ajax' %}"
-    };
+// Year Navigation Function - FIXED
+function changeYear(direction) {
+    const currentYear = parseInt({{ selected_year }});  
+    const newYear = currentYear + direction;
     
-    // Get CSRF token for AJAX requests
-    function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
+    // Get current URL parameters
+    const url = new URL(window.location);
+    url.searchParams.set('year', newYear);
+    
+    // Navigate to new URL
+    window.location.href = url.toString();
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', function(e) {
+    // Ctrl + Arrow keys to change year
+    if (e.ctrlKey) {
+        if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            changeYear(-1);
+        } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            changeYear(1);
+        }
+    }
+});
+
+// CSRF Token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
             }
         }
-        return cookieValue;
     }
-    
-    const csrftoken = getCookie('csrftoken');
-</script>
+    return cookieValue;
+}
 
-<script>
+const csrftoken = getCookie('csrftoken');
+
+const AJAX_URLS = {
+    objectives: "{% url 'get-objectives-ajax' %}",
+    initiatives: "{% url 'get-initiatives-ajax' %}"
+};
+
 document.addEventListener('DOMContentLoaded', function() {
     const perspectiveSelect = document.getElementById('perspective');
     const objectiveSelect = document.getElementById('objective');
@@ -330,16 +361,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const objectiveLoading = document.getElementById('objective-loading');
     const initiativeLoading = document.getElementById('initiative-loading');
 
-    // Store original options for fallback
-    const originalObjectives = Array.from(objectiveSelect.options);
-    const originalInitiatives = Array.from(initiativeSelect.options);
-
     function toggleLoading(element, show) {
         element.classList.toggle('d-none', !show);
     }
 
-    function populateSelect(selectElement, options, valueField = 'id', textField = 'name') {
-        // Keep the first option (All...)
+    function populateSelect(selectElement, options, valueField, textField) {
         const firstOption = selectElement.options[0].cloneNode(true);
         selectElement.innerHTML = '';
         selectElement.appendChild(firstOption);
@@ -350,16 +376,11 @@ document.addEventListener('DOMContentLoaded', function() {
             optionElement.textContent = option[textField];
             selectElement.appendChild(optionElement);
         });
-
-        // Trigger change event to update dependent dropdowns
-        selectElement.dispatchEvent(new Event('change'));
     }
 
-    function makeAjaxRequest(url, params = {}) {
+    function makeAjaxRequest(url, params) {
         const urlParams = new URLSearchParams(params);
-        const fullUrl = `${url}?${urlParams.toString()}`;
-        
-        return fetch(fullUrl, {
+        return fetch(`${url}?${urlParams}`, {
             method: 'GET',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
@@ -367,117 +388,47 @@ document.addEventListener('DOMContentLoaded', function() {
                 'Content-Type': 'application/json',
             },
             credentials: 'same-origin'
-        })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            return response.json();
-        });
+        }).then(r => r.json());
     }
 
-    // Handle perspective change
     perspectiveSelect.addEventListener('change', function() {
         const perspectiveId = this.value;
-        
-        // Reset dependent dropdowns
         objectiveSelect.innerHTML = '<option value="">All Objectives</option>';
         initiativeSelect.innerHTML = '<option value="">All Initiatives</option>';
         
         if (perspectiveId) {
             toggleLoading(objectiveLoading, true);
-            
-            makeAjaxRequest(AJAX_URLS.objectives, { perspective_id: perspectiveId })
+            makeAjaxRequest(AJAX_URLS.objectives, {perspective_id: perspectiveId})
                 .then(data => {
                     if (data.success && data.objectives) {
-                        populateSelect(
-                            objectiveSelect, 
-                            data.objectives, 
-                            'id', 
-                            'strategic_objective_name'
-                        );
-                    } else {
-                        console.error('Invalid response structure:', data);
+                        populateSelect(objectiveSelect, data.objectives, 'id', 'strategic_objective_name');
                     }
                 })
-                .catch(error => {
-                    console.error('Error fetching objectives:', error);
-                    // Show user-friendly error message
-                    const errorOption = document.createElement('option');
-                    errorOption.value = '';
-                    errorOption.textContent = 'Error loading objectives';
-                    errorOption.disabled = true;
-                    objectiveSelect.appendChild(errorOption);
-                })
-                .finally(() => {
-                    toggleLoading(objectiveLoading, false);
-                });
+                .finally(() => toggleLoading(objectiveLoading, false));
         }
     });
 
-    // Handle objective change
     objectiveSelect.addEventListener('change', function() {
         const objectiveId = this.value;
-        
-        // Reset dependent dropdown
         initiativeSelect.innerHTML = '<option value="">All Initiatives</option>';
         
         if (objectiveId) {
             toggleLoading(initiativeLoading, true);
-            
-            makeAjaxRequest(AJAX_URLS.initiatives, { objective_id: objectiveId })
+            makeAjaxRequest(AJAX_URLS.initiatives, {objective_id: objectiveId})
                 .then(data => {
                     if (data.success && data.initiatives) {
-                        populateSelect(
-                            initiativeSelect, 
-                            data.initiatives, 
-                            'id', 
-                            'strategic_initiative_name'
-                        );
-                    } else {
-                        console.error('Invalid response structure:', data);
+                        populateSelect(initiativeSelect, data.initiatives, 'id', 'strategic_initiative_name');
                     }
                 })
-                .catch(error => {
-                    console.error('Error fetching initiatives:', error);
-                    // Show user-friendly error message
-                    const errorOption = document.createElement('option');
-                    errorOption.value = '';
-                    errorOption.textContent = 'Error loading initiatives';
-                    errorOption.disabled = true;
-                    initiativeSelect.appendChild(errorOption);
-                })
-                .finally(() => {
-                    toggleLoading(initiativeLoading, false);
-                });
+                .finally(() => toggleLoading(initiativeLoading, false));
         }
     });
 
-    // Handle form reset
-    document.querySelector('a[href*="projects-timeline"]').addEventListener('click', function(e) {
-        // Only prevent default if it's a reset action
-        const currentUrl = new URL(window.location.href);
-        const targetUrl = new URL(this.href, window.location.origin);
-        
-        if (currentUrl.pathname === targetUrl.pathname && currentUrl.search !== '') {
-            e.preventDefault();
-            // Reset form and redirect
-            perspectiveSelect.selectedIndex = 0;
-            objectiveSelect.innerHTML = originalObjectives[0].outerHTML;
-            initiativeSelect.innerHTML = originalInitiatives[0].outerHTML;
-            window.location.href = targetUrl.href;
-        }
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
     });
-
-    // Auto-submit form on selection change (optional)
-    // Uncomment these lines if you want the form to submit automatically
-    /*
-    initiativeSelect.addEventListener('change', function() {
-        if (this.value) {
-            document.getElementById('filterForm').submit();
-        }
-    });
-    */
 });
 </script>
 
@@ -488,42 +439,6 @@ document.addEventListener('DOMContentLoaded', function() {
 .card-header h5 {
     font-size: 15px;
     font-weight: 600;
-}
-
-.spinner-border-sm {
-    width: 1rem;
-    height: 1rem;
-}
-
-.position-relative {
-    position: relative;
-}
-
-.form-select:disabled {
-    background-color: #f8f9fa;
-    opacity: 0.65;
-}
-
-/* Loading state styles */
-.loading .form-select {
-    background-image: none;
-    padding-right: 3.5rem;
-}
-
-.stat-number {
-    font-size: 1.5rem;
-    font-weight: 700;
-}
-
-.stat-label {
-    font-size: 0.8rem;
-    color: #666;
-    font-weight: 500;
-}
-
-/* Add spacing between legend and calendar */
-.row:has(.calendar-container) {
-    margin-top: 2rem;
 }
 
 .calendar-container {
@@ -595,7 +510,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 .month-cell {
     padding: 10px 8px;
-    border-right: 1px solid #f1f3f4;
+    border-right: 1px solid #dcdfe1ff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -616,45 +531,32 @@ document.addEventListener('DOMContentLoaded', function() {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
-/* Calendar Cell Status Colors (Different from legend) */
+/* Status colors */
 .status-completed {
-    background-color: #28a745; /* Green */
+    background-color: #28a745;
 }
 
 .status-in_progress, .status-in-progress {
-    background-color: #007bff; /* Blue */
+    background-color: #20B2AA;
 }
 
 .status-incoming {
-    background-color: #fd7e14; /* Orange */
+    background-color: #fd7e14;
 }
 
 .status-delayed {
-    background-color: #dc3545; /* Red */
+    background-color: #dc3545;
 }
 
 .status-outgoing {
-    background-color: #ffc107; /* Amber */
+    background-color: #ffc107;
 }
 
-/* Legend Colors (Only 4 statuses) */
-.legend-color.status-completed {
-    background-color: #28a745; /* Green - On Schedule */
+/* FIXED: On-hold status now shows gray */
+.status-on-hold, .status-on_hold {
+    background-color: #6c757d !important;
 }
 
-.legend-color.status-in_progress {
-    background-color: #ffc107; /* Yellow - Partly on Schedule */
-}
-
-.legend-color.status-incoming {
-    background-color: #fd7e14; /* Orange - Almost off Schedule */
-}
-
-.legend-color.status-delayed {
-    background-color: #dc3545; /* Red - Out of Schedule */
-}
-
-/* Legend */
 .legend-item {
     display: flex;
     align-items: center;
@@ -668,57 +570,32 @@ document.addEventListener('DOMContentLoaded', function() {
     display: inline-block;
 }
 
-/* Responsive */
-@media (max-width: 1200px) {
-    .calendar-header,
-    .project-row {
-        grid-template-columns: 250px repeat(12, 60px);
-    }
-    
-    .project-name {
-        font-size: 0.8rem;
-    }
+.legend-color.status-completed {
+    background-color: #28a745;
 }
 
-@media (max-width: 768px) {
-    .calendar-header,
-    .project-row {
-        grid-template-columns: 200px repeat(12, 50px);
-    }
-    
-    .project-header-cell,
-    .month-header-cell {
-        padding: 0.75rem 0.5rem;
-        font-size: 0.8rem;
-    }
-    
-    .month-cell {
-        padding: 8px 4px;
-        min-height: 50px;
-    }
-    
-    .project-bar {
-        height: 20px;
-    }
+.legend-color.status-in_progress {
+    background-color: #20B2AA;
+}
+
+.legend-color.status-incoming {
+    background-color: #fd7e14;
+}
+
+.legend-color.status-delayed {
+    background-color: #dc3545;
+}
+
+/* FIXED: Added on-hold to legend */
+.legend-color.status-on-hold {
+    background-color: #6c757d;
+}
+
+/* Tooltip styling */
+.tooltip-inner {
+    max-width: 300px;
+    text-align: left;
+    padding: 10px;
 }
 </style>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize tooltips
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl);
-    });
-    
-    // Auto-submit form on select changes (optional)
-    const selects = document.querySelectorAll('#filterForm select');
-    selects.forEach(select => {
-        select.addEventListener('change', function() {
-            // Optionally auto-submit the form
-            // document.getElementById('filterForm').submit();
-        });
-    });
-});
-</script>
 {% endblock %}

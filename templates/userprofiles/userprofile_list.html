@@ -67,7 +67,7 @@
                                 <i class="bi bi-person-circle text-primary me-2" style="font-size: 2rem;"></i>
                                 <div>
                                     <div class="fw">
-                                        <a href="{% url 'userprofile-detail' profile.pk %}" class="text-decoration-none">
+                                        <a href="{% url 'userprofile-detail' profile.reference %}" class="text-decoration-none">
                                             {{ profile.user.get_full_name|default:profile.user.username }}
                                         </a>
                                     </div>
@@ -108,13 +108,13 @@
                         <td>{{ profile.specialization|default:"Not specified" }}</td>
                         <td>
                             <div class="btn-group" role="group">
-                                <a href="{% url 'userprofile-detail' profile.pk %}" class="btn btn-sm btn-outline-info" title="View">
+                                <a href="{% url 'userprofile-detail' profile.reference %}" class="btn btn-sm btn-outline-info" title="View">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{% url 'userprofile-update' profile.pk %}" class="btn btn-sm btn-outline-warning" title="Edit">
+                                <a href="{% url 'userprofile-update' profile.reference %}" class="btn btn-sm btn-outline-warning" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="{% url 'userprofile-delete' profile.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <a href="{% url 'userprofile-delete' profile.reference %}" class="btn btn-sm btn-outline-danger" title="Delete">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>

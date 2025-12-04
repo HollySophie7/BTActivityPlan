@@ -52,11 +52,11 @@
                     <tr>
                         <td>
                             {% if type == 'division' %}
-                            <a href="{% url 'division-detail' division.pk %}" class="text-decoration-none fw">
+                            <a href="{% url 'division-detail' division.reference %}" class="text-decoration-none fw">
                                 {{ division.get_name_display }}
                             </a>
                             {% elif type == 'beneficiary' %}
-                            <a href="{% url 'beneficiarydiv-detail' division.pk %}" class="text-decoration-none fw">
+                            <a href="{% url 'beneficiarydiv-detail' division.reference %}" class="text-decoration-none fw">
                                 {{ division.get_name_display }}
                             </a>
                             {% endif %}
@@ -67,23 +67,23 @@
                         <td>
                             <div class="btn-group" role="group">
                                 {% if type == 'division' %}
-                                <a href="{% url 'division-detail' division.pk %}" class="btn btn-sm btn-outline-info">
+                                <a href="{% url 'division-detail' division.reference %}" class="btn btn-sm btn-outline-info">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{% url 'division-update' division.pk %}" class="btn btn-sm btn-outline-warning">
+                                <a href="{% url 'division-update' division.reference %}" class="btn btn-sm btn-outline-warning">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="{% url 'division-delete' division.pk %}" class="btn btn-sm btn-outline-danger">
+                                <a href="{% url 'division-delete' division.reference %}" class="btn btn-sm btn-outline-danger">
                                     <i class="bi bi-trash"></i>
                                 </a>
                                 {% elif type == 'beneficiary' %}
-                                <a href="{% url 'beneficiarydiv-detail' division.pk %}" class="btn btn-sm btn-outline-info">
+                                <a href="{% url 'beneficiarydiv-detail' division.reference %}" class="btn btn-sm btn-outline-info">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{% url 'beneficiarydiv-update' division.pk %}" class="btn btn-sm btn-outline-warning">
+                                <a href="{% url 'beneficiarydiv-update' division.reference %}" class="btn btn-sm btn-outline-warning">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="{% url 'beneficiarydiv-delete' division.pk %}" class="btn btn-sm btn-outline-danger">
+                                <a href="{% url 'beneficiarydiv-delete' division.reference %}" class="btn btn-sm btn-outline-danger">
                                     <i class="bi bi-trash"></i>
                                 </a>
                                 {% endif %}
@@ -96,7 +96,7 @@
                             <div class="text-muted">
                                 <i class="bi bi-building display-6"></i>
                                 <p class="mt-2">No divisions found</p>
-                                <a href="{% url 'division-create' %}" class="btn btn-primary">
+                                <a href="{% url 'beneficiarydiv-create' %}" class="btn btn-primary">
                                     <i class="bi bi-plus-circle me-2"></i>Create First Division
                                 </a>
                             </div>

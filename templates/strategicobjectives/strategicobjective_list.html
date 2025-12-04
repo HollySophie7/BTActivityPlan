@@ -31,13 +31,13 @@
                     {% for objective in objectives %}
                     <tr>
                         <td>
-                            <a href="{% url 'strategicobjective-detail' objective.pk %}" class="text-decoration-none">
+                            <a href="{% url 'strategicobjective-detail' objective.reference %}" class="text-decoration-none">
                                 {{ objective.strategic_objective_name }}
                             </a>
                         </td>
                         <td>
                             {% if objective.perspective %}
-                                <a href="{% url 'perspective-detail' objective.perspective.pk %}" class="text-decoration-none">
+                                <a href="{% url 'perspective-detail' objective.perspective.reference %}" class="text-decoration-none">
                                     {{ objective.perspective.name }}
                                 </a>
                             {% else %}
@@ -46,13 +46,13 @@
                         </td>
                         <td>
                             <div class="btn-group" role="group">
-                                <a href="{% url 'strategicobjective-detail' objective.pk %}" class="btn btn-sm btn-outline-info">
+                                <a href="{% url 'strategicobjective-detail' objective.reference %}" class="btn btn-sm btn-outline-info">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{% url 'strategicobjective-update' objective.pk %}" class="btn btn-sm btn-outline-warning">
+                                <a href="{% url 'strategicobjective-update' objective.reference %}" class="btn btn-sm btn-outline-warning">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="{% url 'strategicobjective-delete' objective.pk %}" class="btn btn-sm btn-outline-danger">
+                                <a href="{% url 'strategicobjective-delete' objective.reference %}" class="btn btn-sm btn-outline-danger">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>

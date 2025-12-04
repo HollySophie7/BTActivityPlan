@@ -53,11 +53,7 @@
                             </div>
                         </td>
                         <td>
-                            <span class="badge 
-                                {% if log.action == 'CREATE' %}bg-success
-                                {% elif log.action == 'UPDATE' %}bg-warning
-                                {% elif log.action == 'DELETE' %}bg-danger
-                                {% else %}bg-info{% endif %}">
+                            <span>
                                 {{ log.action|default:"Unknown" }}
                             </span>
                         </td>

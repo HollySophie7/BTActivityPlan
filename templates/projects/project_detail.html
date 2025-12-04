@@ -19,10 +19,10 @@
                     <i class="bi bi-info-circle me-2"></i>Project Details
                 </h6>
                 <div>
-                    <a href="{% url 'project-update' project.pk %}" class="btn btn-sm btn-warning">
+                    <a href="{% url 'project-update' project.reference %}" class="btn btn-sm btn-warning">
                         <i class="bi bi-pencil me-1"></i>Edit
                     </a>
-                    <a href="{% url 'project-delete' project.pk %}" class="btn btn-sm btn-danger ms-1">
+                    <a href="{% url 'project-delete' project.reference %}" class="btn btn-sm btn-danger ms-1">
                         <i class="bi bi-trash me-1"></i>Delete
                     </a>
                 </div>
@@ -122,7 +122,7 @@
                 </div>
 
                 <div class="row mb-3">
-                    <div class="col-sm-3"><strong>Beneficiary Division:</strong></div>
+                    <div class="col-sm-3"><strong>Department:</strong></div>
                     <div class="col-sm-9">{{ project.beneficiary_division_section.name|default:"Not specified" }}</div>
                 </div>
 
@@ -151,80 +151,143 @@
 
 <div class="card mt-3">
     <div class="card-header">
-        <h5>Status Change History</h5>
+        <h5>
+            <i class="bi bi-clock-history me-2"></i>
+            Project Change History
+        </h5>
     </div>
     <div class="card-body">
-        {% with status_changes=project.status_change_requests.all %}
-            {% if status_changes %}
+        {% with change_history=project.change_requests.all %}
+            {% if change_history %}
                 <div class="table-responsive">
-                    <table class="table table-sm">
+                    <table class="table table-sm table-hover">
                         <thead>
                             <tr>
-                                <th>From</th>
-                                <th>To</th>
+                                <th>Type</th>
+                                <th>Change</th>
                                 <th>Requested By</th>
-                                <th>Approval Status</th>
-                                <th>Approved/Rejected By</th>
+                                <th>Status</th>
+                                <th>Reviewed By</th>
                                 <th>Date</th>
+                                <th>Reason</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for change in status_changes %}
+                            {% for change in change_history %}
                             <tr>
-                                <td class="px-4 py-3">
-                                    <span class="badge 
-                                    {% if change.current_status == 'completed' %}bg-success
-                                    {% elif change.current_status == 'on_hold' %}bg-secondary
-                                    {% elif change.current_status == 'delayed' %}bg-danger
-                                    {% elif change.current_status == 'in_progress' %}bg-primary
-                                    {% elif change.current_status == 'incoming' %}bg-info
-                                    {% elif change.current_status == 'outgoing' %}bg-warning
-                                    {% else %}bg-primary{% endif %}">
-                                    
-                                    {{ change.get_current_status_display }}
-                                    
-                                </span>
+                                <!-- Change Type -->
+                                <td>
+                                    <span
+                                        {% if change.change_type == 'status' %}bg-info
+                                        {% elif change.change_type == 'end_date' %}bg-warning
+                                        {% endif %}>
+                                        {{ change.get_change_type_display }}
+                                    </span>
                                 </td>
-                                <td class="px-4 py-3">
-                                    <span class="badge 
-                                    {% if change.requested_status == 'completed' %}bg-success
-                                    {% elif change.requested_status == 'on_hold' %}bg-secondary
-                                    {% elif change.requested_status == 'delayed' %}bg-danger
-                                    {% elif change.requested_status == 'in_progress' %}bg-primary
-                                    {% elif change.requested_status == 'incoming' %}bg-info
-                                    {% elif change.requested_status == 'outgoing' %}bg-warning
-                                    {% else %}bg-primary{% endif %}">
-                                    
-                                    {{ change.get_requested_status_display }}
-                                    
-                                </span>
+                                
+                                <!-- Change Details -->
+                                <td>
+                                    {% if change.change_type == 'status' %}
+                                        <span class="badge 
+                                        {% if change.current_status == 'completed' %}bg-success
+                                        {% elif change.current_status == 'on_hold' %}bg-secondary
+                                        {% elif change.current_status == 'delayed' %}bg-danger
+                                        {% elif change.current_status == 'in_progress' %}bg-primary
+                                        {% elif change.current_status == 'incoming' %}bg-info
+                                        {% elif change.current_status == 'outgoing' %}bg-warning
+                                        {% else %}bg-secondary{% endif %}">
+                                            {{ change.get_current_status_display }}
+                                        </span>
+                                        <br>
+                                        <i class="bi bi-arrow-down mx-1"></i>
+                                        <br>
+                                        <span class="badge 
+                                        {% if change.requested_status == 'completed' %}bg-success
+                                        {% elif change.requested_status == 'on_hold' %}bg-secondary
+                                        {% elif change.requested_status == 'delayed' %}bg-danger
+                                        {% elif change.requested_status == 'in_progress' %}bg-primary
+                                        {% elif change.requested_status == 'incoming' %}bg-info
+                                        {% elif change.requested_status == 'outgoing' %}bg-warning
+                                        {% else %}bg-secondary{% endif %}">
+                                            {{ change.get_requested_status_display }}
+                                        </span>
+                                    {% elif change.change_type == 'end_date' %}
+                                        <span class="text-muted">{{ change.current_end_date|date:"M d, Y" }}</span>
+                                        <i class="bi bi-arrow-right mx-1"></i>
+                                        <span class="fw-semibold">{{ change.requested_end_date|date:"M d, Y" }}</span>
+                                        {% if change.current_end_date and change.requested_end_date %}
+                                            {% with days_diff=change.requested_end_date|timesince:change.current_end_date %}
+                                                <small class="text-muted">(+{{ days_diff }})</small>
+                                            {% endwith %}
+                                        {% endif %}
+                                    {% endif %}
                                 </td>
 
-                                <td>{{ change.requested_by.get_full_name|default:change.requested_by.username }}</td>
+                                <!-- Requested By -->
+                                <td>
+                                    <small>{{ change.requested_by.get_full_name|default:change.requested_by.username }}</small>
+                                </td>
+                                
+                                <!-- Request Status -->
                                 <td>
                                     {% if change.request_status == 'pending' %}
-                                        <span class="badge bg-warning">Pending</span>
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-clock me-1"></i>Pending
+                                        </span>
                                     {% elif change.request_status == 'approved' %}
-                                        <span class="badge bg-success">Approved</span>
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle me-1"></i>Approved
+                                        </span>
                                     {% else %}
-                                        <span class="badge bg-danger">Rejected</span>
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-x-circle me-1"></i>Rejected
+                                        </span>
                                     {% endif %}
                                 </td>
+                                
+                                <!-- Reviewed By -->
                                 <td>
                                     {% if change.approved_by %}
-                                        {{ change.approved_by.get_full_name|default:change.approved_by.username }}
+                                        <small>{{ change.approved_by.get_full_name|default:change.approved_by.username }}</small>
                                     {% else %}
-                                        —
+                                        <span class="text-muted">—</span>
                                     {% endif %}
                                 </td>
-                                <td>{{ change.created_at|date:"M d, Y H:i" }}</td>
+                                
+                                <!-- Date -->
+                                <td>
+                                    <small class="text-muted">
+                                        {{ change.created_at|date:"M d, Y" }}<br>
+                                        {{ change.created_at|date:"h:i A" }}
+                                    </small>
+                                </td>
+                                
+                                <!-- Reason -->
+                                <td style="max-width: 200px;">
+                                    {% if change.reason %}
+                                        <small class="text-muted" title="{{ change.reason }}">
+                                            {{ change.reason|truncatewords:10 }}
+                                        </small>
+                                        {% if change.approval_notes %}
+                                            <br>
+                                            <small class="text-info fst-italic" title="{{ change.approval_notes }}">
+                                                Review: {{ change.approval_notes|truncatewords:8 }}
+                                            </small>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
             {% else %}
-                <p class="text-muted">No status change history available.</p>
+                <p class="text-muted mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    No change requests have been made for this project yet.
+                </p>
             {% endif %}
         {% endwith %}
     </div>

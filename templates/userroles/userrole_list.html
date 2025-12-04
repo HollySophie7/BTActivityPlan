@@ -64,7 +64,7 @@
                             <div class="d-flex align-items-center">
                                 <i class="bi bi-person-badge text-primary me-2" style="font-size: 1.5rem;"></i>
                                 <div>
-                                    <a href="{% url 'userrole-detail' role.pk %}" class="text-decoration-none fw-semibold">
+                                    <a href="{% url 'userrole-detail' role.reference %}" class="text-decoration-none fw-semibold">
                                         {{ role.name }}
                                     </a>
                                 </div>
@@ -95,13 +95,13 @@
                         <!-- Actions -->
                         <td>
                             <div class="btn-group" role="group">
-                                <a href="{% url 'userrole-detail' role.pk %}" class="btn btn-sm btn-outline-info" title="View">
+                                <a href="{% url 'userrole-detail' role.reference %}" class="btn btn-sm btn-outline-info" title="View">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{% url 'userrole-update' role.pk %}" class="btn btn-sm btn-outline-warning" title="Edit">
+                                <a href="{% url 'userrole-update' role.reference %}" class="btn btn-sm btn-outline-warning" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="{% url 'userrole-delete' role.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <a href="{% url 'userrole-delete' role.reference %}" class="btn btn-sm btn-outline-danger" title="Delete">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>

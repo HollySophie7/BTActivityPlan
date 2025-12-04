@@ -28,13 +28,13 @@
                     {% for initiative in initiatives %}
                     <tr>
                         <td>
-                            <a href="{% url 'strategicinitiative-detail' initiative.pk %}" class="text-decoration-none">
+                            <a href="{% url 'strategicinitiative-detail' initiative.reference %}" class="text-decoration-none">
                                 {{ initiative.strategic_initiative_name|truncatechars:100 }}
                             </a>
                         </td>
                         <td>
                             {% if initiative.strategic_objective %}
-                                <a href="{% url 'strategicobjective-detail' initiative.strategic_objective.pk %}" class="text-decoration-none">
+                                <a href="{% url 'strategicobjective-detail' initiative.strategic_objective.reference %}" class="text-decoration-none">
                                     {{ initiative.strategic_objective.strategic_objective_name|truncatechars:80 }}
                                 </a>
                             {% else %}
@@ -43,7 +43,7 @@
                         </td>
                         <td>
                             {% if initiative.strategic_objective.perspective %}
-                                <a href="{% url 'perspective-detail' initiative.strategic_objective.perspective.pk %}" class="text-decoration-none">
+                                <a href="{% url 'perspective-detail' initiative.strategic_objective.perspective.reference %}" class="text-decoration-none">
                                     {{ initiative.strategic_objective.perspective.name }}
                                 </a>
                             {% else %}
@@ -59,13 +59,13 @@
                         </td>
                         <td>
                             <div class="btn-group">
-                                <a href="{% url 'strategicinitiative-detail' initiative.pk %}" class="btn btn-sm btn-outline-info">
+                                <a href="{% url 'strategicinitiative-detail' initiative.reference %}" class="btn btn-sm btn-outline-info">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{% url 'strategicinitiative-update' initiative.pk %}" class="btn btn-sm btn-outline-warning">
+                                <a href="{% url 'strategicinitiative-update' initiative.reference %}" class="btn btn-sm btn-outline-warning">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="{% url 'strategicinitiative-delete' initiative.pk %}" class="btn btn-sm btn-outline-danger">
+                                <a href="{% url 'strategicinitiative-delete' initiative.reference %}" class="btn btn-sm btn-outline-danger">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>

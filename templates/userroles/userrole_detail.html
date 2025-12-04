@@ -84,7 +84,7 @@
                                         <i class="bi bi-x-circle text-danger me-2"></i>
                                     {% endif %}
                                     <div>
-                                        <a href="{% url 'userpermission-detail' permission.pk %}" class="text-decoration-none">
+                                        <a href="{% url 'userpermission-detail' permission.reference %}" class="text-decoration-none">
                                             {{ permission.name }}
                                         </a>
                                         <br>
@@ -110,10 +110,10 @@
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
-                    <a href="{% url 'userrole-update' role.pk %}" class="btn btn-warning">
+                    <a href="{% url 'userrole-update' role.reference %}" class="btn btn-warning">
                         <i class="bi bi-pencil me-2"></i>Edit Role
                     </a>
-                    <a href="{% url 'userrole-delete' role.pk %}" class="btn btn-danger">
+                    <a href="{% url 'userrole-delete' role.reference %}" class="btn btn-danger">
                         <i class="bi bi-trash me-2"></i>Delete Role
                     </a>
                     <a href="{% url 'userrole-list' %}" class="btn btn-secondary">
@@ -135,7 +135,7 @@
                     <ul class="list-unstyled">
                         {% for profile in role.roles.all %}
                             <li class="mb-1">
-                                <a href="{% url 'userprofile-detail' profile.pk %}" class="text-decoration-none">
+                                <a href="{% url 'userprofile-detail' profile.reference %}" class="text-decoration-none">
                                     <i class="bi bi-person me-1"></i>{{ profile.user.get_full_name|default:profile.user.username }}
                                 </a>
                             </li>

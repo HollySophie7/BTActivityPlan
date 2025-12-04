@@ -92,14 +92,22 @@ class StrategicInitiativeForm(ModelForm):
             field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-control"
 
 class ProjectForm(forms.ModelForm):
-
-     # 1. ADD THE REASON FIELD (Mandatory for the view logic to work)
+    # Status change reason field (for System Analysts with change_status permission)
     status_change_reason = forms.CharField(
         max_length=255, 
         required=False, 
         widget=forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
         label='Reason for Status Change',
-        help_text="Provide a detailed reason for the requested status change (required for System Analysts)."
+        help_text="Provide a detailed reason for the requested status change."
+    )
+    
+    # End date change reason field (for users with adjust_end_date permission)
+    end_date_change_reason = forms.CharField(
+        max_length=255, 
+        required=False, 
+        widget=forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
+        label='Reason for End Date Change',
+        help_text='Provide a reason for the end date adjustment (required for extensions beyond 30 days).'
     )
     
     developer = forms.ModelMultipleChoiceField(
@@ -113,13 +121,14 @@ class ProjectForm(forms.ModelForm):
         widget=forms.SelectMultiple(attrs={'class': 'form-select'}),
         required=False
     )
+    
     class Meta:
         model = Project
         fields = [
             'project_name', 'developer', 'system_analyst', 'start_date', 
-
-            'end_date', 'status', 'status_change_reason', 'priority_rate', 'progress', 'strategic_initiative',
-            'beneficiary_division_section', 'description'
+            'end_date', 'status', 'status_change_reason', 'priority_rate', 
+            'progress', 'strategic_initiative', 'beneficiary_division_section', 
+            'description', 'end_date_change_reason'
         ]
         widgets = {
             'start_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-lg'}),
@@ -134,48 +143,70 @@ class ProjectForm(forms.ModelForm):
             'strategic_initiative': forms.Select(attrs={'class': 'form-select form-select-lg'}),
             'beneficiary_division_section': forms.Select(attrs={'class': 'form-select form-select-lg'}),
             'description': forms.Textarea(attrs={'class': 'form-control form-control-lg', 'rows': 3}),
+            'end_date_change_reason': forms.Textarea(attrs={'class': 'form-control form-control-lg', 'rows': 3}),
         }
 
-        # 2. FIX: Accept custom arguments from ProjectUpdateView.get_form_kwargs
     def __init__(self, *args, **kwargs):
-        # Pop custom arguments before calling the parent constructor to fix TypeError
+        # Pop custom arguments before calling the parent constructor
         self.user = kwargs.pop('user', None)
         self.original_status = kwargs.pop('original_status', None)
+        self.original_end_date = kwargs.pop('original_end_date', None)  # ✅ Added this
         
         super().__init__(*args, **kwargs)
 
-        # Re-order fields to place the reason field right after status
-        # This is optional but improves form layout logic
-        current_fields = list(self.fields)
-        if 'status_change_reason' in self.fields:
-             current_fields.remove('status_change_reason')
-             status_index = current_fields.index('status')
-             current_fields.insert(status_index + 1, 'status_change_reason')
-             self.field_order = current_fields
+        # Re-order fields to place reason fields right after their respective fields
+        current_fields = list(self.fields.keys())
+        
+        # Move status_change_reason after status
+        if 'status_change_reason' in current_fields and 'status' in current_fields:
+            current_fields.remove('status_change_reason')
+            status_index = current_fields.index('status')
+            current_fields.insert(status_index + 1, 'status_change_reason')
+        
+        # Move end_date_change_reason after end_date ✅ Added this
+        if 'end_date_change_reason' in current_fields and 'end_date' in current_fields:
+            current_fields.remove('end_date_change_reason')
+            end_date_index = current_fields.index('end_date')
+            current_fields.insert(end_date_index + 1, 'end_date_change_reason')
+        
+        # Apply the new field order
+        self.order_fields(current_fields)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        end_date = cleaned_data.get('end_date')
+        start_date = cleaned_data.get('start_date')
+        
+        # Validate end_date is not before start_date
+        if end_date and start_date and end_date < start_date:
+            self.add_error('end_date', f"End date cannot be before start date ({start_date})")
+        
+        # Check if end_date changed significantly
+        if self.original_end_date and end_date and self.original_end_date != end_date:
+            days_extended = (end_date - self.original_end_date).days
+            end_date_change_reason = cleaned_data.get('end_date_change_reason', '').strip()
+            
+            # If extending by more than 30 days, require a detailed reason
+            if days_extended > 30 and len(end_date_change_reason) < 10:
+                self.add_error(
+                    'end_date_change_reason', 
+                    'A detailed reason (minimum 10 characters) is required for extensions beyond 30 days.'
+                )
+        
+        return cleaned_data
 
     def save(self, commit=True):
         # Get the instance from the parent's save method, but don't commit yet
         instance = super().save(commit=False)
-
-        # Perform custom actions or modify the instance here
-        # For example, setting a field based on other form data
-        if 'status' in self.cleaned_data:
-            new_status = self.cleaned_data['status']
-            if self.original_status != new_status and str(new_status) in ['completed', 'on_hold', 'delayed']:
-                reason = self.cleaned_data.get('status_change_reason', '')
-                StatusChangeRequest.objects.create(
-                    project=instance,
-                    requested_by=self.user,
-                    current_status=self.original_status,
-                    requested_status=new_status,
-                    reason=reason
-                )
-
+        
+        # ✅ Removed the ProjectChangeRequest creation logic from here
+        # The view's form_valid() method now handles all change request creation
+        # This is better separation of concerns - the form validates, the view decides on permissions
+        
         # Save the instance if commit is True
         if commit:
             instance.save()
-            # If you have ManyToMany fields and commit=False was used initially,
-            # you'll need to save them separately after the instance is saved.
+            # Save ManyToMany fields
             self.save_m2m()
 
         return instance
