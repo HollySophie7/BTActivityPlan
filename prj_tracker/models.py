@@ -90,7 +90,7 @@ def create_or_update_user_profile(sender, instance, created, **kwargs):
     if created:
         UserProfile.objects.create(user=instance)  # Create a UserProfile for the new user
     else:
-        # Only save if profile exists (to avoid errors)
+        # Only save if profile exists to avoid errors
         if hasattr(instance, 'profile'):
             instance.profile.save()
 
@@ -195,7 +195,7 @@ class Project( models.Model):
     system_analyst = models.ManyToManyField(User, related_name='ba_projects', blank=True)
     start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
-    progress = models.DecimalField(decimal_places=2, max_digits=4, default=0.00, blank=True, null=True)
+    progress = models.DecimalField(decimal_places=2, max_digits=5, default=0.00, blank=True, null=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='incoming')
     status_change_reason = models.TextField(blank=True, null=True)
     priority_rate = models.CharField(max_length=20, blank=True, null=True, choices=PRIORITY_RATE_CHOICES)
@@ -209,6 +209,14 @@ class Project( models.Model):
     reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
 
    
+    def save(self, *args, **kwargs):
+        if self.status == 'completed':
+            if self.progress:
+                progress_value = float(self.progress)
+                if progress_value < 100:
+                    self.status = 'in_progress'
+        super().save(*args, **kwargs)
+
     # Display methods for ManyToMany fields
     def get_developers_display(self):
         """Return formatted string of all developers"""
@@ -404,20 +412,20 @@ class WeeklyProjectUpdate(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
 
-class ProjectProgress(models.Model):
-    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='progress_tracking')
-    month = models.CharField(max_length=3, choices=[
-        ('Jan', 'January'), ('Feb', 'February'), ('Mar', 'March'),
-        ('Apr', 'April'), ('May', 'May'), ('Jun', 'June'),
-        ('Jul', 'July'), ('Aug', 'August'), ('Sep', 'September'),
-        ('Oct', 'October'), ('Nov', 'November'), ('Dec', 'December')
-    ])
-    year = models.IntegerField(default=2025)
-    status = models.CharField(max_length=20, choices=Project.STATUS_CHOICES, default='incoming')
-    notes = models.TextField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+# class ProjectProgress(models.Model):
+#     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='progress_tracking')
+#     month = models.CharField(max_length=3, choices=[
+#         ('Jan', 'January'), ('Feb', 'February'), ('Mar', 'March'),
+#         ('Apr', 'April'), ('May', 'May'), ('Jun', 'June'),
+#         ('Jul', 'July'), ('Aug', 'August'), ('Sep', 'September'),
+#         ('Oct', 'October'), ('Nov', 'November'), ('Dec', 'December')
+#     ])
+#     year = models.IntegerField(default=2025)
+#     status = models.CharField(max_length=20, choices=Project.STATUS_CHOICES, default='incoming')
+#     notes = models.TextField(blank=True, null=True)
+#     created_at = models.DateTimeField(auto_now_add=True)
+#     updated_at = models.DateTimeField(auto_now=True)
+#     reference = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     
 class AuditLog(models.Model):
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)

@@ -139,7 +139,7 @@ class ProjectForm(forms.ModelForm):
             'status': forms.Select(attrs={'class': 'form-select form-select-lg'}),
             'status_change_reason': forms.Textarea(attrs={'class': 'form-control form-control-lg', 'rows': 3}),
             'priority_rate': forms.Select(attrs={'class': 'form-select form-select-lg'}),
-            'progress': forms.NumberInput(attrs={'class': 'form-control form-control-lg', 'min': '0', 'max': '100', 'step': '0.01'}),
+            'progress': forms.NumberInput(attrs={'class': 'form-control form-control-lg', 'min': '0', 'max': '100.00', 'step': '0.01'}),
             'strategic_initiative': forms.Select(attrs={'class': 'form-select form-select-lg'}),
             'beneficiary_division_section': forms.Select(attrs={'class': 'form-select form-select-lg'}),
             'description': forms.Textarea(attrs={'class': 'form-control form-control-lg', 'rows': 3}),
@@ -176,6 +176,7 @@ class ProjectForm(forms.ModelForm):
         cleaned_data = super().clean()
         end_date = cleaned_data.get('end_date')
         start_date = cleaned_data.get('start_date')
+        cleaned_data['progress'] = self.data.get('progress')
         
         # Validate end_date is not before start_date
         if end_date and start_date and end_date < start_date:
@@ -192,8 +193,12 @@ class ProjectForm(forms.ModelForm):
                     'end_date_change_reason', 
                     'A detailed reason (minimum 10 characters) is required for extensions beyond 30 days.'
                 )
-        
+        print(cleaned_data, "((((((((( CLEANED DATA )))))))))")
+        print(self.errors)
         return cleaned_data
+    
+    def clean_progress(self):
+        print(self.errors)
 
     def save(self, commit=True):
         # Get the instance from the parent's save method, but don't commit yet
@@ -370,16 +375,16 @@ class UserAndUserProfileForm(forms.Form):
             # If this is a create form, add username and field
             self.fields['username'] = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control'}))
 
-class ProjectProgressForm(ModelForm):
-    class Meta:
-        model = ProjectProgress
-        fields = ['project', 'month', 'year', 'status', 'notes']
+# class ProjectProgressForm(ModelForm):
+#     class Meta:
+#         model = ProjectProgress
+#         fields = ['project', 'month', 'year', 'status', 'notes']
 
-    def __init__(self, *args, **kwargs):
-        super(ProjectProgressForm, self).__init__(*args, **kwargs)
-        self.fields['project'].queryset = Project.objects.all()
-        for field_name, field in self.fields.items():
-            field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-control"
+#     def __init__(self, *args, **kwargs):
+#         super(ProjectProgressForm, self).__init__(*args, **kwargs)
+#         self.fields['project'].queryset = Project.objects.all()
+#         for field_name, field in self.fields.items():
+#             field.widget.attrs["class"] = field.widget.attrs.get("class", "") + " form-control"
 
 class WeeklyProjectUpdateForm(ModelForm):
     class Meta:

@@ -23,11 +23,11 @@ urlpatterns = [
     path('projects/export/csv/', project_export_csv, name='project-export-csv'),
     path('projects/export/pdf/', project_export_pdf, name='project-export-pdf'),
 
-    #User Export URLs
+    # User Export URLs
     path('users/export/csv/', user_export_csv, name='user-export-csv'),
     path('users/export/pdf/', user_export_pdf, name='user-export-pdf'),
 
-    #AuditLog Export URLs
+    # AuditLog Export URLs
     path('audit-logs/export/csv/', auditlog_export_csv, name='auditlog-export-csv'),
     path('audit-logs/export/pdf/', auditlog_export_pdf, name='auditlog-export-pdf'),
 
@@ -105,8 +105,8 @@ urlpatterns = [
     # Reports URLs
     path('reports/', reports_dashboard, name='reports-dashboard'),
     path('reports/export/activity-plan/', export_activity_plan_excel, name='export-activity-plan'),
-    path('reports/export/csv/', export_projects_dataframe, name='export-csv'),
+    # path('reports/export/csv/', export_projects_dataframe, name='export-csv'),
 
-    # AuditLog URLs (Read-only)
+    # AuditLog URLs
     path('audit-logs/', AuditLogListView.as_view(), name='auditlog-list'),
 ]

@@ -93,11 +93,11 @@
                                 <td class="px-4 py-3">
                                     {% if request.change_type == 'status' %}
                                         {% with status=request.current_status %}
-                                            <span class="badge 
+                                            <span class="badge fw-bold
                                             {% if status == 'completed' %}bg-success
                                             {% elif status == 'on_hold' %}bg-secondary
                                             {% elif status == 'delayed' %}bg-danger
-                                            {% elif status == 'in_progress' %}bg-primary
+                                            {% elif status == 'in_progress' %}bg-orange
                                             {% elif status == 'incoming' %}bg-info
                                             {% elif status == 'outgoing' %}bg-warning
                                             {% else %}bg-secondary{% endif %}">
@@ -116,11 +116,11 @@
                                 <td class="px-4 py-3">
                                     {% if request.change_type == 'status' %}
                                         {% with status=request.requested_status %}
-                                            <span class="badge 
+                                            <span class="badge fw-bold
                                             {% if status == 'completed' %}bg-success
                                             {% elif status == 'on_hold' %}bg-secondary
                                             {% elif status == 'delayed' %}bg-danger
-                                            {% elif status == 'in_progress' %}bg-primary
+                                            {% elif status == 'in_progress' %}bg-orange
                                             {% elif status == 'incoming' %}bg-info
                                             {% elif status == 'outgoing' %}bg-warning
                                             {% else %}bg-secondary{% endif %}">

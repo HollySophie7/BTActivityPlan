@@ -1,5 +1,3 @@
-import calendar
-from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render, redirect
 from django.db.models import Avg, Count, Q, Min, Max
 from django.utils import timezone
@@ -13,7 +11,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
 from .models import (
     Project, ProjectChangeRequest, UserProfile, StrategicObjective, Division, YearlyPlan,
-    Perspective, StrategicInitiative, ProjectProgress, AuditLog
+    Perspective, StrategicInitiative, AuditLog
 )
 
 from .forms import *
@@ -24,6 +22,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
 import json
 import csv
+import calendar
 from django.http import HttpResponse
 from django.template.loader import render_to_string
 from reportlab.lib.pagesizes import letter, A4
@@ -39,6 +38,7 @@ import pandas as pd
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
+from calendar import monthrange
 
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'dashboard.html'
@@ -89,6 +89,34 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         active_projects = Project.objects.filter(status__in=['incoming', 'in_progress']).count()  # Fixed status name
         completed_projects = Project.objects.filter(status='completed').count()
         
+        # Calculate completion rate (percentage of completed projects)
+        completion_rate = (completed_projects / total_projects * 100) if total_projects > 0 else 0
+
+        # Get current year
+        current_year = timezone.now().year
+
+        # Calculate monthly project distribution
+        monthly_data = []
+        for month in range(1, 13):
+            month_start = datetime(current_year, month, 1).date()
+            if month == 12:
+                month_end = datetime(current_year, 12, 31).date()
+            else:
+                month_end = datetime(current_year, month + 1, 1).date() - timedelta(days=1)
+            
+            # Count projects that overlap with this month
+            month_projects = Project.objects.filter(
+                Q(start_date__lte=month_end) & Q(end_date__gte=month_start)
+            ).count()
+            
+            monthly_data.append({
+                'month': datetime(current_year, month, 1).strftime('%b'),
+                'count': month_projects
+            })
+
+        # Convert monthly_data to JSON for safe template rendering
+        monthly_data_json = json.dumps(monthly_data)
+
         # Calculate overdue projects (past end_date and not completed)
         today = timezone.now().date()
         overdue_projects = Project.objects.filter(
@@ -99,8 +127,8 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         # Project status color distribution - ADD PROPER FILTERS
         green_projects = Project.objects.filter(status='completed').count()
         amber_projects = Project.objects.filter(status='in_progress').count()
-        brown_projects = Project.objects.filter(status='delayed').count()
-        red_projects = Project.objects.filter(status='outgoing').count()
+        red_projects = Project.objects.filter(status='delayed').count()
+        brown_projects = Project.objects.filter(status='outgoing').count()
         not_started_projects = Project.objects.filter(status='incoming').count()
         
         # Team workload statistics
@@ -151,7 +179,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                 objective.completion_percentage = 0
                 objective.projects_count = 0
 
-        # IMPORTANT: Add the counts to context
+        # Add the counts to context
         context.update(counts)  # This adds all the count variables
         
         context.update({
@@ -159,6 +187,9 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             'active_projects': active_projects,
             'completed_projects': completed_projects,
             'overdue_projects': overdue_projects,
+
+            'completion_rate': round(completion_rate, 1),
+            'monthly_data': monthly_data_json,
             
             'green_projects': green_projects,
             'amber_projects': amber_projects,
@@ -179,6 +210,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         })
         
         return context
+    
     
 # Project CRUD Views
 class ProjectListView(LoginRequiredMixin, ListView):
@@ -255,22 +287,92 @@ class ProjectCreateView(LoginRequiredMixin, AuditMixin, CreateView):
         return context
 
     def form_valid(self, form):
+        """
+        MODIFIED: Add maker-checker logic for 100% progress on creation
+        """
         context = self.get_context_data()
         phase_formset = context['phase_formset']
         
+        # Get permissions
+        perms = get_user_permissions(self.request.user)
+        
+        # Get the progress value from form
+        progress = float(form.cleaned_data.get('progress')) if form.cleaned_data.get('progress') else 0
+        status = form.cleaned_data.get('status')
+        
+        # ================================================================
+        # CHECK IF CREATING PROJECT WITH 100% PROGRESS (MAKER-CHECKER)
+        # ================================================================
+        creating_with_100_progress = (progress >= 100)
+        can_approve_completion = 'approve_project_completion' in perms
+        
         with transaction.atomic():
             if form.is_valid() and phase_formset.is_valid():
-                self.object = form.save()
+                # Save the project first
+                self.object = form.save(commit=False)
+                
+                # ========================================================
+                # HANDLE 100% PROGRESS ON CREATION
+                # ========================================================
+                if creating_with_100_progress:
+                    if can_approve_completion:
+                        # User has permission to create completed projects directly
+                        self.object.status = 'completed'
+                        self.object.save()
+                        
+                        messages.success(
+                            self.request,
+                            '🎉 Project created and marked as completed! (Progress: 100%)'
+                        )
+                    else:
+                        # User cannot approve completion - set status to in_progress
+                        # and create approval request
+                        original_status = self.object.status
+                        
+                        # Force status to NOT be completed
+                        if self.object.status == 'completed':
+                            self.object.status = 'in_progress'
+                        
+                        self.object.save()
+                        
+                        # Create automatic completion approval request
+                        try:
+                            ProjectChangeRequest.objects.create(
+                                project=self.object,
+                                change_type='status',
+                                requested_by=self.request.user,
+                                current_status=self.object.status,
+                                requested_status='completed',
+                                reason='Project created with 100% progress. Automatic completion request.'
+                            )
+                            
+                            messages.success(
+                                self.request,
+                                '✓ Project created successfully with 100% progress!'
+                            )
+                            messages.info(
+                                self.request,
+                                '📋 A completion approval request has been automatically created. '
+                                'The project will be marked as "Completed" once approved by a manager.'
+                            )
+                        except Exception as e:
+                            messages.error(self.request, f'Error creating completion request: {str(e)}')
+                else:
+                    # Normal creation (progress < 100%)
+                    self.object.save()
+                    messages.success(self.request, 'Project created successfully!')
+                
+                # Save the phases
                 phase_formset.instance = self.object
                 phase_formset.save()
                 
                 # AuditMixin's method to log creation
                 self.create_audit_log(action="CREATED")
 
-                messages.success(self.request, 'Project created successfully!')
                 return redirect('project-list')
             else:
                 return self.render_to_response(self.get_context_data(form=form))
+
 
 class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
     model = Project
@@ -304,9 +406,9 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
         context['user_permissions'] = perms
         context['change_status'] = 'change_status' in perms
         context['approve_change_of_status'] = 'approve_change_of_status' in perms
+        context['approve_project_completion'] = 'approve_project_completion' in perms
         context['adjust_end_date'] = 'adjust_end_date' in perms
         
-        # Get pending change requests for this project
         context['pending_change_requests'] = ProjectChangeRequest.objects.filter(
             project=self.object,
             request_status='pending'
@@ -336,10 +438,8 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
         can_approve_end_date = 'approve_end_date_change' in perms
         can_adjust_end_date = 'adjust_end_date' in perms
         
-        # Handle Status Field
         if 'status' in form.fields:
             if not can_propose_status and not can_approve_status:
-                # Read-only for users with no permissions
                 form.fields['status'].widget = forms.TextInput(
                     attrs={'readonly': 'readonly', 'class': 'form-control bg-light'}
                 )
@@ -350,7 +450,6 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
                 if 'status_change_reason' in form.fields:
                     del form.fields['status_change_reason']
             else:
-                # Make sure the reason field exists
                 if 'status_change_reason' in form.fields:
                     form.fields['status_change_reason'].required = False
                     form.fields['status_change_reason'].widget = forms.Textarea(
@@ -362,10 +461,8 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
                 else:
                     form.fields['status'].help_text = "Select the new status to request approval for."
         
-        # Handle End Date Field
         if 'end_date' in form.fields:
             if not can_adjust_end_date and not can_approve_end_date:
-                # Read-only for users with no permissions
                 form.fields['end_date'].widget = forms.DateInput(
                     attrs={'readonly': 'readonly', 'class': 'form-control bg-light', 'type': 'date'}
                 )
@@ -375,7 +472,6 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
                 if 'end_date_change_reason' in form.fields:
                     del form.fields['end_date_change_reason']
             else:
-                # Make sure the reason field exists
                 if 'end_date_change_reason' in form.fields:
                     form.fields['end_date_change_reason'].required = False
                     form.fields['end_date_change_reason'].widget = forms.Textarea(
@@ -391,41 +487,81 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
     
     def form_valid(self, form):
         """
-        CRITICAL: This method handles both direct updates AND change request creation
+        COMPLETE LOGIC: Handles all updates with maker-checker workflow
         """
-        # Get permissions
         perms = get_user_permissions(self.request.user)
-        
-        # Get the original project from database
         project = self.get_object()
         
-        # Store ORIGINAL values from database
+        # Store original values
         original_status = project.status
         original_end_date = project.end_date
+        original_progress = float(project.progress) if project.progress else 0
         
-        # Get REQUESTED values from form
+        # Get requested values
         requested_status = form.cleaned_data.get('status')
         requested_end_date = form.cleaned_data.get('end_date')
+        requested_progress = float(form.cleaned_data.get('progress')) if form.cleaned_data.get('progress') else 0
         status_change_reason = form.cleaned_data.get('status_change_reason', '')
         end_date_change_reason = form.cleaned_data.get('end_date_change_reason', '')
         
-        # Detect changes
-        status_changed = requested_status and original_status != requested_status
-        end_date_changed = requested_end_date and original_end_date != requested_end_date
+        # ==================================================================
+        # STEP 1: CHECK IF PROGRESS REACHED 100% (MAKER-CHECKER LOGIC)
+        # ==================================================================
+        progress_reached_100 = (
+            original_progress < 100 and 
+            requested_progress >= 100 and 
+            original_status != 'completed'
+        )
         
-        # ===== HANDLE STATUS CHANGE =====
-        if status_changed:
+        can_approve_completion = 'approve_project_completion' in perms
+        
+        if progress_reached_100:
+            if can_approve_completion:
+                # User has permission to directly complete
+                form.instance.status = 'completed'
+                messages.success(
+                    self.request,
+                    '🎉 Project automatically marked as completed! Progress reached 100%.'
+                )
+            else:
+                # Create approval request for completion
+                try:
+                    ProjectChangeRequest.objects.create(
+                        project=project,
+                        change_type='status',
+                        requested_by=self.request.user,
+                        current_status=original_status,
+                        requested_status='completed',
+                        reason='Progress reached 100%. Automatic completion request.'
+                    )
+                    
+                    messages.info(
+                        self.request,
+                        '✓ Progress updated to 100%! A completion approval request has been '
+                        'automatically created. The project status will change to "Completed" '
+                        'once approved by a manager.'
+                    )
+                except Exception as e:
+                    messages.error(self.request, f'Error creating completion request: {str(e)}')
+        
+        # ==================================================================
+        # STEP 2: HANDLE MANUAL STATUS CHANGES (NOT TRIGGERED BY PROGRESS)
+        # ==================================================================
+        manual_status_change = (
+            requested_status and 
+            original_status != requested_status and 
+            not progress_reached_100  # Important: Exclude progress-triggered changes
+        )
+        
+        if manual_status_change:
             can_approve = 'approve_change_of_status' in perms
             can_propose = 'change_status' in perms
             
             if can_approve:
-                # User can directly change - allow it
-                # Don't do anything - let form.save() handle it
+                # Allow direct change
                 pass
                 
             elif can_propose:
-                # User can only propose - create change request
-                
                 # Validate reason
                 if not status_change_reason or status_change_reason.strip() == '':
                     form.add_error('status_change_reason', 'Please provide a reason for the status change.')
@@ -434,9 +570,9 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
                     context['form'] = form
                     return self.render_to_response(context)
                 
-                # Create the change request
+                # Create change request
                 try:
-                    change_request = ProjectChangeRequest.objects.create(
+                    ProjectChangeRequest.objects.create(
                         project=project,
                         change_type='status',
                         requested_by=self.request.user,
@@ -445,7 +581,7 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
                         reason=status_change_reason
                     )
                     
-                    # CRITICAL: Revert the status back to original
+                    # CRITICAL: Revert status to original
                     form.instance.status = original_status
                     
                     messages.info(
@@ -461,19 +597,21 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
                 context = self.get_context_data()
                 context['form'] = form
                 return self.render_to_response(context)
-        # ===== HANDLE END DATE CHANGE =====
+        
+        # ==================================================================
+        # STEP 3: HANDLE END DATE CHANGES
+        # ==================================================================
+        end_date_changed = requested_end_date and original_end_date != requested_end_date
+        
         if end_date_changed:
             can_approve = 'approve_end_date_change' in perms
             can_adjust = 'adjust_end_date' in perms
             
             if can_approve:
-                # User can directly change - allow it
-                # Don't do anything - let form.save() handle it
+                # Allow direct change
                 pass
                 
             elif can_adjust:
-                # User can only adjust - create change request
-                
                 # Validation
                 errors = []
                 if requested_end_date and requested_end_date < project.start_date:
@@ -492,9 +630,9 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
                     context['form'] = form
                     return self.render_to_response(context)
                 
-                # Create the change request
+                # Create change request
                 try:
-                    change_request = ProjectChangeRequest.objects.create(
+                    ProjectChangeRequest.objects.create(
                         project=project,
                         change_type='end_date',
                         requested_by=self.request.user,
@@ -503,7 +641,7 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
                         reason=end_date_change_reason or 'End date adjustment'
                     )
                     
-                    # CRITICAL: Revert the end date back to original
+                    # CRITICAL: Revert end date to original
                     form.instance.end_date = original_end_date
                     
                     messages.info(
@@ -520,7 +658,9 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
                 context['form'] = form
                 return self.render_to_response(context)
         
-        # ===== SAVE THE FORM =====
+        # ==================================================================
+        # STEP 4: SAVE THE FORM
+        # ==================================================================
         context = self.get_context_data()
         phase_formset = context['phase_formset']
         
@@ -533,13 +673,13 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
                 phase_formset.instance = self.object
                 phase_formset.save()
                 
-                # AuditMixin's method to log creation
+                # Create audit log
                 self.create_audit_log(action="UPDATED")
 
                 # Show appropriate success message
-                if not status_changed and not end_date_changed:
+                if not progress_reached_100 and not manual_status_change and not end_date_changed:
                     messages.success(self.request, 'Project updated successfully!')
-                elif (status_changed and 'approve_change_of_status' in perms) or \
+                elif (manual_status_change and 'approve_change_of_status' in perms) or \
                      (end_date_changed and 'approve_end_date_change' in perms):
                     messages.success(self.request, 'Project updated successfully!')
                 
@@ -1695,15 +1835,11 @@ class ProjectChangeRequestListView(LoginRequiredMixin, ListView):
 class ApproveChangeRequestView(LoginRequiredMixin, View):
     """
     Unified view to approve any type of change request
+    WITH MAKER-CHECKER FOR COMPLETION
     """
     
     def post(self, request, reference):
         perms = get_user_permissions(request.user)
-        
-        # Check permission
-        if 'approve_change_of_status' not in perms:
-            messages.error(request, 'You do not have permission to approve change requests.')
-            return redirect('change-requests')
         
         change_request = get_object_or_404(ProjectChangeRequest, reference=reference)
         
@@ -1711,6 +1847,33 @@ class ApproveChangeRequestView(LoginRequiredMixin, View):
         if change_request.request_status != 'pending':
             messages.warning(request, 'This request has already been processed.')
             return redirect('change-requests')
+        
+        # ============================================================
+        # CHECK IF THIS IS A COMPLETION REQUEST (NEEDS SPECIAL PERMISSION)
+        # ============================================================
+        is_completion_request = (
+            change_request.change_type == 'status' and 
+            change_request.requested_status == 'completed'
+        )
+        
+        # Verify permissions based on request type
+        if is_completion_request:
+            # Completion requires special permission
+            if 'approve_project_completion' not in perms:
+                messages.error(
+                    request, 
+                    '❌ You do not have permission to approve project completions. '
+                    'Only managers with "approve_project_completion" permission can approve this.'
+                )
+                return redirect('change-requests')
+        else:
+            # Regular status/date changes
+            if 'approve_change_of_status' not in perms and 'approve_end_date_change' not in perms:
+                messages.error(
+                    request, 
+                    '❌ You do not have permission to approve change requests.'
+                )
+                return redirect('change-requests')
         
         approval_notes = request.POST.get('approval_notes', '')
         
@@ -1722,46 +1885,65 @@ class ApproveChangeRequestView(LoginRequiredMixin, View):
                 # Update project status
                 old_status = project.status
                 project.status = change_request.requested_status
-                project.save(update_fields=['status'])
+                project.save(update_fields=['status', 'updated_at'])
                 
-                messages.success(
-                    request,
-                    f'Status change approved: {change_request.get_current_status_display()} → '
-                    f'{change_request.get_requested_status_display()}'
-                )
+                # Special message for completion
+                if is_completion_request:
+                    messages.success(
+                        request,
+                        f'🎉 Project completion approved! {project.project_name} is now completed.'
+                    )
+                else:
+                    messages.success(
+                        request,
+                        f'✓ Status change approved: {change_request.get_current_status_display()} → '
+                        f'{change_request.get_requested_status_display()}'
+                    )
             
             elif change_request.change_type == 'end_date':
+                # Check end_date approval permission
+                if 'approve_end_date_change' not in perms:
+                    messages.error(request, '❌ You do not have permission to approve end date changes.')
+                    return redirect('change-requests')
+                
                 # Update project end date
                 old_end_date = project.end_date
                 project.end_date = change_request.requested_end_date
-                project.save(update_fields=['end_date'])
+                project.save(update_fields=['end_date', 'updated_at'])
                 
                 messages.success(
                     request,
-                    f'End date change approved: {old_end_date} → {change_request.requested_end_date}'
+                    f'✓ End date change approved: {old_end_date} → {change_request.requested_end_date}'
                 )
             
             # Update the request
             change_request.request_status = 'approved'
             change_request.approved_by = request.user
             change_request.approval_notes = approval_notes
+            change_request.approved_at = timezone.now()
             change_request.save()
+            
+            # Create audit log
+            AuditLog.objects.create(
+                user=request.user,
+                action='APPROVED',
+                changes={
+                    'change_type': change_request.change_type,
+                    'old_value': str(change_request.current_status or change_request.current_end_date),
+                    'new_value': str(change_request.requested_status or change_request.requested_end_date),
+                }
+            )
         
         return redirect('change-requests')
 
 
 class RejectChangeRequestView(LoginRequiredMixin, View):
     """
-    Unified view to reject any type of change request
+    View to reject change requests
     """
     
     def post(self, request, reference):
         perms = get_user_permissions(request.user)
-        
-        # Check permission
-        if 'approve_change_of_status' not in perms:
-            messages.error(request, 'You do not have permission to reject change requests.')
-            return redirect('change-requests')
         
         change_request = get_object_or_404(ProjectChangeRequest, reference=reference)
         
@@ -1770,9 +1952,25 @@ class RejectChangeRequestView(LoginRequiredMixin, View):
             messages.warning(request, 'This request has already been processed.')
             return redirect('change-requests')
         
-        rejection_notes = request.POST.get('rejection_notes', '')
+        # Check if this is a completion request
+        is_completion_request = (
+            change_request.change_type == 'status' and 
+            change_request.requested_status == 'completed'
+        )
         
-        if not rejection_notes:
+        # Verify permissions
+        if is_completion_request:
+            if 'approve_project_completion' not in perms:
+                messages.error(request, '❌ You do not have permission to reject project completions.')
+                return redirect('change-requests')
+        else:
+            if 'approve_change_of_status' not in perms:
+                messages.error(request, '❌ You do not have permission to reject change requests.')
+                return redirect('change-requests')
+        
+        rejection_notes = request.POST.get('approval_notes', '')
+        
+        if not rejection_notes or rejection_notes.strip() == '':
             messages.error(request, 'Please provide a reason for rejection.')
             return redirect('change-requests')
         
@@ -1780,59 +1978,15 @@ class RejectChangeRequestView(LoginRequiredMixin, View):
             change_request.request_status = 'rejected'
             change_request.approved_by = request.user
             change_request.approval_notes = rejection_notes
+            change_request.approved_at = timezone.now()
             change_request.save()
-        
-        change_type_display = change_request.get_change_type_display()
-        messages.success(request, f'{change_type_display} request has been rejected.')
-        
-        return redirect('change-requests')
-
-
-class RejectStatusChangeView(LoginRequiredMixin, View):
-    def post(self, request, reference):
-        perms = get_user_permissions(request.user)
-        
-        if 'approve_change_of_status' not in perms:
-            messages.error(request, 'You do not have permission to reject status changes.')
-            return redirect('change-requests')
-        
-        try:
-            change_request = get_object_or_404(
-                ProjectChangeRequest,
-                reference=reference,
-                request_status='pending'
-            )
-            
-            rejection_notes = request.POST.get('rejection_notes', '')
-            
-            if not rejection_notes or rejection_notes.strip() == '':
-                messages.error(request, 'Please provide a reason for rejection.')
-                return redirect('change-requests')
-            
-            # Update the request
-            change_request.request_status = 'rejected'
-            change_request.approved_by = request.user
-            change_request.approval_notes = rejection_notes
-            change_request.save()
-            
-            # Get status display names
-            status_choices = dict(Project._meta.get_field('status').choices)
-            current_display = status_choices.get(change_request.current_status, change_request.current_status)
-            requested_display = status_choices.get(change_request.requested_status, change_request.requested_status)
             
             messages.warning(
                 request,
-                f'❌ Status change request rejected for "{change_request.project}". '
-                f'Requested change: {current_display} → {requested_display}'
+                f'❌ Change request rejected: {change_request.get_change_type_display()}'
             )
-            
-        except ProjectChangeRequest.DoesNotExist:
-            messages.error(request, 'Status change request not found or already processed.')
-        except Exception as e:
-            messages.error(request, f'Error rejecting status change: {str(e)}')
         
-        return redirect(request.POST.get('next', 'change-requests'))
-
+        return redirect('change-requests')
 
 
 # AuditLog ListView (Read-only for security)
@@ -1840,7 +1994,7 @@ class AuditLogListView(LoginRequiredMixin, ListView):
     model = AuditLog
     template_name = 'auditlogs/auditlog_list.html'
     context_object_name = 'logs'
-    paginate_by = 50
+    paginate_by = 10
     ordering = ['-timestamp']
 
 # Export Projects to CSV and PDF
@@ -2153,71 +2307,14 @@ def reports_dashboard(request):
         projects = projects.filter(
             strategic_initiative__strategic_objective__perspective_id=perspective_id
         )
-    
-    if objective_id:
-        projects = projects.filter(
-            strategic_initiative__strategic_objective_id=objective_id
-        )
-    
-    # Calculate statistics
-    total_projects = projects.count()
-    completed_projects = projects.filter(status='completed').count()
-    in_progress_projects = projects.filter(status='in_progress').count()
-    delayed_projects = projects.filter(status='delayed').count()
-    on_hold_projects = projects.filter(status='on_hold').count()
-    
-    # Completion rate
-    completion_rate = (completed_projects / total_projects * 100) if total_projects > 0 else 0
-    
-    # Projects by perspective
-    perspective_stats = projects.values(
-        'strategic_initiative__strategic_objective__perspective__name'
-    ).annotate(
-        count=Count('id')
-    ).order_by('-count')
-    
-    # Projects by objective
-    objective_stats = projects.values(
-        'strategic_initiative__strategic_objective__strategic_objective_name'
-    ).annotate(
-        count=Count('id')
-    ).order_by('-count')[:10]
-    
-    # Monthly progress
-    monthly_data = []
-    for month in range(1, 13):
-        month_start = datetime(int(year), month, 1).date()
-        if month == 12:
-            month_end = datetime(int(year), 12, 31).date()
-        else:
-            month_end = datetime(int(year), month + 1, 1).date() - timedelta(days=1)
-        
-        month_projects = projects.filter(
-            Q(start_date__lte=month_end) & Q(end_date__gte=month_start)
-        ).count()
-        
-        monthly_data.append({
-            'month': datetime(int(year), month, 1).strftime('%b'),
-            'count': month_projects
-        })
-    
+
     # Get filter options
     perspectives = Perspective.objects.all()
     objectives = StrategicObjective.objects.all()
     available_years = list(range(2020, datetime.now().year + 11))
     
     context = {
-        'total_projects': total_projects,
-        'completed_projects': completed_projects,
-        'in_progress_projects': in_progress_projects,
-        'delayed_projects': delayed_projects,
-        'on_hold_projects': on_hold_projects,
-        'completion_rate': round(completion_rate, 1),
-        'perspective_stats': perspective_stats,
-        'objective_stats': objective_stats,
-        'monthly_data': monthly_data,
         'perspectives': perspectives,
-        'objectives': objectives,
         'available_years': available_years,
         'selected_year': int(year),
         'projects': projects[:10],  # Show first 10 for preview
@@ -2229,8 +2326,10 @@ def reports_dashboard(request):
 @login_required
 def export_activity_plan_excel(request):
     """
-    Export comprehensive activity plan matching your Excel format
+    Export comprehensive activity plan matching the desired Excel format
+
     """
+    
     # Get filter parameters
     year = int(request.GET.get('year', datetime.now().year))
     perspective_id = request.GET.get('perspective')
@@ -2241,6 +2340,10 @@ def export_activity_plan_excel(request):
         'beneficiary_division_section'
     ).filter(
         Q(start_date__year=year) | Q(end_date__year=year)
+    ).order_by(
+        'strategic_initiative__strategic_objective__perspective__name',
+        'strategic_initiative__strategic_objective__strategic_objective_name',
+        'strategic_initiative__strategic_initiative_name'
     )
     
     if perspective_id:
@@ -2252,43 +2355,98 @@ def export_activity_plan_excel(request):
     wb = Workbook()
     ws = wb.active
     ws.title = f"Activity Plan {year}"
+
+    # Ignore Spelling
+    ws.views.sheetView[0].showGridLines = True
+    ws.views.sheetView[0].zoomScale = 100
+
     
-    # Define styles
-    header_fill = PatternFill(start_color="366092", end_color="366092", fill_type="solid")
-    header_font = Font(bold=True, color="FFFFFF", size=11)
-    perspective_fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
+    # ====================
+    # DEFINE STYLES
+    # ====================
+
+    default_font = Font(name="Calibri", size=10)
+    
+    # Title style
+    title_font = Font(name="Calibri", bold=True, size=14, color="111827")
+    title_alignment = Alignment(horizontal='center', vertical='center')
+    
+    # Header style (gray background, black text)
+    header_fill = PatternFill(start_color="d1d5db", end_color="d1d5db", fill_type="solid")
+    header_font = Font(name="Calibri", bold=True, color="0000ff", size=10)
+    header_alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    
+    # Perspective row (darker blue)
+    perspective_fill = PatternFill(start_color="203864", end_color="203864", fill_type="solid")
+    perspective_font = Font(name="Calibri", bold=True, color="FFFFFF", size=11)
+    perspective_alignment = Alignment(horizontal='left', vertical='center')
+    
+    # Objective row (lighter blue)
     objective_fill = PatternFill(start_color="5B9BD5", end_color="5B9BD5", fill_type="solid")
+    objective_font = Font(name="Calibri", bold=True, color="FFFFFF", size=10)
+    objective_alignment = Alignment(horizontal='left', vertical='center', wrap_text=True)
     
-    # Status colors
-    status_colors = {
-        'completed': 'green',
-        'in_progress': 'blue',
-        'delayed': 'red',
-        'on_hold': 'gray',
-        'incoming': 'orange',
-        'outgoing': 'yellow'
-    }
+    # Data cell style
+    data_alignment = Alignment(horizontal='left', vertical='top', wrap_text=True)
+    data_font = Font(name="Calibri", size=10)
     
-    border = Border(
-        left=Side(style='thin'),
-        right=Side(style='thin'),
-        top=Side(style='thin'),
-        bottom=Side(style='thin')
+    # Border
+    thin_border = Border(
+        left=Side(style='thin', color='000000'),
+        right=Side(style='thin', color='000000'),
+        top=Side(style='thin', color='000000'),
+        bottom=Side(style='thin', color='000000')
     )
     
-    # Title
-    ws.merge_cells('A1:P1')
+    # Status colors (matching the desired format)
+    status_colors = {
+        'completed': PatternFill(start_color="C6EFCE", end_color="C6EFCE", fill_type="solid"),  # Green
+        'in_progress': PatternFill(start_color="FFEB9C", end_color="FFEB9C", fill_type="solid"),  # Orange
+        'delayed': PatternFill(start_color="FFC7CE", end_color="FFC7CE", fill_type="solid"),  # Red
+        'on_hold': PatternFill(start_color="E7E6E6", end_color="E7E6E6", fill_type="solid"),  # Gray
+        'incoming': PatternFill(start_color="DDEBF7", end_color="DDEBF7", fill_type="solid"),  # Light Blue
+        'outgoing': PatternFill(start_color="FFF2CC", end_color="FFF2CC", fill_type="solid"),  # Yellow
+    }
+    
+    # Priority colors
+    priority_colors = {
+        'high': PatternFill(start_color="FFD9D9", end_color="FFD9D9", fill_type="solid"),
+        'medium': PatternFill(start_color="FFE8CC", end_color="FFE8CC", fill_type="solid"),
+        'low': PatternFill(start_color="E2F0D9", end_color="E2F0D9", fill_type="solid"),
+    }
+    
+    # ====================
+    # BUILD SPREADSHEET
+    # ====================
+    
+    # Row 1: Title (merged across all columns)
+    ws.merge_cells('A1:W1')
     title_cell = ws['A1']
     title_cell.value = f"D & D ANNUAL ACTIVITY PLAN - {year}"
-    title_cell.font = Font(bold=True, size=16)
-    title_cell.alignment = Alignment(horizontal='center')
+    title_cell.font = title_font
+    title_cell.alignment = title_alignment
+    ws.row_dimensions[1].height = 30
     
-    # Headers
+    # Row 2: Empty (spacing)
+    ws.row_dimensions[2].height = 5
+    
+    # Row 3: Column Headers (matching desired format)
     headers = [
-        'Perspective', 'Strategic Objective', 'Strategic Initiative', 
-        'Project', 'Start Date', 'End Date', 'Status', 
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Beneficiary'
+        'Perspective',          # A
+        'Strategic Objective',  # B
+        'Strategic Initiative', # C
+        'Responsible Person',   # D
+        'Start Date',           # E
+        'End Date',             # F
+        'Project',              # G
+        'Lead Dev/BA',          # H
+        'Status',               # I
+        'Priority Rate',        # J
+        'Beneficiary Division', # K
+        'Jan', 'Feb', 'Mar',    # L, M, N
+        'Apr', 'May', 'Jun',    # O, P, Q
+        'Jul', 'Aug', 'Sep',    # R, S, T
+        'Oct', 'Nov', 'Dec',    # U, V, W
     ]
     
     for col_num, header in enumerate(headers, 1):
@@ -2296,98 +2454,178 @@ def export_activity_plan_excel(request):
         cell.value = header
         cell.fill = header_fill
         cell.font = header_font
-        cell.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
-        cell.border = border
+        cell.alignment = header_alignment
+        cell.border = thin_border
     
-    # Data rows
+    ws.row_dimensions[3].height = 35
+    
+    # ====================
+    # DATA ROWS
+    # ====================
     row_num = 4
     current_perspective = None
     current_objective = None
     
-    for project in projects.order_by(
-        'strategic_initiative__strategic_objective__perspective__name',
-        'strategic_initiative__strategic_objective__strategic_objective_name'
-    ):
-        # Add perspective row if changed
-        if current_perspective != project.strategic_initiative.strategic_objective.perspective.name:
-            ws.merge_cells(f'A{row_num}:T{row_num}')
+    for project in projects:
+        # Skip projects without strategic initiative
+        if not project.strategic_initiative:
+            continue
+            
+        perspective = project.strategic_initiative.strategic_objective.perspective
+        objective = project.strategic_initiative.strategic_objective
+        initiative = project.strategic_initiative
+        
+        # Add PERSPECTIVE row if changed
+        if current_perspective != perspective.name:
+            ws.merge_cells(f'A{row_num}:W{row_num}')
             persp_cell = ws.cell(row=row_num, column=1)
-            persp_cell.value = project.strategic_initiative.strategic_objective.perspective.name
+            persp_cell.value = perspective.name.upper()
             persp_cell.fill = perspective_fill
-            persp_cell.font = Font(bold=True, color="FFFFFF")
-            persp_cell.alignment = Alignment(horizontal='left', vertical='center')
+            persp_cell.font = perspective_font
+            persp_cell.alignment = perspective_alignment
+            persp_cell.border = thin_border
+            ws.row_dimensions[row_num].height = 25
             row_num += 1
-            current_perspective = project.strategic_initiative.strategic_objective.perspective.name
+            current_perspective = perspective.name
         
-        # Add objective row if changed
-        if current_objective != project.strategic_initiative.strategic_objective.strategic_objective_name:
-            ws.merge_cells(f'B{row_num}:T{row_num}')
+        # Add OBJECTIVE row if changed
+        if current_objective != objective.strategic_objective_name:
+            ws.merge_cells(f'B{row_num}:W{row_num}')
             obj_cell = ws.cell(row=row_num, column=2)
-            obj_cell.value = project.strategic_initiative.strategic_objective.strategic_objective_name
+            obj_cell.value = objective.strategic_objective_name
             obj_cell.fill = objective_fill
-            obj_cell.font = Font(bold=True, color="FFFFFF", size=10)
-            obj_cell.alignment = Alignment(horizontal='left', vertical='center')
+            obj_cell.font = objective_font
+            obj_cell.alignment = objective_alignment
+            obj_cell.border = thin_border
+            ws.row_dimensions[row_num].height = 20
             row_num += 1
-            current_objective = project.strategic_initiative.strategic_objective.strategic_objective_name
+            current_objective = objective.strategic_objective_name
         
-        # Project row
-        col = 1
-        ws.cell(row=row_num, column=col).value = ""  # Perspective (already shown)
-        ws.cell(row=row_num, column=col+1).value = ""  # Objective (already shown)
-        ws.cell(row=row_num, column=col+2).value = project.strategic_initiative.strategic_initiative_name
-        ws.cell(row=row_num, column=col+3).value = project.project_name
-        ws.cell(row=row_num, column=col+4).value = project.start_date.strftime('%Y-%m-%d') if project.start_date else ""
-        ws.cell(row=row_num, column=col+5).value = project.end_date.strftime('%Y-%m-%d') if project.end_date else ""
-        ws.cell(row=row_num, column=col+6).value = project.get_status_display()
+        # ====================
+        # PROJECT DATA ROW
+        # ====================
         
-        # Month columns (7-18)
+        # Column A: Perspective (empty - already shown in header row)
+        ws.cell(row=row_num, column=1).value = ""
+        
+        # Column B: Strategic Objective (empty - already shown in header row)
+        ws.cell(row=row_num, column=2).value = ""
+        
+        # Column C: Strategic Initiative
+        ws.cell(row=row_num, column=3).value = initiative.strategic_initiative_name
+        
+        # Column D: Responsible Person
+        ws.cell(row=row_num, column=4).value = project.get_developers_display()
+        
+        # Column E: Start Date
+        ws.cell(row=row_num, column=5).value = project.start_date.strftime('%b-%y') if project.start_date else ""
+        
+        # Column F: End Date
+        ws.cell(row=row_num, column=6).value = project.end_date.strftime('%b-%y') if project.end_date else ""
+        
+        # Column G: Project
+        ws.cell(row=row_num, column=7).value = project.project_name
+        
+        # Column H: Lead Dev/BA
+        developers = project.get_developers_display()
+        analysts = project.get_system_analysts_display()
+        lead_text = f"Dev: {developers}\nBA: {analysts}"
+        ws.cell(row=row_num, column=8).value = lead_text
+        
+        # Column I: Status
+        status_cell = ws.cell(row=row_num, column=9)
+        status_cell.value = project.get_status_display()
+        # Color the status cell
+        if project.status in status_colors:
+            status_cell.fill = status_colors[project.status]
+            if project.status in ['completed', 'in_progress']:
+                status_cell.font = Font(bold=True, color="FFFFFF")
+            else:
+                status_cell.font = Font(bold=True, color="000000")
+        
+        # Column J: Priority Rate
+        priority_cell = ws.cell(row=row_num, column=10)
+        priority_cell.value = project.get_priority_rate_display() if project.priority_rate else "Medium"
+        # Color the priority cell
+        if project.priority_rate and project.priority_rate in priority_colors:
+            priority_cell.fill = priority_colors[project.priority_rate]
+            priority_cell.font = Font(bold=True, color="FFFFFF")
+        
+        # Column K: Beneficiary Division
+        ws.cell(row=row_num, column=11).value = project.beneficiary_division_section.name if project.beneficiary_division_section else ""
+        
+        # ====================
+        # MONTHLY COLUMNS (L-W) - Columns 12-23
+        # ====================
         for month in range(1, 13):
-            month_col = col + 6 + month
+            month_col = 11 + month  # Columns L(12) through W(23)
             cell = ws.cell(row=row_num, column=month_col)
             
-            # Check if project is active in this month
+            # Calculate if project is active this month
             month_start = datetime(year, month, 1).date()
-            if month == 12:
-                month_end = datetime(year, 12, 31).date()
-            else:
-                from calendar import monthrange
-                last_day = monthrange(year, month)[1]
-                month_end = datetime(year, month, last_day).date()
+            last_day = monthrange(year, month)[1]
+            month_end = datetime(year, month, last_day).date()
             
-            if project.start_date <= month_end and project.end_date >= month_start:
-                # Color based on status
-                status_color_map = {
-                    'completed': '28a745',
-                    'in_progress': '007bff',
-                    'delayed': 'dc3545',
-                    'on_hold': '6c757d',
-                    'incoming': 'fd7e14',
-                    'outgoing': 'ffc107'
-                }
-                color = status_color_map.get(project.status, 'cccccc')
-                cell.fill = PatternFill(start_color=color, end_color=color, fill_type="solid")
-            
-            cell.border = border
+            # Check if project overlaps with this month
+            if project.start_date and project.end_date:
+                if project.start_date <= month_end and project.end_date >= month_start:
+                    # Project is active this month - color based on status
+                    if project.status in status_colors:
+                        cell.fill = status_colors[project.status]
+                    
+                    # Add letter indicators
+                    indicators = []
+                    if month == project.start_date.month and month == project.end_date.month:
+                        indicators.append("")  # Ongoing (starts and ends same month)
+                    elif month == project.start_date.month:
+                        indicators.append("")  # New (starts this month)
+                    elif month == project.end_date.month:
+                        indicators.append("")  # Last (ends this month)
+                    else:
+                        indicators.append("")  # Ongoing
+                    
+                    cell.value = " ".join(indicators)
+                    cell.font = Font(bold=True, color="FFFFFF" if project.status == 'completed' else "000000")
+                    cell.alignment = Alignment(horizontal='center', vertical='center')
+                    cell.border = thin_border                  
+
+        # Apply styling to all cells in this row
+        for col in range(1, 24):  # Columns A-W
+            cell = ws.cell(row=row_num, column=col)
+            cell.border = thin_border
+            cell.alignment = data_alignment
+            cell.font = data_font
         
-        # Beneficiary
-        ws.cell(row=row_num, column=19).value = project.beneficiary_division_section.name if project.beneficiary_division_section else ""
-        
-        # Apply borders to all cells
-        for col in range(1, 20):
-            ws.cell(row=row_num, column=col).border = border
-            ws.cell(row=row_num, column=col).alignment = Alignment(wrap_text=True, vertical='top')
-        
+        ws.row_dimensions[row_num].height = 40
         row_num += 1
     
-    # Adjust column widths
-    column_widths = [20, 30, 30, 35, 12, 12, 15, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 25]
-    for i, width in enumerate(column_widths, 1):
-        ws.column_dimensions[get_column_letter(i)].width = width
+    # ====================
+    # ADJUST COLUMN WIDTHS
+    # ====================
+    column_widths = {
+        1: 10,  # A: Perspective (empty in data rows)
+        2: 15,  # B: Objective (empty in data rows)
+        3: 35,  # C: Strategic Initiative
+        4: 20,  # D: Responsible Person
+        5: 12,  # E: Start Date
+        6: 12,  # F: End Date
+        7: 40,  # G: Project
+        8: 25,  # H: Lead Dev/BA
+        9: 15,  # I: Status
+        10: 15, # J: Priority
+        11: 25, # K: Beneficiary
+        12: 8, 13: 8, 14: 8,  # L-N: Jan-Mar
+        15: 8, 16: 8, 17: 8,  # O-Q: Apr-Jun
+        18: 8, 19: 8, 20: 8,  # R-T: Jul-Sep
+        21: 8, 22: 8, 23: 8,   # U-W: Oct-Dec
+    }
     
-    # Set row heights
-    ws.row_dimensions[3].height = 40
+    for col_num, width in column_widths.items():
+        ws.column_dimensions[get_column_letter(col_num)].width = width
     
-    # Create response
+    # ====================
+    # CREATE HTTP RESPONSE
+    # ====================
     output = BytesIO()
     wb.save(output)
     output.seek(0)
@@ -2400,7 +2638,6 @@ def export_activity_plan_excel(request):
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
     
     return response
-
 
 @login_required
 def export_projects_dataframe(request):

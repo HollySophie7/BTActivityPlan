@@ -107,7 +107,7 @@
 </div>
 
 <!-- Legend -->
-<div class="row mt-4">
+<div class="row mt-3 mb-2">
     <div class="col-12">
         <div class="card">
             <div class="card-body">
@@ -124,6 +124,10 @@
                     <div class="legend-item">
                         <span class="legend-color status-incoming"></span>
                         <span>Almost off Schedule</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color status-outgoing"></span>
+                        <span>Off Schedule</span>
                     </div>
                     <div class="legend-item">
                         <span class="legend-color status-delayed"></span>
@@ -175,13 +179,18 @@
                             <!-- Calendar Body -->
                             <div class="calendar-body">
                                 {% for project in projects %}
-                                <div class="project-row" data-project-id="{{ project.id }}">
+                               <div class="project-row" data-project-id="{{ project.id }}">
                                     <div class="project-name-cell">
-                                        <div class="project-name">{{ project.project_name|truncatewords:5 }}</div>
+                                        <div class="project-name">{{ project.name }}</div>
                                         <div class="project-details">
-                                            <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#ProjectDetailsModal-{{ project.id }}"></a>
+                                            <a type="button" href="" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#ProjectDetailsModal-{{ project.id }}">
+                                                <small class="text-muted">
+                                                {{ project.project_name|default:"N/A" }} 
+                                                </small>
+                                            </a>
                                         </div>
                                     </div>
+
 
                                     <!-- Project Details Modal -->
                                     <div class="modal fade" id="ProjectDetailsModal-{{ project.id }}" tabindex="-1" aria-labelledby="ProjectDetailsModalLabel-{{ project.id }}" aria-hidden="true">
@@ -223,7 +232,7 @@
                                                                 <td>
                                                                     <span class="badge 
                                                                         {% if project.status == 'completed' %}bg-success
-                                                                        {% elif project.status == 'in_progress' %}bg-primary
+                                                                        {% elif project.status == 'in_progress' %}bg-orange
                                                                         {% elif project.status == 'incoming' %}bg-info
                                                                         {% elif project.status == 'outgoing' %}bg-warning
                                                                         {% elif project.status == 'delayed' %}bg-danger
@@ -304,7 +313,7 @@
 </div>
 
 <script>
-// Year Navigation Function - FIXED
+// Year Navigation Function
 function changeYear(direction) {
     const currentYear = parseInt({{ selected_year }});  
     const newYear = currentYear + direction;
@@ -536,11 +545,11 @@ document.addEventListener('DOMContentLoaded', function() {
     background-color: #28a745;
 }
 
-.status-in_progress, .status-in-progress {
+.status-incoming  {
     background-color: #20B2AA;
 }
 
-.status-incoming {
+.status-in_progress {
     background-color: #fd7e14;
 }
 
@@ -582,11 +591,14 @@ document.addEventListener('DOMContentLoaded', function() {
     background-color: #fd7e14;
 }
 
+.legend-color.status-outgoing{
+    background-color: #ffc107
+}
+
 .legend-color.status-delayed {
     background-color: #dc3545;
 }
 
-/* FIXED: Added on-hold to legend */
 .legend-color.status-on-hold {
     background-color: #6c757d;
 }

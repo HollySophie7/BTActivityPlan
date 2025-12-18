@@ -17,7 +17,6 @@
     --border-color: #e2e8f0;
     --text-primary: #1e293b;
     --text-secondary: #64748b;
-    /* --sidebar-bg: #1e293b; */
     --sidebar-bg: #f8f9fa;
     --sidebar-hover: #334155;
 }
@@ -92,7 +91,7 @@ body {
 }
 
 .sidebar.collapsed .cente-logo {
-    display: none
+    display: block
 }
 
 .sidebar-brand {
@@ -532,6 +531,11 @@ body {
     border-radius: 0.375rem;
 }
 
+.badge.bg-warning {
+    color: #fff !important;
+}
+
+
 /* Alert Styles */
 .alert {
     border-radius: 0.5rem;
@@ -698,6 +702,11 @@ body {
 .bg-danger {
     background-color: #dc3545 !important;
 }
+
+.bg-orange {
+    background-color: #fd7e14 !important; 
+}
+
 
 /* Center badges vertically and horizontally inside table cells */
 /* td { */

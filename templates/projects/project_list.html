@@ -88,10 +88,10 @@
                             </div>
                         </td>
                         <td>
-                            <span class="badge 
+                            <span class="badge fw-bold
                                 {% if project.status == 'completed' %}bg-success
                                 {% elif project.status == 'on_hold' %}bg-secondary
-                                {% elif project.status == 'in_progress' %}bg-primary
+                                {% elif project.status == 'in_progress' %}bg-orange
                                 {% elif project.status == 'incoming' %}bg-info
                                 {% elif project.status == 'outgoing' %}bg-warning
                                 {% elif project.status == 'delayed' %}bg-danger

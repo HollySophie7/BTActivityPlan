@@ -12,7 +12,7 @@
 
 {% block content %}
 <div class="row">
-    <div class="col-lg-8">
+    <div class="col-lg-12">
         <div class="card dashboard-card mb-4">
             <div class="card-header py-3 d-flex justify-content-between align-items-center">
                 <h6 class="m-0 font-weight-bold text-primary">
@@ -28,46 +28,63 @@
                 </div>
             </div>
             <div class="card-body">
-                    <div class="row mb-3">
-                        <div class="row mb-3">
-                        <div class="col-sm-3"><strong>Project:</strong></div>
-                        <div class="col-sm-9">{{ project.project_name|default:"Not specified" }}</div>
-                    </div>
+                <!-- FIXED: Removed duplicate nested divs -->
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>Project:</strong></div>
+                    <div class="col-sm-9">{{ project.project_name|default:"Not specified" }}</div>
+                </div>
 
-                    <div class="row mb-3">
-                        <div class="row mb-3">
-                        <div class="col-sm-3"><strong>Perspective:</strong></div>
-                        <div class="col-sm-9">{{ project.strategic_initiative.perspective.name|default:"Not specified" }}</div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>Perspective:</strong></div>
+                    <div class="col-sm-9">
+                        {% if project.strategic_initiative and project.strategic_initiative.strategic_objective and project.strategic_initiative.strategic_objective.perspective %}
+                            {{ project.strategic_initiative.strategic_objective.perspective.name }}
+                        {% else %}
+                            <span class="text-muted">Not specified</span>
+                        {% endif %}
                     </div>
+                </div>
 
-                    <div class="row mb-3">
-                        <div class="row mb-3">
-                        <div class="col-sm-3"><strong>Strategic Objective:</strong></div>
-                        <div class="col-sm-9">{{ project.strategic_initiative.strategic_objective.strategic_objective_name|default:"Not specified" }}</div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>Strategic Objective:</strong></div>
+                    <div class="col-sm-9">
+                        {% if project.strategic_initiative and project.strategic_initiative.strategic_objective %}
+                            {{ project.strategic_initiative.strategic_objective.strategic_objective_name }}
+                        {% else %}
+                            <span class="text-muted">Not specified</span>
+                        {% endif %}
                     </div>
+                </div>
 
-                    <div class="row mb-3">
-                        <div class="row mb-3">
-                        <div class="col-sm-3"><strong>Strategic Initiative:</strong></div>
-                        <div class="col-sm-9">{{ project.strategic_initiative.strategic_initiative_name|default:"Not specified" }}</div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>Strategic Initiative:</strong></div>
+                    <div class="col-sm-9">
+                        {% if project.strategic_initiative %}
+                            {{ project.strategic_initiative.strategic_initiative_name }}
+                        {% else %}
+                            <span class="text-muted">Not specified</span>
+                        {% endif %}
                     </div>
-                 
+                </div>
 
                 <div class="row mb-3">
                     <div class="col-sm-3"><strong>Timeline:</strong></div>
                     <div class="col-sm-9">
-                        <strong>Start:</strong> {{ project.start_date|date:"F d, Y" }}<br>
-                        <strong>End:</strong> {{ project.end_date|date:"F d, Y" }}
+                        <strong>Start:</strong> {{ project.start_date|date:"F d, Y"|default:"Not set" }}<br>
+                        <strong>End:</strong> {{ project.end_date|date:"F d, Y"|default:"Not set" }}
                     </div>
                 </div>
 
-                <div class="col-sm-3"><strong>Status:</strong></div>
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>Status:</strong></div>
                     <div class="col-sm-9">
-                        <span class="badge 
+                        <span class="badge fw-bold
                             {% if project.status == 'completed' %}bg-success
-                            {% elif project.status == 'in_progress' %}bg-primary
+                            {% elif project.status == 'in_progress' %}bg-orange
                             {% elif project.status == 'incoming' %}bg-info
                             {% elif project.status == 'delayed' %}bg-danger
+                            {% elif project.status == 'outgoing' %}bg-warning
+                            {% elif project.status == 'on_hold' %}bg-secondary
                             {% else %}bg-secondary{% endif %}">
                             {{ project.get_status_display }}
                         </span>
@@ -80,14 +97,10 @@
                         {% if project.priority_rate %}
                             <span class="badge 
                                 {% if project.priority_rate == 'high' %}bg-danger
-                                {% elif project.priority_rate == 'medium' %}bg-warning
+                                {% elif project.priority_rate == 'medium' %}bg-warning text-dark
                                 {% elif project.priority_rate == 'low' %}bg-success
                                 {% else %}bg-secondary{% endif %}">
-                                {% if project.priority_rate == 'high' %}High
-                                {% elif project.priority_rate == 'medium' %}Medium
-                                {% elif project.priority_rate == 'low' %}Low
-                                {% else %}{{ project.priority_rate|title }}
-                                {% endif %}
+                                {{ project.get_priority_rate_display }}
                             </span>
                         {% else %}
                             <span class="text-muted">Not specified</span>
@@ -105,9 +118,11 @@
                                         {% elif project.progress >= 50 %}bg-info
                                         {% elif project.progress >= 25 %}bg-warning
                                         {% else %}bg-danger{% endif %}" 
-                                        style="width: {{ project.progress }}%">{{ project.progress }}%
+                                        style="width: {{ project.progress }}%">
+                                    {{ project.progress }}%
                                 </div>
                             </div>
+                            <span class="text-muted">{{ project.progress }}%</span>
                         </div>
                     </div>
                 </div>
@@ -117,19 +132,37 @@
                     <div class="col-sm-9">
                         <strong>Developer:</strong> {{ project.get_developers_display }}<br>
                         <strong>System Analyst:</strong> {{ project.get_system_analysts_display }}<br>
-                        <strong>Responsible Person:</strong> {{ project.strategic_initiative.responsible_person|default:"Not assigned" }}
+                        <strong>Responsible Person:</strong> 
+                        {% if project.strategic_initiative and project.strategic_initiative.responsible_person %}
+                            {{ project.strategic_initiative.responsible_person }}
+                        {% else %}
+                            <span class="text-muted">Not assigned</span>
+                        {% endif %}
                     </div>
                 </div>
 
                 <div class="row mb-3">
                     <div class="col-sm-3"><strong>Department:</strong></div>
-                    <div class="col-sm-9">{{ project.beneficiary_division_section.name|default:"Not specified" }}</div>
+                    <div class="col-sm-9">
+                        {% if project.beneficiary_division_section %}
+                            {{ project.beneficiary_division_section.name }}
+                        {% else %}
+                            <span class="text-muted">Not specified</span>
+                        {% endif %}
+                    </div>
                 </div>
 
                 {% if project.performance_measure %}
                 <div class="row mb-3">
                     <div class="col-sm-3"><strong>Performance Measure:</strong></div>
                     <div class="col-sm-9">{{ project.performance_measure|linebreaksbr }}</div>
+                </div>
+                {% endif %}
+
+                {% if project.description %}
+                <div class="row mb-3">
+                    <div class="col-sm-3"><strong>Description:</strong></div>
+                    <div class="col-sm-9">{{ project.description|linebreaksbr }}</div>
                 </div>
                 {% endif %}
 
@@ -145,10 +178,9 @@
             </div>
         </div>
     </div>
-    
-    </div>
 </div>
 
+<!-- Project Change History -->
 <div class="card mt-3">
     <div class="card-header">
         <h5>
@@ -175,39 +207,35 @@
                         <tbody>
                             {% for change in change_history %}
                             <tr>
-                                <!-- Change Type -->
                                 <td>
-                                    <span
-                                        {% if change.change_type == 'status' %}bg-info
-                                        {% elif change.change_type == 'end_date' %}bg-warning
-                                        {% endif %}>
+                                    <span class="
+                                        {% if change.change_type == 'status' %}
+                                        {% elif change.change_type == 'end_date' %}
+                                        {% endif %}">
                                         {{ change.get_change_type_display }}
                                     </span>
                                 </td>
                                 
-                                <!-- Change Details -->
                                 <td>
                                     {% if change.change_type == 'status' %}
                                         <span class="badge 
                                         {% if change.current_status == 'completed' %}bg-success
                                         {% elif change.current_status == 'on_hold' %}bg-secondary
                                         {% elif change.current_status == 'delayed' %}bg-danger
-                                        {% elif change.current_status == 'in_progress' %}bg-primary
+                                        {% elif change.current_status == 'in_progress' %}bg-orange
                                         {% elif change.current_status == 'incoming' %}bg-info
-                                        {% elif change.current_status == 'outgoing' %}bg-warning
+                                        {% elif change.current_status == 'outgoing' %}bg-warning text-dark
                                         {% else %}bg-secondary{% endif %}">
                                             {{ change.get_current_status_display }}
                                         </span>
-                                        <br>
-                                        <i class="bi bi-arrow-down mx-1"></i>
-                                        <br>
+                                        <i class="bi bi-arrow-right mx-1"></i>
                                         <span class="badge 
                                         {% if change.requested_status == 'completed' %}bg-success
                                         {% elif change.requested_status == 'on_hold' %}bg-secondary
                                         {% elif change.requested_status == 'delayed' %}bg-danger
-                                        {% elif change.requested_status == 'in_progress' %}bg-primary
+                                        {% elif change.requested_status == 'in_progress' %}bg-orange
                                         {% elif change.requested_status == 'incoming' %}bg-info
-                                        {% elif change.requested_status == 'outgoing' %}bg-warning
+                                        {% elif change.requested_status == 'outgoing' %}bg-warning text-dark
                                         {% else %}bg-secondary{% endif %}">
                                             {{ change.get_requested_status_display }}
                                         </span>
@@ -215,20 +243,13 @@
                                         <span class="text-muted">{{ change.current_end_date|date:"M d, Y" }}</span>
                                         <i class="bi bi-arrow-right mx-1"></i>
                                         <span class="fw-semibold">{{ change.requested_end_date|date:"M d, Y" }}</span>
-                                        {% if change.current_end_date and change.requested_end_date %}
-                                            {% with days_diff=change.requested_end_date|timesince:change.current_end_date %}
-                                                <small class="text-muted">(+{{ days_diff }})</small>
-                                            {% endwith %}
-                                        {% endif %}
                                     {% endif %}
                                 </td>
 
-                                <!-- Requested By -->
                                 <td>
                                     <small>{{ change.requested_by.get_full_name|default:change.requested_by.username }}</small>
                                 </td>
                                 
-                                <!-- Request Status -->
                                 <td>
                                     {% if change.request_status == 'pending' %}
                                         <span class="badge bg-warning text-dark">
@@ -245,7 +266,6 @@
                                     {% endif %}
                                 </td>
                                 
-                                <!-- Reviewed By -->
                                 <td>
                                     {% if change.approved_by %}
                                         <small>{{ change.approved_by.get_full_name|default:change.approved_by.username }}</small>
@@ -254,7 +274,6 @@
                                     {% endif %}
                                 </td>
                                 
-                                <!-- Date -->
                                 <td>
                                     <small class="text-muted">
                                         {{ change.created_at|date:"M d, Y" }}<br>
@@ -262,7 +281,6 @@
                                     </small>
                                 </td>
                                 
-                                <!-- Reason -->
                                 <td style="max-width: 200px;">
                                     {% if change.reason %}
                                         <small class="text-muted" title="{{ change.reason }}">
@@ -294,12 +312,12 @@
 </div>
 
 <!-- Project Phases Section -->
-{% if object.phases.exists %}
+{% if project.phases.exists %}
 <div class="card mt-4">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h6 class="mb-0">
             <i class="bi bi-list-task me-2"></i>Project Phases
-            <span class="badge bg-secondary ms-2">{{ object.phases.count }}</span>
+            <span class="badge bg-secondary ms-2">{{ project.phases.count }}</span>
         </h6>
     </div>
     <div class="card-body p-0">
@@ -315,7 +333,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for phase in object.phases.all %}
+                    {% for phase in project.phases.all %}
                     <tr>
                         <td>
                             <div class="fw-bold">{{ phase.phase_name }}</div>
@@ -324,9 +342,9 @@
                             <span class="badge 
                                 {% if phase.phase_status == 'completed' %}bg-success
                                 {% elif phase.phase_status == 'on_hold' %}bg-secondary
-                                {% elif phase.phase_status == 'in_progress' %}bg-primary
+                                {% elif phase.phase_status == 'in_progress' %}bg-orange
                                 {% elif phase.phase_status == 'incoming' %}bg-info
-                                {% elif phase.phase_status == 'outgoing' %}bg-warning
+                                {% elif phase.phase_status == 'outgoing' %}bg-warning text-dark
                                 {% elif phase.phase_status == 'delayed' %}bg-danger
                                 {% else %}bg-secondary{% endif %}">
                                 {{ phase.get_phase_status_display }}
@@ -364,6 +382,5 @@
     </div>
 </div>
 {% endif %}
-
 
 {% endblock %}
