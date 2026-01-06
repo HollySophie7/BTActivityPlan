@@ -2,7 +2,7 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.db.models import Avg, Count, Q, Min, Max
 from django.utils import timezone
 from django.db import transaction
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from django.views import View
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView, TemplateView, View
 from django.urls import reverse_lazy
@@ -2287,7 +2287,6 @@ def reports_dashboard(request):
     # Get filter parameters
     year = request.GET.get('year', datetime.now().year)
     perspective_id = request.GET.get('perspective')
-    objective_id = request.GET.get('objective')
     
     # Base queryset
     projects = Project.objects.select_related(
@@ -2310,14 +2309,30 @@ def reports_dashboard(request):
 
     # Get filter options
     perspectives = Perspective.objects.all()
-    objectives = StrategicObjective.objects.all()
-    available_years = list(range(2020, datetime.now().year + 11))
+    date_range = Project.objects.aggregate(
+    min_year=Min('start_date'),
+    max_year=Max('end_date')
+    )
+
+    if date_range['min_year'] and date_range['max_year']:
+        available_years = list(
+            range(
+                date_range['min_year'].year,
+                date_range['max_year'].year + 1
+            )
+        )
+    else:
+        available_years = [datetime.now().year]
     
     context = {
         'perspectives': perspectives,
         'available_years': available_years,
-        'selected_year': int(year),
-        'projects': projects[:10],  # Show first 10 for preview
+        'selected_year': year,
+        'projects' : projects.order_by(
+            'strategic_initiative__strategic_objective__perspective__name',
+            'strategic_initiative__strategic_objective__strategic_objective_name',
+            'project_name'
+        )
     }
     
     return render(request, 'reports/reports_dashboard.html', context)
@@ -2329,32 +2344,95 @@ def export_activity_plan_excel(request):
     Export comprehensive activity plan matching the desired Excel format
 
     """
+
+
+    # year = int(request.GET.get('year', datetime.now().year))
+    # perspective_id = request.GET.get('perspective')
+    
+    # # Base queryset
+    # projects = Project.objects.select_related(
+    #     'strategic_initiative__strategic_objective__perspective',
+    #     'beneficiary_division_section'
+    # )
+    
+    # # Apply filters
+    # if year:
+    #     year_start = datetime(int(year), 1, 1).date()
+    #     year_end = datetime(int(year), 12, 31).date()
+    #     projects = projects.filter(
+    #         Q(start_date__lte=year_end) & Q(end_date__gte=year_start)
+    #     )
+    
+    # if perspective_id:
+    #     projects = projects.filter(
+    #         strategic_initiative__strategic_objective__perspective_id=perspective_id
+    #     )
+
+
+
     
     # Get filter parameters
-    year = int(request.GET.get('year', datetime.now().year))
+    year_param = request.GET.get('year')  
+    year_label = year_param if year_param else "All Years"
+    has_year_filter = bool(year_param)
     perspective_id = request.GET.get('perspective')
-    
-    # Get projects
+
     projects = Project.objects.select_related(
         'strategic_initiative__strategic_objective__perspective',
         'beneficiary_division_section'
-    ).filter(
-        Q(start_date__year=year) | Q(end_date__year=year)
-    ).order_by(
-        'strategic_initiative__strategic_objective__perspective__name',
-        'strategic_initiative__strategic_objective__strategic_objective_name',
-        'strategic_initiative__strategic_initiative_name'
     )
-    
+
+    # ✅ Apply year filter ONLY if year is provided
+    if year_param:
+        year = int(year_param)
+        year_start = date(year, 1, 1)
+        year_end = date(year, 12, 31)
+
+        projects = projects.filter(
+            start_date__lte=year_end,
+            end_date__gte=year_start
+        )
+
+    # Perspective filter (optional)
     if perspective_id:
         projects = projects.filter(
             strategic_initiative__strategic_objective__perspective_id=perspective_id
         )
+
+    # Ordering (important for grouping/export)
+    projects = projects.order_by(
+        'strategic_initiative__strategic_objective__perspective__name',
+        'strategic_initiative__strategic_objective__strategic_objective_name',
+        'strategic_initiative__strategic_initiative_name'
+    )
+
+    # year = int(request.GET.get('year', datetime.now().year)) if request.GET.get('year') else ''
+    # perspective_id = request.GET.get('perspective')
+
+    # year_start = date(year, 1, 1)
+    # year_end = date(year, 12, 31)
+
+    # projects = Project.objects.select_related(
+    #     'strategic_initiative__strategic_objective__perspective',
+    #     'beneficiary_division_section'
+    # ).filter(
+    #     start_date__lte=year_end,
+    #     end_date__gte=year_start
+    # ).order_by(
+    #     'strategic_initiative__strategic_objective__perspective__name',
+    #     'strategic_initiative__strategic_objective__strategic_objective_name',
+    #     'strategic_initiative__strategic_initiative_name'
+    # )
+    
+    # if perspective_id:
+    #     projects = projects.filter(
+    #         strategic_initiative__strategic_objective__perspective_id=perspective_id
+    #     )
     
     # Create workbook
     wb = Workbook()
     ws = wb.active
-    ws.title = f"Activity Plan {year}"
+    ws.title = f"Activity Plan {year_label}"
 
     # Ignore Spelling
     ws.views.sheetView[0].showGridLines = True
@@ -2422,7 +2500,7 @@ def export_activity_plan_excel(request):
     # Row 1: Title (merged across all columns)
     ws.merge_cells('A1:W1')
     title_cell = ws['A1']
-    title_cell.value = f"D & D ANNUAL ACTIVITY PLAN - {year}"
+    title_cell.value = f"D & D ANNUAL ACTIVITY PLAN - {year_label}"
     title_cell.font = title_font
     title_cell.alignment = title_alignment
     ws.row_dimensions[1].height = 30
@@ -2558,36 +2636,27 @@ def export_activity_plan_excel(request):
         # MONTHLY COLUMNS (L-W) - Columns 12-23
         # ====================
         for month in range(1, 13):
-            month_col = 11 + month  # Columns L(12) through W(23)
+            month_col = 11 + month
             cell = ws.cell(row=row_num, column=month_col)
-            
-            # Calculate if project is active this month
-            month_start = datetime(year, month, 1).date()
+
+            if not has_year_filter:
+                # All Years selected → leave months empty
+                continue
+
+            # Safe: year is guaranteed to exist and be int here
+            month_start = date(year, month, 1)
             last_day = monthrange(year, month)[1]
-            month_end = datetime(year, month, last_day).date()
-            
-            # Check if project overlaps with this month
+            month_end = date(year, month, last_day)
+
             if project.start_date and project.end_date:
                 if project.start_date <= month_end and project.end_date >= month_start:
-                    # Project is active this month - color based on status
                     if project.status in status_colors:
                         cell.fill = status_colors[project.status]
-                    
-                    # Add letter indicators
-                    indicators = []
-                    if month == project.start_date.month and month == project.end_date.month:
-                        indicators.append("")  # Ongoing (starts and ends same month)
-                    elif month == project.start_date.month:
-                        indicators.append("")  # New (starts this month)
-                    elif month == project.end_date.month:
-                        indicators.append("")  # Last (ends this month)
-                    else:
-                        indicators.append("")  # Ongoing
-                    
-                    cell.value = " ".join(indicators)
-                    cell.font = Font(bold=True, color="FFFFFF" if project.status == 'completed' else "000000")
+
+                    cell.value = ""
                     cell.alignment = Alignment(horizontal='center', vertical='center')
-                    cell.border = thin_border                  
+                    cell.border = thin_border
+                        
 
         # Apply styling to all cells in this row
         for col in range(1, 24):  # Columns A-W
@@ -2634,7 +2703,7 @@ def export_activity_plan_excel(request):
         output.read(),
         content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     )
-    filename = f'Activity_Plan_{year}_{datetime.now().strftime("%Y%m%d_%H%M%S")}.xlsx'
+    filename = f'Activity_Plan_{year_label}_{datetime.now().strftime("%Y%m%d_%H%M%S")}.xlsx'
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
     
     return response

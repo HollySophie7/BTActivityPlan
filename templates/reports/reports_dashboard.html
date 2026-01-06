@@ -281,13 +281,14 @@ body { background: #f8fafc; }
                 <div class="col-md-3">
                     <label class="form-label"><i class="bi bi-calendar-event me-2"></i>Year</label>
                     <select name="year" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Years</option>
                         {% for year in available_years %}
-                        <option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>{{ year }}</option>
+                        <option value="{{ year }}" {% if request.GET.year == year|stringformat:"s" %}selected{% endif %}>{{ year }}</option>
                         {% endfor %}
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label"><i class="bi bi-funnel me-2"></i>Perspective (Optional)</label>
+                    <label class="form-label"><i class="bi bi-funnel me-2"></i>Perspective</label>
                     <select name="perspective" class="form-select" onchange="this.form.submit()">
                         <option value="">All Perspectives</option>
                         {% for perspective in perspectives %}
