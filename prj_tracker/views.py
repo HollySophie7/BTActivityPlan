@@ -1171,7 +1171,7 @@ class DivisionListView(LoginRequiredMixin, ListView):
     model = Division
     template_name = 'divisions/division_list.html'
     context_object_name = 'divisions'
-    paginate_by = 20
+    paginate_by = 10
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -1254,7 +1254,7 @@ class BeneficiaryDivisionListView(LoginRequiredMixin, ListView):
     model = BeneficiaryDivisionSection
     template_name = 'divisions/division_list.html'
     context_object_name = 'divisions'
-    paginate_by = 20
+    paginate_by = 10
     success_url = reverse_lazy('beneficiarydiv')
 
     def get_context_data(self, **kwargs):
@@ -1358,7 +1358,7 @@ class YearlyPlanListView(LoginRequiredMixin, ListView):
     model = YearlyPlan
     template_name = 'yearlyplans/yearlyplan_list.html'
     context_object_name = 'plans'
-    paginate_by = 20
+    paginate_by = 10
 
 class YearlyPlanDetailView(LoginRequiredMixin, DetailView):
     model = YearlyPlan
@@ -1436,7 +1436,7 @@ class PerspectiveListView(LoginRequiredMixin, ListView):
     model = Perspective
     template_name = 'perspectives/perspective_list.html'
     context_object_name = 'perspectives'
-    paginate_by = 20
+    paginate_by = 10
 
 class PerspectiveDetailView(LoginRequiredMixin, DetailView):
     model = Perspective
@@ -1514,7 +1514,7 @@ class StrategicObjectiveListView(LoginRequiredMixin, ListView):
     model = StrategicObjective
     template_name = 'strategicobjectives/strategicobjective_list.html'
     context_object_name = 'objectives'
-    paginate_by = 20
+    paginate_by = 10
 
 class StrategicObjectiveDetailView(LoginRequiredMixin, DetailView):
     model = StrategicObjective
@@ -1591,7 +1591,7 @@ class StrategicInitiativeListView(LoginRequiredMixin, ListView):
     model = StrategicInitiative
     template_name = 'strategicinitiatives/strategicinitiative_list.html'
     context_object_name = 'initiatives'
-    paginate_by = 20
+    paginate_by = 10
 
 class StrategicInitiativeDetailView(LoginRequiredMixin, DetailView):
     model = StrategicInitiative
@@ -1787,7 +1787,7 @@ class ProjectChangeRequestListView(LoginRequiredMixin, ListView):
     model = ProjectChangeRequest
     template_name = 'projects/change_requests.html'
     context_object_name = 'requests'
-    paginate_by = 20
+    paginate_by = 10
 
     slug_field = 'reference'
     slug_url_kwarg = 'reference'
