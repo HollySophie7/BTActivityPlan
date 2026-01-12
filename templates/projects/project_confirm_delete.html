@@ -44,7 +44,7 @@
                         <div class="row mt-2">
                             <div class="col-sm-6">
                                 <small class="text-muted">Developer:</small><br>
-                                {{ object.developer|default:"Not assigned" }}
+                                {{ object.get_developers_display|default:"Not assigned" }}
                             </div>
                             <div class="col-sm-6">
                                 <small class="text-muted">End Date:</small><br>

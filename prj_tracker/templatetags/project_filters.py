@@ -43,8 +43,6 @@ def is_active_in_month(context, project, month_num):
         return is_active
         
     except (ValueError, TypeError, AttributeError) as e:
-        # Log the error for debugging
-        print(f"Error in is_active_in_month: {e}")
         return False
 
 

@@ -612,15 +612,25 @@ class ProjectUpdateView(LoginRequiredMixin, AuditMixin, UpdateView):
                 pass
                 
             elif can_adjust:
-                # Validation
                 errors = []
-                if requested_end_date and requested_end_date < project.start_date:
-                    errors.append(f"End date cannot be before start date ({project.start_date})")
-                
-                if original_end_date:
+
+                # ---- 1. Validate end date vs start date ----
+                if requested_end_date and project.start_date:
+                    if requested_end_date < project.start_date:
+                        errors.append(
+                            f"End date cannot be before start date ({project.start_date})"
+                        )
+
+                # ---- 2. Validate extension duration ----
+                if requested_end_date and original_end_date:
                     days_extended = (requested_end_date - original_end_date).days
-                    if days_extended > 30 and len(end_date_change_reason.strip()) < 10:
-                        errors.append("A detailed reason (minimum 10 characters) is required for extensions beyond 30 days")
+
+                    if days_extended > 30:
+                        if not end_date_change_reason or len(end_date_change_reason.strip()) < 10:
+                            errors.append(
+                                "A detailed reason (minimum 10 characters) is required for extensions beyond 30 days"
+                )
+
                 
                 if errors:
                     for error in errors:

@@ -150,7 +150,7 @@ class ProjectForm(forms.ModelForm):
         # Pop custom arguments before calling the parent constructor
         self.user = kwargs.pop('user', None)
         self.original_status = kwargs.pop('original_status', None)
-        self.original_end_date = kwargs.pop('original_end_date', None)  # ✅ Added this
+        self.original_end_date = kwargs.pop('original_end_date', None) 
         
         super().__init__(*args, **kwargs)
 
@@ -193,8 +193,6 @@ class ProjectForm(forms.ModelForm):
                     'end_date_change_reason', 
                     'A detailed reason (minimum 10 characters) is required for extensions beyond 30 days.'
                 )
-        print(cleaned_data, "((((((((( CLEANED DATA )))))))))")
-        print(self.errors)
         return cleaned_data
     
     def clean_progress(self):
@@ -203,10 +201,6 @@ class ProjectForm(forms.ModelForm):
     def save(self, commit=True):
         # Get the instance from the parent's save method, but don't commit yet
         instance = super().save(commit=False)
-        
-        # ✅ Removed the ProjectChangeRequest creation logic from here
-        # The view's form_valid() method now handles all change request creation
-        # This is better separation of concerns - the form validates, the view decides on permissions
         
         # Save the instance if commit is True
         if commit:
