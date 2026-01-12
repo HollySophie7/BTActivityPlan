@@ -217,7 +217,7 @@ class ProjectListView(LoginRequiredMixin, ListView):
     model = Project
     template_name = 'projects/project_list.html'
     context_object_name = 'projects'
-    paginate_by = 20
+    paginate_by = 10
 
 
     def get_context_data(self, **kwargs):
