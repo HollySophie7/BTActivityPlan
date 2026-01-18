@@ -11,12 +11,22 @@
 
 {% block content %}
 <div class="card dashboard-card">
-    <div class="card-header py-3">
-        <h6 class="m-0 font-weight-bold text-primary">
-            <i class="bi bi-shield-check me-2"></i>System Activity Log
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight text-primary">
+            <i class="bi bi-shield-check me-2"></i>System Activity Log 
             <span class="badge bg-secondary ms-2">{{ logs|length }}</span>
         </h6>
+        <div class="dropdown">
+            <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="bi bi-three-dots"></i>
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'auditlog-export-csv' %}?{{ request.GET.urlencode }}"><i class="bi bi-download me-2"></i>Export CSV</a></li>
+                <li><a class="dropdown-item" href="{% url 'auditlog-export-pdf' %}?{{ request.GET.urlencode }}"><i class="bi bi-file-pdf me-2"></i>Export PDF</a></li>
+            </ul>
+        </div>
     </div>
+    
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover mb-0">
@@ -43,11 +53,7 @@
                             </div>
                         </td>
                         <td>
-                            <span class="badge 
-                                {% if log.action == 'CREATE' %}bg-success
-                                {% elif log.action == 'UPDATE' %}bg-warning
-                                {% elif log.action == 'DELETE' %}bg-danger
-                                {% else %}bg-info{% endif %}">
+                            <span>
                                 {{ log.action|default:"Unknown" }}
                             </span>
                         </td>

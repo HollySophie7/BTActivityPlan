@@ -21,11 +21,11 @@
         <h6 class="m-0 font-weight-bold text-primary">Division Details</h6>
         <div>
             {% if type == 'division' %}
-            <a href="{% url 'division-update' division.pk %}" class="btn btn-sm btn-warning">Edit</a>
-            <a href="{% url 'division-delete' division.pk %}" class="btn btn-sm btn-danger">Delete</a>
+            <a href="{% url 'division-update' division.reference %}" class="btn btn-sm btn-warning">Edit</a>
+            <a href="{% url 'division-delete' division.reference %}" class="btn btn-sm btn-danger">Delete</a>
             {% elif type == 'beneficiary' %}
-            <a href="{% url 'beneficiarydiv-update' division.pk %}" class="btn btn-sm btn-warning">Edit</a>
-            <a href="{% url 'beneficiarydiv-delete' division.pk %}" class="btn btn-sm btn-danger">Delete</a>
+            <a href="{% url 'beneficiarydiv-update' division.reference %}" class="btn btn-sm btn-warning">Edit</a>
+            <a href="{% url 'beneficiarydiv-delete' division.reference %}" class="btn btn-sm btn-danger">Delete</a>
             {% endif %}
         </div>
     </div>

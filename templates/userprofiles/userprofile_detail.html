@@ -4,7 +4,7 @@
 
 {% block breadcrumb %}
 <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
-<li class="breadcrumb-item"><a href="{% url 'userprofile-list' %}">Team Members</a></li>
+<li class="breadcrumb-item"><a href="{% url 'userprofile-list' %}">Users</a></li>
 <li class="breadcrumb-item active" aria-current="page">{{ profile.user.username }}</li>
 {% endblock %}
 
@@ -38,10 +38,10 @@
                     <i class="bi bi-person-gear me-2"></i>Profile Information
                 </h6>
                 <div>
-                    <a href="{% url 'userprofile-update' profile.pk %}" class="btn btn-sm btn-warning">
+                    <a href="{% url 'userprofile-update' profile.reference %}" class="btn btn-sm btn-warning">
                         <i class="bi bi-pencil me-1"></i>Edit
                     </a>
-                    <a href="{% url 'userprofile-delete' profile.pk %}" class="btn btn-sm btn-danger ms-1">
+                    <a href="{% url 'userprofile-delete' profile.reference %}" class="btn btn-sm btn-danger ms-1">
                         <i class="bi bi-trash me-1"></i>Delete
                     </a>
                 </div>
@@ -59,7 +59,16 @@
                 
                 <div class="row mb-3">
                     <div class="col-sm-3"><strong>Role:</strong></div>
-                    <div class="col-sm-9">{{ profile.get_role_display }}</div>
+                    <div class="col-sm-9">
+                        {# Use a for loop to iterate over the many-to-many relationship #}
+                        {% if profile.role.all %}
+                            {% for role in profile.role.all %}
+                                {{ role.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">No Role Assigned</span>
+                        {% endif %}
+                    </div>
                 </div>
                 
                 <div class="row mb-3">
@@ -76,18 +85,13 @@
                 </div>
                 
                 <div class="row mb-3">
-                    <div class="col-sm-3"><strong>Current Projects:</strong></div>
-                    <div class="col-sm-9">{{ profile.current_projects_count|default:0 }}</div>
+                    <div class="col-sm-3"><strong>Active Projects:</strong></div>
+                    <div class="col-sm-9">{{ profile.total_active_projects }}</div>
                 </div>
                 
                 <div class="row mb-3">
                     <div class="col-sm-3"><strong>Specialization:</strong></div>
                     <div class="col-sm-9">{{ profile.specialization|default:"Not specified" }}</div>
-                </div>
-                
-                <div class="row mb-3">
-                    <div class="col-sm-3"><strong>Reports To:</strong></div>
-                    <div class="col-sm-9">{{ profile.responsible_person|default:"Not assigned" }}</div>
                 </div>
                 
                 <div class="row mb-3">

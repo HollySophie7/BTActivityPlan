@@ -50,7 +50,16 @@
                 
                 <div class="row mb-3">
                     <div class="col-sm-3"><strong>Role:</strong></div>
-                    <div class="col-sm-9">{{ profile.get_role_display }}</div>
+                    <div class="col-sm-9">
+                        {# Use a for loop to iterate over the many-to-many relationship #}
+                        {% if profile.role.all %}
+                            {% for role in profile.role.all %}
+                                {{ role.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">No Role Assigned</span>
+                        {% endif %}
+                    </div>
                 </div>
                 
                 <div class="row mb-3">
@@ -77,11 +86,6 @@
                 </div>
                 
                 <div class="row mb-3">
-                    <div class="col-sm-3"><strong>Reports To:</strong></div>
-                    <div class="col-sm-9">{{ profile.responsible_person|default:"Not assigned" }}</div>
-                </div>
-                
-                <div class="row mb-3">
                     <div class="col-sm-3"><strong>Join Date:</strong></div>
                     <div class="col-sm-9">{{ user.date_joined|date:"F d, Y" }}</div>
                 </div>
@@ -93,11 +97,17 @@
                 
                 <hr>
                 
-                <div class="d-flex justify-content-end">
-                    <a href="{% url 'userprofile-update' profile.user.pk %}" class="btn btn-primary">
-                        <i class="bi bi-pencil me-2"></i>Edit Profile
-                    </a>
-                </div>
+                {% comment %} <div class="d-flex justify-content-end">
+                    {% if profile.reference %}
+                        <a href="{% url 'userprofile-update' profile.reference %}" class="btn btn-primary">
+                            <i class="bi bi-pencil me-2"></i>Edit Profile
+                        </a>
+                    {% else %}
+                        <a href="{% url 'userprofile-update' user.username %}" class="btn btn-primary">
+                            <i class="bi bi-pencil me-2"></i>Edit Profile
+                        </a>
+                    {% endif %}
+                </div> {% endcomment %}
             </div>
         </div>
     </div>

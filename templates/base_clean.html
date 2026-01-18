@@ -13,6 +13,7 @@
     <link href="{% static 'css/styles.css' %}" rel="stylesheet">
     <!-- Chart.js -->
     <script type="module" src="{% static 'scripts/chart.js' %}"></script>
+    {% block extra_css %}{% endblock %}
 
 </head>
 <body>
@@ -42,7 +43,7 @@
                 <span class="nav-text">PROJECT MANAGEMENT</span>
             </div>
             <div class="nav-item">
-                <a href="{% url 'project-list' %}" class="nav-link {% if 'project' in request.resolver_match.url_name and 'projectprogress' not in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Projects">
+                <a href="{% url 'project-list' %}" class="nav-link {% if 'project-' in request.resolver_match.url_name and 'projectprogress' not in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Projects">
                     <i class="bi bi-kanban"></i>
                     <span class="nav-text">Projects</span>
                 </a>
@@ -53,50 +54,20 @@
                     <span class="nav-text">Projects Timeline</span>
                 </a>
             </div>
-            <div class="nav-item">
-                <a href="{% url 'projectprogress-list' %}" class="nav-link {% if 'projectprogress' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Projects Timeline">
-                    <i class="bi bi-graph-up"></i>
-                    <span class="nav-text">Progress Tracking</span>
-                </a>
-            </div>
-            <div class="nav-item">
-                <a href="#" class="nav-link" data-tooltip="Project Comments">
-                    <i class="bi bi-chat-left-text"></i>
-                    {% comment %} <span class="nav-text">Project Comments</span> {% endcomment %}
-                </a>
-            </div>
-            <div class="nav-item">
-                <a href="#" class="nav-link" data-tooltip="Weekly Updates">
-                    <i class="bi bi-calendar-week"></i>
-                    {% comment %} <span class="nav-text">Weekly Updates</span> {% endcomment %}
-                </a>
-            </div>
-            
-            <!-- Team Management Section -->
+
+               <!-- Status Chnage Requests  -->
             <div class="nav-section-divider"></div>
             <div class="nav-section-header">
-                <span class="nav-text">TEAM MANAGEMENT</span>
+                <span class="nav-text">- PROJECT CHANGE APPROVAL</span>
             </div>
             <div class="nav-item">
-                <a href="{% url 'userprofile-list' %}" class="nav-link {% if 'userprofile' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Team Members">
-                    <i class="bi bi-people"></i>
-                    <span class="nav-text">Team Members</span>
+                <a href="{% url 'change-requests' %}" class="nav-link {% if 'status-' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Status Change Requests">
+                    <i class="bi-arrow-repeat"></i>
+                    <span class="nav-text">Project Change Requests</span>
                 </a>
-            </div>
-            <div class="nav-item">
-                <a href="{% url 'division-list' %}" class="nav-link {% if 'division' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Divisions">
-                    <i class="bi bi-building"></i>
-                    <span class="nav-text">Divisions</span>
-                </a>
-            </div>
-            <div class="nav-item">
-                <a href="#" class="nav-link" data-tooltip="Division Sections">
-                    <i class="bi bi-diagram-3"></i>
-                    <span class="nav-text">Division Sections</span>
-                </a>
-            </div>
-            
-            <!-- Strategic Planning Section -->
+            </div> 
+
+              <!-- Strategic Planning Section -->
             <div class="nav-section-divider"></div>
             <div class="nav-section-header">
                 <span class="nav-text">STRATEGIC PLANNING</span>
@@ -126,13 +97,63 @@
                 </a>
             </div>
             
+            <!-- Team Management Section -->
+            <div class="nav-section-divider"></div>
+            <div class="nav-section-header">
+                <span class="nav-text">TEAM MANAGEMENT</span>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'division-list' %}" class="nav-link {% if 'division' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Divisions">
+                    <i class="bi bi-building"></i>
+                    <span class="nav-text">Divisions</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'beneficiarydiv-list' %}" class="nav-link {% if 'beneficiarydiv' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Departments">
+                    <i class="bi bi-diagram-3"></i>
+                    <span class="nav-text">Departments</span>
+                </a>
+            </div>
+            
+            <!-- User Management Section -->
+            <div class="nav-section-divider"></div>
+            <div class="nav-section-header">
+                <span class="nav-text">- USER MANAGEMENT</span>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'userprofile-list' %}" class="nav-link {% if 'userprofile' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Team Members">
+                    <i class="bi bi-people"></i>
+                    <span class="nav-text">Users</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{% url 'userrole-list' %}" class="nav-link {% if 'role' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="User Roles">
+                    <i class="bi bi-people"></i>
+                    <span class="nav-text">User Roles</span>
+                </a>
+            </div>
+             <div class="nav-item">
+                <a href="{% url 'userpermission-list' %}" class="nav-link {% if 'permission' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="User Permissions">
+                    <i class="bi bi-people"></i>
+                    <span class="nav-text">User Permissions</span>
+                </a>
+            </div>
+
             <!-- System Administration -->
             <div class="nav-section-divider"></div>
             <div class="nav-section-header">
                 <span class="nav-text">ADMINISTRATION</span>
             </div>
+
             <div class="nav-item">
-                <a href="{% url 'auditlog-list' %}" class="nav-link {% if 'auditlog' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Audit Logs">
+                <a href="{% url 'reports-dashboard' %}" class="nav-link {% if 'reports-dashboard' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Reports">
+                    <i class="bi bi-shield-check"></i>
+                    <span class="nav-text">Reports</span>
+                </a>
+            </div>
+
+            <div class="nav-item">
+                <a href="{% url 'auditlog-list' %}" class="nav-link {% if 'audit' in request.resolver_match.url_name %}active{% endif %}" data-tooltip="Audit Logs">
                     <i class="bi bi-shield-check"></i>
                     <span class="nav-text">Audit Logs</span>
                 </a>
@@ -236,6 +257,15 @@
             {% block content %}
             {% endblock %}
         </div>
+
+        <!-- Footer -->
+        <footer class="py-3 text-center mt-auto" style="background-color: #f8fafc; border-top: 1px solid #e2e8f0;">
+            <div class="container">
+                <p class="mb-0 text-muted" style="font-size: 0.875rem;">
+                    &copy; {% now "Y" %} Centenary Bank. All rights reserved.
+                </p>
+            </div>
+        </footer>
     </div>
 
     <!-- Bootstrap 5 JS -->

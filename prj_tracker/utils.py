@@ -1,4 +1,5 @@
-from .models import AuditLog
+import itertools
+from .models import AuditLog, UserProfile
 import logging
 
 logger = logging.getLogger(__name__)
@@ -83,7 +84,7 @@ class AuditMixin:
             user=self.request.user,
             action=action,
             model_name=self.model.__name__,
-            object_id=self.object.pk,
+            object_id=self.object.reference,
             changes=changes,
             request=self.request
         )
@@ -101,3 +102,13 @@ class AuditMixin:
                     changes.append(f"{field}: '{old_value}' → '{new_value}'")
         
         return "; ".join(changes) if changes else "No significant changes"
+
+# Get all user permissions
+def get_user_permissions(user):
+    user_profile = UserProfile.objects.filter(user__id=user.id).first()
+    if not user_profile or not user_profile.role.exists():
+        return []
+    
+    # Get all permissions from all roles in one query
+    permissions = user_profile.role.values_list('permissions__code', flat=True)
+    return list(set(permissions)) 

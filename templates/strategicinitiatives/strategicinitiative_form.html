@@ -1,3 +1,8 @@
 {% extends 'generic_form.html' %}
 {% block title %}{% if object %}Edit Strategic Initiative{% else %}New Strategic Initiative{% endif %}{% endblock %}
 {% block page_title %}{% if object %}Edit Strategic Initiative{% else %}Create Strategic Initiative{% endif %}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'strategicinitiative-list' %}">Strategic Initiatives</a></li>
+<li class="breadcrumb-item active" aria-current="page">{% if object %}Edit Strategic Initiative{% else %}New Strategic Initiative{% endif %}</li>
+{% endblock %}

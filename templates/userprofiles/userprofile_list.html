@@ -1,25 +1,25 @@
 {% extends 'base.html' %}
 
-{% block title %}Team Members - Project Tracker{% endblock %}
+{% block title %}Users  - Project Tracker{% endblock %}
 
 {% block breadcrumb %}
 <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
-<li class="breadcrumb-item active" aria-current="page">Team Members</li>
+<li class="breadcrumb-item active" aria-current="page">Users</li>
 {% endblock %}
 
-{% block page_title %}Team Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
 
 {% block content %}
 <!-- Action Bar -->
 <div class="row mb-4">
     <div class="col-md-6">
         <a href="{% url 'userprofile-create' %}" class="btn btn-primary">
-            <i class="bi bi-person-plus me-2"></i>Add Team Member
+            <i class="bi bi-person-plus me-2"></i>Add User 
         </a>
     </div>
     <div class="col-md-6">
         <form method="get" class="d-flex">
-            <input type="text" name="search" class="form-control me-2" placeholder="Search team members..." 
+            <input type="text" name="search" class="form-control me-2" placeholder="Search users ..." 
                    value="{{ request.GET.search }}">
             <button type="submit" class="btn btn-outline-primary">
                 <i class="bi bi-search"></i>
@@ -28,11 +28,11 @@
     </div>
 </div>
 
-<!-- Team Grid -->
+<!-- Users Grid -->
 <div class="card dashboard-card">
     <div class="card-header py-3 d-flex justify-content-between align-items-center">
         <h6 class="m-0 font-weight text-primary">
-            <i class="bi bi-people me-2"></i>Team Members
+            <i class="bi bi-people me-2"></i>Users 
             <span class="badge bg-secondary ms-2">{{ profiles|length }}</span>
         </h6>
         <div class="dropdown">
@@ -40,8 +40,8 @@
                 <i class="bi bi-three-dots"></i>
             </button>
             <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-download me-2"></i>Export CSV</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-file-pdf me-2"></i>Export PDF</a></li>
+                <li><a class="dropdown-item" href="{% url 'user-export-csv' %}?{{ request.GET.urlencode }}"><i class="bi bi-download me-2"></i>Export CSV</a></li>
+                <li><a class="dropdown-item" href="{% url 'user-export-pdf' %}?{{ request.GET.urlencode }}"><i class="bi bi-file-pdf me-2"></i>Export PDF</a></li>
             </ul>
         </div>
     </div>
@@ -52,8 +52,8 @@
                     <tr>
                         <th>User</th>
                         <th>Role</th>
-                        <th>Availability</th>
-                        <th>Projects</th>
+                        <th>Availability Status</th>
+                        <th>Projects Count</th>
                         <th>Specialization</th>
                         <th>Actions</th>
                     </tr>
@@ -61,22 +61,32 @@
                 <tbody>
                     {% for profile in profiles %}
                     <tr>
+                        <!-- User Info with icon -->
                         <td>
                             <div class="d-flex align-items-center">
                                 <i class="bi bi-person-circle text-primary me-2" style="font-size: 2rem;"></i>
                                 <div>
                                     <div class="fw">
-                                        <a href="{% url 'userprofile-detail' profile.pk %}" class="text-decoration-none">
+                                        <a href="{% url 'userprofile-detail' profile.reference %}" class="text-decoration-none">
                                             {{ profile.user.get_full_name|default:profile.user.username }}
                                         </a>
                                     </div>
-                                    <div class="text-muted small">{{ profile.user.email|default:"No email" }}</div>
                                 </div>
                             </div>
                         </td>
+
+                        <!-- Display multiple roles as plain text -->
                         <td>
-                            <span class="badge bg-primary">{{ profile.get_role_display }}</span>
+                            {% if profile.role.all %}
+                                {% for role in profile.role.all %}
+                                    {{ role.name }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted">No Role</span>
+                            {% endif %}
                         </td>
+
+                        <!-- Availability Status with color coding -->
                         <td>
                             <span class="badge 
                                 {% if profile.availability_status == 'available' %}bg-success
@@ -86,19 +96,25 @@
                                 {{ profile.availability_status|title }}
                             </span>
                         </td>
-                        <td>
-                            <span class="badge bg-info">{{ profile.total_active_projects|default:0 }}</span>
+
+                        <!-- Project Count with badge -->
+                       <td>
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-info me-2">{{ profile.total_active_projects }}</span>
+                            </div>
                         </td>
+
+                        <!-- Specialization with default text -->
                         <td>{{ profile.specialization|default:"Not specified" }}</td>
                         <td>
                             <div class="btn-group" role="group">
-                                <a href="{% url 'userprofile-detail' profile.pk %}" class="btn btn-sm btn-outline-info" title="View">
+                                <a href="{% url 'userprofile-detail' profile.reference %}" class="btn btn-sm btn-outline-info" title="View">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{% url 'userprofile-update' profile.pk %}" class="btn btn-sm btn-outline-warning" title="Edit">
+                                <a href="{% url 'userprofile-update' profile.reference %}" class="btn btn-sm btn-outline-warning" title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="{% url 'userprofile-delete' profile.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <a href="{% url 'userprofile-delete' profile.reference %}" class="btn btn-sm btn-outline-danger" title="Delete">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>
@@ -109,9 +125,9 @@
                         <td colspan="6" class="text-center py-5">
                             <div class="text-muted">
                                 <i class="bi bi-person-x display-6"></i>
-                                <p class="mt-2">No team members found</p>
+                                <p class="mt-2">No users members found</p>
                                 <a href="{% url 'userprofile-create' %}" class="btn btn-primary">
-                                    <i class="bi bi-person-plus me-2"></i>Add First Team Member
+                                    <i class="bi bi-person-plus me-2"></i>Add First User
                                 </a>
                             </div>
                         </td>

@@ -12,8 +12,8 @@
     <div class="card-header py-3 d-flex justify-content-between">
         <h6 class="m-0 font-weight-bold text-primary">{{ plan.name }}</h6>
         <div>
-            <a href="{% url 'yearlyplan-update' plan.pk %}" class="btn btn-sm btn-warning">Edit</a>
-            <a href="{% url 'yearlyplan-delete' plan.pk %}" class="btn btn-sm btn-danger">Delete</a>
+            <a href="{% url 'yearlyplan-update' plan.reference %}" class="btn btn-sm btn-warning">Edit</a>
+            <a href="{% url 'yearlyplan-delete' plan.reference %}" class="btn btn-sm btn-danger">Delete</a>
         </div>
     </div>
     <div class="card-body">

@@ -4,8 +4,8 @@
 
 {% block breadcrumb %}
 <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
-<li class="breadcrumb-item"><a href="{% url 'yearlyplan-list' %}">Perspectives</a></li>
-<li class="breadcrumb-item active">{% if object %}Edit{% else %}New{% endif %}</li>
+<li class="breadcrumb-item"><a href="{% url 'perspective-list' %}">Perspectives</a></li>
+<li class="breadcrumb-item active">{% if object %}Edit{% else %}New Perspective{% endif %}</li>
 {% endblock %}
 
 {% block page_title %}{% if object %}Edit Perspective{% else %}Create Perspective{% endif %}{% endblock %}

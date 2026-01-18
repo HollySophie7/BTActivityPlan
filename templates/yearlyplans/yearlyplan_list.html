@@ -40,7 +40,7 @@
                     {% for plan in plans %}
                     <tr>
                         <td>
-                            <a href="{% url 'yearlyplan-detail' plan.pk %}" class="text-decoration-none fw">
+                            <a href="{% url 'yearlyplan-detail' plan.reference %}" class="text-decoration-none fw">
                                 {{ plan.name }}
                             </a>
                         </td>
@@ -49,13 +49,13 @@
                         <td>{{ plan.created_at|date:"M d, Y" }}</td>
                         <td>
                             <div class="btn-group" role="group">
-                                <a href="{% url 'yearlyplan-detail' plan.pk %}" class="btn btn-sm btn-outline-info">
+                                <a href="{% url 'yearlyplan-detail' plan.reference %}" class="btn btn-sm btn-outline-info">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{% url 'yearlyplan-update' plan.pk %}" class="btn btn-sm btn-outline-warning">
+                                <a href="{% url 'yearlyplan-update' plan.reference %}" class="btn btn-sm btn-outline-warning">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="{% url 'yearlyplan-delete' plan.pk %}" class="btn btn-sm btn-outline-danger">
+                                <a href="{% url 'yearlyplan-delete' plan.reference %}" class="btn btn-sm btn-outline-danger">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>

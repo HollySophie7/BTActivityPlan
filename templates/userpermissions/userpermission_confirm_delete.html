@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete {{ permission.name }} - Project Tracker{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'userpermission-list' %}">Permissions</a></li>
+<li class="breadcrumb-item"><a href="{% url 'userpermission-detail' permission.reference %}">{{ permission.name }}</a></li>
+<li class="breadcrumb-item active" aria-current="page">Delete</li>
+{% endblock %}
+
+{% block page_title %}Delete Permission{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Confirm Deletion
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-info-circle me-2"></i>
+                    This action cannot be undone!
+                </div>
+                
+                <p class="mb-3">Are you sure you want to delete the permission:</p>
+                <div class="bg-light p-3 rounded mb-3">
+                    <h6><strong>{{ permission.name }}</strong></h6>
+                    <p class="mb-1"><code class="text-primary">{{ permission.code }}</code></p>
+                    {% if permission.description %}
+                        <p class="text-muted mb-0">{{ permission.description|truncatewords:20 }}</p>
+                    {% endif %}
+                </div>
+
+                {% if permission.permissions.all %}
+                    <div class="alert alert-danger">
+                        <h6><i class="bi bi-exclamation-triangle me-2"></i>Warning!</h6>
+                        <p class="mb-2">This permission is currently used by the following roles:</p>
+                        <ul class="mb-0">
+                            {% for role in permission.permissions.all %}
+                                <li>{{ role.name }}</li>
+                            {% endfor %}
+                        </ul>
+                        <small class="text-muted">Deleting this permission will remove it from all these roles.</small>
+                    </div>
+                {% endif %}
+
+                <form method="post" class="d-flex justify-content-between">
+                    {% csrf_token %}
+                    <a href="{% url 'userpermission-detail' permission.reference %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Cancel
+                    </a>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-2"></i>Yes, Delete Permission
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
