@@ -54,12 +54,20 @@ The system is built using Django and focuses on simplicity, clarity, and ease of
    - Team members can view and update their assigned activities
    - Managers and Chief Managers can approve project change requests
 
-
 ---
+
+📸 Screenshots / Demo
+
+<p align="center">
+<img src="screenshots/dashboard.png"  width="400"/>
+<img src="screenshots/project_list.png" width="400"/>
+<img src="screenshots/project_change_requests.png" width="400"/>
+</p>
 
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - Python 3.x
 - Virtual environment (venv)
 
@@ -73,3 +81,4 @@ source venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
+```
