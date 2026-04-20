@@ -74,7 +74,7 @@ The system is built using Django and focuses on simplicity, clarity, and ease of
 ### Setup Instructions
 
 ```bash
-git clone https://gitlab.com/sophie771/btactivityplan.git
+git clone https://gitlab.com/sophienasuna/btactivityplan.git
 cd BTActivityPlan
 python3 -m venv venv
 source venv/bin/activate
